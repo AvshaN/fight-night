@@ -50,6 +50,11 @@ h1{font:400 clamp(30px,4.2vw,44px)/1.05 var(--disp);margin:0}
 .banner .inner{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .banner .sp{flex:1 1 260px}
 .banner b{display:block}
+.banner.prac{background:repeating-linear-gradient(-45deg,#ffd24a 0 16px,#ffdc6e 16px 32px);color:#221a00}
+.prac .mini{border-color:#221a00;color:#221a00;background:transparent}
+.sync[data-s=practice] i{background:var(--sun)}
+.pbox{margin-top:24px;padding-top:18px;border-top:1.5px solid var(--line)}
+.pbox .note{margin-bottom:10px}
 .gate{padding-block:clamp(28px,6vw,64px)}
 .gate .inner{max-width:560px}
 .gate h2{font:400 clamp(30px,5vw,44px)/1.05 var(--disp);margin:0 0 8px}
@@ -96,6 +101,7 @@ h1{font:400 clamp(30px,4.2vw,44px)/1.05 var(--disp);margin:0}
 .stamp{display:inline-block;font:400 20px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--stampc);border:3px solid var(--stampc);border-radius:6px;padding:5px 8px 3px;transform:rotate(-5deg);white-space:nowrap}
 :root[dir=rtl] .stamp{letter-spacing:0}
 .stamp.big{font-size:30px}
+.pmark{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%) rotate(-4deg);font-size:14px;background:var(--sun);color:#221a00;border-color:#221a00;pointer-events:none}
 .log .stamp{font-size:12px;border-width:2px;padding:2px 5px 1px;margin-inline-start:8px;vertical-align:1px}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:14px;border-bottom:1.5px solid var(--line)}
 .lbl{font-weight:700}
@@ -193,7 +199,7 @@ td.pl .av{margin-inline-end:8px}
 .danger{color:var(--stampc)}
 .roster{list-style:none;margin:14px 0 16px;padding:0}
 .roster li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.roster li>span{flex:1}
+.roster li>span:not(.av){flex:1}
 .roster small{color:var(--mute);font-size:14px;margin-inline-start:8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding-block:10px;padding-inline:18px 10px;border-radius:10px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.22)}
 .toast button{border:0;background:var(--bg);color:var(--ink);border-radius:6px;padding:0 14px;min-height:38px;font-weight:700;cursor:pointer}
@@ -240,6 +246,7 @@ body.loading .after,body.gated .card,body.gated .after{display:none}
   </div>
 </div></header>
 
+<div class="banner prac wrap" id="pracBar" hidden><div class="inner"><span class="sp"><b data-t="pTitle"></b><span data-t="pBody"></span></span><button type="button" class="mini" id="pracExit"></button></div></div>
 <div class="banner wrap" id="install" hidden><div class="inner" id="installIn"></div></div>
 
 <section class="gate wrap" id="gate" hidden><div class="inner">
@@ -249,12 +256,14 @@ body.loading .after,body.gated .card,body.gated .after{display:none}
   <p class="or" data-t="orTxt"></p>
   <button type="button" class="primary" id="newCrew" data-t="newCrew"></button>
   <p class="note" id="newCrewNote" style="margin-top:10px"></p>
+  <div class="pbox"><p class="note" data-t="practiceNote"></p><button type="button" class="ghost" data-act="practice" data-t="practiceBtn"></button></div>
 </div></section>
 
 <div class="mine wrap after" id="mine" hidden><div class="inner" id="mineIn"></div></div>
 
 <section class="card" data-ta="matchAria">
   <div class="bubble" id="bubble" role="status" hidden></div>
+  <span class="stamp pmark" id="pmark" data-t="pTag" hidden></span>
   <button class="corner red" id="c1" type="button" disabled>
     <span class="fill"></span>
     <span class="c"><span class="side"></span><span class="streak" hidden></span></span>
@@ -283,6 +292,7 @@ body.loading .after,body.gated .card,body.gated .after{display:none}
   <form class="add" id="addSetup"><input id="setupName" maxlength="16" autocomplete="off" data-tp="newPh" data-ta="newAria"><button type="submit" data-t="add"></button></form>
   <div class="actions" style="margin-top:16px"><button type="button" class="ghost" id="shuffle" data-t="shuffle"></button><button type="button" class="primary" id="startBtn" data-t="start"></button></div>
   <p class="note" id="setupNote" style="margin-top:12px"></p>
+  <div class="pbox" id="practiceBox"><p class="note" data-t="practiceNote"></p><button type="button" class="ghost" data-act="practice" data-t="practiceBtn"></button></div>
 </div></section>
 
 <section class="wrap sec after"><div class="inner">
@@ -322,6 +332,7 @@ body.loading .after,body.gated .card,body.gated .after{display:none}
     <datalist id="known"></datalist>
     <ul class="roster" id="roster"></ul>
     <div class="actions" id="manageActions"><button type="button" class="ghost" id="swap" data-t="swap"></button><button type="button" class="ghost danger" id="endBtn"></button></div>
+    <div class="pbox" id="practiceBox2"><p class="note" data-t="practiceNote"></p><button type="button" class="ghost" data-act="practice" data-t="practiceBtn"></button></div>
   </div>
 </div></section>
 
@@ -351,6 +362,8 @@ const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
 function normCode(s){s=String(s||'');const m=s.match(/[?&]g=([A-Za-z0-9-]+)/);if(m)s=m[1];s=s.toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length===8&&[...s].every(ch=>ALPH.includes(ch))?s:null;}
 function newCode(){const a=new Uint8Array(8);crypto.getRandomValues(a);return Array.from(a,x=>ALPH[x%ALPH.length]).join('');}
 let DEV=LS.get('fnr.dev');if(!DEV){DEV=rid();LS.set('fnr.dev',DEV);}
+// Practice night: a sandbox copy of the crew kept on this phone only. It never touches Firebase or the real crew's results.
+const PRACTICE=LS.get('fnr.practice')==='1',PKEY='fnr.practice.data',ME_KEY=PRACTICE?'fnr.practice.me':'fnr.me';
 
 const STR={
 en:{
@@ -359,7 +372,9 @@ en:{
   crewH:'The crew',crewHelp:'Tap a fighter for their card, photo and rivalries.',tonight:'Tonight',alltime:'All time',periodAria:'Standings period',h2hH:'Head to head',h2hHelp:"Each row's wins–losses against each column.",noMatches:'No matches yet.',
   logH:'Match log',logHelp:'Every result, perfect, vote, taunt and undo, with the time. Nothing gets erased.',lineupH:'Line-up',lineupHelp:'Late arrival? Add them to the back of the line. Leaving? Remove them.',livePh:'Add a player to the line',playerAria:'Player name',
   swap:'Swap corners',end:'End the night',endArm:'Tap again to end the night',undo:'Undo',close:'Close',someone:'Someone',
-  sync:{loading:'Connecting…',live:'Synced',syncing:'Syncing…',offline:'Offline · saved, will sync',slow:"Can't reach the crew yet",error:'Problem reaching the crew',local:'Saved on this device only'},viewOnlySfx:' · view only',
+  sync:{loading:'Connecting…',live:'Synced',syncing:'Syncing…',offline:'Offline · saved, will sync',slow:"Can't reach the crew yet",error:'Problem reaching the crew',local:'Saved on this device only',practice:'Practice · this phone only'},viewOnlySfx:' · view only',
+  practiceBtn:'Try a practice night',practiceNote:'Not sure how it works? A practice night has everything: results, perfects, contests, taunts. Nothing counts and nobody else sees it.',
+  pTitle:'Practice night',pBody:'Nothing here counts and nobody else sees it. You can tap for everyone here; on a real night each fighter confirms and votes from their own phone.',pExit:'Exit practice',pExitArm:'Tap again to exit',pTag:'Practice',
   gateH:'Join your crew',gateHelp:'Paste the invite link or type the crew code.',gatePh:'Crew code, e.g. ABCD-2345',join:'Join',orTxt:'or',newCrew:'Start a new crew',newCrewNote:x=>`Creates the crew with ${x}. You get a link to send the others.`,
   tBadCode:"That doesn't look like a crew code.",tNoCrew:'No crew with that code. Check it and try again.',tCrewMade:'Crew created. Now send the invite link.',
   inviteH:'Invite the crew',inviteHelp:'Send this link. They open it, add it to the home screen and pick their fighter.',crewCode:'Crew code',shareBtn:'Share link',copyBtn:'Copy link',tCopied:'Link copied.',tCopyFail:'Copy failed. Select the link and copy it.',switchCrew:'Switch to another crew',switchArm:'Tap again to switch',
@@ -417,7 +432,9 @@ he:{
   crewH:'החבר׳ה',crewHelp:'לחצו על שחקן לכרטיס, תמונה ויריבויות.',tonight:'הערב',alltime:'כל הזמנים',periodAria:'תקופה',h2hH:'ראש בראש',h2hHelp:'ניצחונות–הפסדים של כל שורה מול כל עמודה.',noMatches:'אין עדיין קרבות.',
   logH:'יומן קרבות',logHelp:'כל תוצאה, פרפקט, הצבעה, עקיצה וביטול, עם השעה. שום דבר לא נמחק.',lineupH:'סדר התור',lineupHelp:'מישהו הגיע מאוחר? מוסיפים לסוף התור. מישהו הולך? מסירים.',livePh:'הוספת שחקן לתור',playerAria:'שם שחקן',
   swap:'החלפת פינות',end:'סיום הערב',endArm:'לחצו שוב לסיום הערב',undo:'ביטול',close:'סגירה',someone:'מישהו',
-  sync:{loading:'מתחברים…',live:'מסונכרן',syncing:'מסנכרן…',offline:'אופליין · נשמר ויסונכרן',slow:'אין עדיין חיבור',error:'בעיה בחיבור לקבוצה',local:'נשמר רק במכשיר הזה'},viewOnlySfx:' · צפייה בלבד',
+  sync:{loading:'מתחברים…',live:'מסונכרן',syncing:'מסנכרן…',offline:'אופליין · נשמר ויסונכרן',slow:'אין עדיין חיבור',error:'בעיה בחיבור לקבוצה',local:'נשמר רק במכשיר הזה',practice:'אימון · רק בטלפון הזה'},viewOnlySfx:' · צפייה בלבד',
+  practiceBtn:'ערב אימון לניסיון',practiceNote:'לא בטוחים איך זה עובד? בערב אימון יש הכול: תוצאות, פרפקטים, ערעורים ועקיצות. שום דבר לא נספר ואף אחד אחר לא רואה.',
+  pTitle:'ערב אימון',pBody:'שום דבר כאן לא נספר ואף אחד אחר לא רואה. כאן אפשר ללחוץ בשם כולם; בערב אמיתי כל אחד מאשר ומצביע מהטלפון שלו.',pExit:'יציאה מהאימון',pExitArm:'לחצו שוב ליציאה',pTag:'אימון',
   gateH:'הצטרפות לחבר׳ה',gateHelp:'הדביקו את קישור ההזמנה או הקלידו את קוד הקבוצה.',gatePh:'קוד קבוצה, למשל ABCD-2345',join:'הצטרפות',orTxt:'או',newCrew:'פתיחת קבוצה חדשה',newCrewNote:x=>`נפתחת קבוצה עם ${x}, ומקבלים קישור לשלוח לשאר.`,
   tBadCode:'זה לא נראה כמו קוד קבוצה.',tNoCrew:'אין קבוצה עם הקוד הזה. בדקו ונסו שוב.',tCrewMade:'הקבוצה נפתחה. עכשיו שולחים את קישור ההזמנה.',
   inviteH:'הזמנת החבר׳ה',inviteHelp:'שלחו את הקישור. פותחים, מוסיפים למסך הבית ובוחרים שחקן.',crewCode:'קוד קבוצה',shareBtn:'שיתוף הקישור',copyBtn:'העתקת הקישור',tCopied:'הקישור הועתק.',tCopyFail:'ההעתקה נכשלה. סמנו את הקישור והעתיקו.',switchCrew:'מעבר לקבוצה אחרת',switchArm:'לחצו שוב למעבר',
@@ -478,7 +495,7 @@ const pct=r=>r.w+r.l?Math.round(100*r.w/(r.w+r.l))+'%':'–';
 
 let nights=[],players={},store=null,mode='',G=null,nLoaded=false,pLoaded=false,readOnly=false;
 let view='tonight',setupSel=null,endArm=0,armKey='',armUntil=0,syncState='loading',toastUndo=null,toastT=0,bubbleT=0,seen={id:null,n:0};
-let annOn=LS.get('fnr.ann')==='1',localMe=LS.get('fnr.me')||null,sheetCtx=null,installEvt=null;
+let annOn=LS.get('fnr.ann')==='1',localMe=LS.get(ME_KEY)||null,sheetCtx=null,installEvt=null;
 const hasSpeech='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -487,7 +504,7 @@ const plist=()=>Object.values(players).sort((a,b)=>(a.order||0)-(b.order||0)||St
 const nm=pid=>pid?((players[pid]&&players[pid].name)||pid):t('someone');
 const myPid=()=>localMe&&players[localMe]?localMe:null;
 const verified=()=>mode==='fb';
-const canEditProfile=p=>!readOnly&&(!verified()||p.id===myPid()||!p.pinHash);
+const canEditProfile=p=>!readOnly&&!PRACTICE&&(!verified()||p.id===myPid()||!p.pinHash);
 function av(pid,cls){const p=players[pid]||{},c=okColor(p.color),ph=okPhoto(p.photo),ini=esc(String(p.name||pid||'?').trim().slice(0,1).toUpperCase());
   return ph?`<img class="av ${cls||''}" src="${ph}" alt="" style="--c:${c}">`:`<span class="av ${cls||''}" style="--c:${c}" aria-hidden="true">${ini}</span>`;}
 const current=()=>nights.find(n=>!n.ended)||null;
@@ -517,7 +534,7 @@ function fold(n){
   });
   const verdict={},perf={},perfAt={},confirmed={};
   for(const c of Object.values(contests)){if(c.of in undoneBy||c.of in ignored){if(c.status==='open')c.status='moot';continue;}if(c.status==='upheld'&&c.claim==='flip')verdict[c.of]=c;}
-  ev.forEach((e,i)=>{const tg=ix[e.of];if(e.k==='perf'&&tg!==undefined){perf[tg]=Math.max(0,Math.min(3,e.n|0));perfAt[tg]=i;}else if(e.k==='confirm'&&tg!==undefined&&!(tg in confirmed))confirmed[tg]=e.p||'';});
+  ev.forEach((e,i)=>{const tg=ix[e.of];if(e.k==='perf'&&tg!==undefined){perf[tg]=Math.max(0,Math.min(3,e.n|0));perfAt[tg]=i;}else if(e.k==='confirm'&&tg!==undefined)(confirmed[tg]||(confirmed[tg]={}))[e.p||'']=1;});
   const s={p1:null,p2:null,queue:[],active:[],all:[],matches:[],voided:{},ignored,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,ix,started:false,last:null,open:null,meet:{},lastUndoable:-1,lastUndoableId:null};
   const R=p=>s.rec[p]||(s.rec[p]={w:0,l:0,cur:0,best:0,lcur:0,lbest:0,form:[],pd:0,pt:0,ts:0,tr:0});
   const fill=()=>{if(!s.p1&&s.queue.length)s.p1=s.queue.shift();if(!s.p2&&s.queue.length)s.p2=s.queue.shift();};
@@ -544,7 +561,7 @@ function fold(n){
       if(rl.lcur>=3)notes.push(pick(t('stLoss',L,rl.lcur),m));
       if(h[l]>=3&&!((s.h2h[l]||{})[w]))notes.push(t('stDom',W,L,sc(h[l],0)));
       else if(prev===l)notes.push(t('stRev',W,L));
-      s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,by:e.by||null,bp:e.bp||null,conf:i in confirmed,flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
+      s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,by:e.by||null,bp:e.bp||null,conf:!!(confirmed[i]&&confirmed[i][l]),flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
       s.queue.push(l);const nx=s.queue.shift();if(side===1)s.p2=nx;else s.p1=nx;
     }
     else if(e.k==='join'){if(s.active.includes(e.p)){ignored[i]=1;return;}s.active.push(e.p);enter(e.p);s.queue.push(e.p);fill();}
@@ -588,8 +605,8 @@ function badges(s,AT){
 
 // ---- storage: Firebase (shared, works offline, syncs later) or this device only ----
 function crewDocs(){const now=new Date().toISOString();return DEFAULT_CREW.map((name,k)=>[name.toLowerCase(),{name,color:PALETTE[k%PALETTE.length],order:k+1,tagline:'',main:'',photo:'',pinHash:null,created:now}]);}
-function localStore(){
-  const K='fight-night-referee.app.v1';let data={nights:{},players:{}};
+function localStore(K){
+  K=K||'fight-night-referee.app.v1';let data={nights:{},players:{}};
   try{const d=JSON.parse(LS.get(K)||'null');if(d&&d.nights&&d.players)data=d;}catch(e){}
   const save=()=>LS.set(K,JSON.stringify(data));
   const clone=x=>JSON.parse(JSON.stringify(x));
@@ -633,6 +650,15 @@ async function fbStore(cfg){
     async exists(code){if(!(await ready()))return null;try{const s=await F.getDocsFromServer(F.query(F.collection(db,'groups',code,'players'),F.limit(1)));return !s.empty;}catch(e){return e&&e.code==='permission-denied'?false:null;}}
   };
 }
+// Practice copies the crew's names, colours and photos into a separate store on this phone, then reloads into it.
+function enterPractice(){
+  const pl={},src=plist().length?plist().map(p=>[p.id,{name:p.name,color:okColor(p.color),order:p.order||0,tagline:p.tagline||'',main:p.main||'',photo:okPhoto(p.photo),pinHash:null,created:p.created||new Date().toISOString()}]):crewDocs();
+  src.forEach(([id,d])=>{pl[id]=d;});
+  LS.set(PKEY,JSON.stringify({nights:{},players:pl}));
+  LS.set('fnr.practice.me',myPid());LS.set('fnr.practice','1');
+  location.reload();
+}
+function exitPractice(){LS.set('fnr.practice',null);LS.set(PKEY,null);LS.set('fnr.practice.me',null);location.reload();}
 function fail(e){
   const c=e&&e.code;
   if(c==='permission-denied'){readOnly=true;render();toast(t('tNoAccess'));}
@@ -708,7 +734,7 @@ function ensurePlayer(name){
   players[id]=Object.assign({id},doc);store.set('players',id,doc);return id;
 }
 async function pinHash(pid,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fnr:'+G+':'+pid+':'+pin));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');}
-function setMe(pid){localMe=pid||null;LS.set('fnr.me',localMe);closeSheet();render();toast(pid?t('tWelcome',nm(pid)):t('tReleasedMe'));}
+function setMe(pid){localMe=pid||null;LS.set(ME_KEY,localMe);closeSheet();render();toast(pid?t('tWelcome',nm(pid)):t('tReleasedMe'));}
 function claim(pid){
   if(!pid){setMe(null);return;}
   if(!verified()){setMe(pid);return;}
@@ -795,6 +821,8 @@ function renderHeader(){
   $('#annBtn').hidden=!hasSpeech;
   $('#annBtn').setAttribute('aria-pressed',String(annOn));
   const el=$('#sync');el.dataset.s=syncState;el.querySelector('span').textContent=t('sync')[syncState]+(readOnly?t('viewOnlySfx'):'');
+  $('#pracBar').hidden=!PRACTICE;$('#pmark').hidden=!PRACTICE;$('#practiceBox').hidden=$('#practiceBox2').hidden=PRACTICE||readOnly;
+  $('#pracExit').textContent=armed('pexit')?t('pExitArm'):t('pExit');
 }
 function renderInstall(){
   const box=$('#install');
@@ -945,7 +973,7 @@ function render(){
   if(gated){$('#nightLabel').textContent=t('gateH');return;}
   if(!ready){$('#nightLabel').textContent=t('connecting');return;}
   const n=current(),s=n?fold(n):null,AT=allTime(),B=badges(s,AT);
-  $('#nightLabel').textContent=n?t('played',day(n.created),s.matches.length):t('noNight');
+  $('#nightLabel').textContent=(PRACTICE?t('pTag')+' · ':'')+(n?t('played',day(n.created),s.matches.length):t('noNight'));
   $('#setup').hidden=!!n;$('#nightBox').hidden=!n;$('#hubWrap').hidden=!n;
   if(n){
     const live=!!(s.p1&&s.p2),blocked=!!s.open;
@@ -1073,6 +1101,8 @@ function bindHold(btn,side){
 bindHold($('#c1'),1);bindHold($('#c2'),2);
 $('#langBtn').addEventListener('click',()=>{lang=lang==='he'?'en':'he';LS.set('fnr.lang',lang);closeSheet();applyLang();render();});
 $('#inviteBtn').addEventListener('click',openInvite);
+document.querySelectorAll('[data-act=practice]').forEach(b=>b.addEventListener('click',enterPractice));
+$('#pracExit').addEventListener('click',()=>{if(!armed('pexit')){arm('pexit');render();return;}exitPractice();});
 $('#toastUndo').addEventListener('click',()=>{$('#toast').hidden=true;undo(toastUndo);});
 $('#bubble').addEventListener('click',()=>{$('#bubble').hidden=true;});
 $('#meChip').addEventListener('click',()=>{const mp=myPid();if(mp)openCard(mp);else openClaim();});
@@ -1164,6 +1194,7 @@ async function boot(){
   if(q){const c=normCode(q);if(c&&c!==LS.get('fnr.group')){LS.set('fnr.group',c);LS.set('fnr.me',null);localMe=null;}history.replaceState(null,'',location.pathname);}
   G=LS.get('fnr.group');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(PRACTICE){mode='practice';syncState='practice';store=localStore(PKEY);store.start();return;}
   const cfg=window.FNR_FIREBASE;
   if(cfg&&cfg.apiKey&&cfg.projectId){
     mode='fb';syncState='loading';render();

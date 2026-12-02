@@ -41,6 +41,10 @@ a repository with these files, then Settings → Pages → Deploy from branch �
    (iPhone: Share → Add to Home Screen; Android: Install), picks their fighter and sets a 4-digit PIN.
    If the installed app asks for a crew code, it's shown on the Invite screen.
 
+Want to try it first? Tap **Try a practice night** (on the join screen, under "Who's playing tonight?",
+or under the line-up during a night). It copies the crew into a sandbox on that phone only: nothing is
+sent to Firebase and nothing counts. You can tap for everyone there. **Exit practice** wipes it.
+
 ## Updating the app later
 
 Change the files, bump `VERSION` in `sw.js` (e.g. `fnr-v2`), and upload again.
