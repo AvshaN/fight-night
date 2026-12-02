@@ -1,5 +1,5 @@
 // Offline cache for Fight Night Referee. Bump VERSION whenever the app files change.
-const VERSION = 'fnr-v1';
+const VERSION = 'fnr-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
