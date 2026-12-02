@@ -1,0 +1,32 @@
+// Offline cache for Fight Night Referee. Bump VERSION whenever the app files change.
+const VERSION = 'fnr-v1';
+const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// App files, the Firebase SDK and fonts: answer from cache at once, refresh the cache in the background.
+// Database traffic (firestore.googleapis.com and friends) is never touched; Firebase keeps its own offline copy.
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const u = new URL(req.url);
+  const same = u.origin === self.location.origin;
+  const sdk = u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/');
+  const font = u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+  if (!same && !sdk && !font) return;
+  e.respondWith(caches.open(VERSION).then(async cache => {
+    const key = same && req.mode === 'navigate' ? './index.html' : req;
+    const hit = await cache.match(key, { ignoreSearch: same });
+    const net = fetch(req).then(res => {
+      if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
+      return res;
+    }).catch(() => hit);
+    return hit || net;
+  }));
+});

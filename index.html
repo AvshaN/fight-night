@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fight Night Referee</title>
+<meta name="description" content="Winner-stays scoreboard for game night with the crew.">
+<meta name="theme-color" content="#d42a1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fight Night">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a game-night app four friends keep on their home screens
+   IDEA a boxing fight card: red corner vs blue corner, fighter cards, a ringside jury and a rubber PERFECT stamp
+   PICTURE the live versus card with each fighter's photo, held down to declare the winner
+   COLOUR white or near-black ground, corner red #d42a1f, corner blue #1d58cf, streak yellow #ffd24a, one colour per fighter
+   TYPE Anton (Karantina for Hebrew) for names, title and stamps; Barlow (Heebo for Hebrew) for everything else
+   LAYOUT slim title row, personal status band, full-bleed versus card, queue, last-result hub, fighter cards, standings, log; mirrors for Hebrew except the corners, which match the TV */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17181b,#f1f0ec);--mute:light-dark(#5c5f67,#a2a5ac);--line:light-dark(#e2e3e7,#2a2c31);--panel:light-dark(#f2f2f4,#1c1d21);--red:#d42a1f;--blue:#1d58cf;--sun:#ffd24a;--stampc:light-dark(#c8261b,#ff6a5c);--vs:clamp(68px,9vw,112px);--disp:Anton,Karantina,Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Heebo,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-top:max(18px,calc(env(safe-area-inset-top,0px) + 8px));padding-bottom:14px}
+h1{font:400 clamp(30px,4.2vw,44px)/1.05 var(--disp);margin:0}
+.sub{margin:4px 0 0;color:var(--mute)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mechip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding-block:4px;padding-inline:4px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.mechip.ask{padding-inline-start:14px;background:var(--sun);color:#221a00;border-color:var(--sun)}
+.iconbtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;cursor:pointer}
+.iconbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.langbtn{border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:Heebo,Barlow,system-ui,sans-serif}
+.sync{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute);padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.sync[data-s=live] i{background:#1fa463}
+.sync[data-s=syncing] i{background:#1fa463;opacity:.5}
+.sync[data-s=slow] i,.sync[data-s=error] i{background:var(--red)}
+.sync[data-s=local] i,.sync[data-s=offline] i{background:var(--sun)}
+.banner{background:color-mix(in srgb,var(--blue) 12%,var(--bg));padding-block:12px}
+.banner .inner{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.banner .sp{flex:1 1 260px}
+.banner b{display:block}
+.gate{padding-block:clamp(28px,6vw,64px)}
+.gate .inner{max-width:560px}
+.gate h2{font:400 clamp(30px,5vw,44px)/1.05 var(--disp);margin:0 0 8px}
+.gate .or{color:var(--mute);margin:18px 0 10px}
+.codebig{font:400 clamp(36px,9vw,52px)/1 Anton,Impact,sans-serif;letter-spacing:.08em;direction:ltr;unicode-bidi:isolate}
+.linkbox{display:block;direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:14px;padding:10px 12px;border:1.5px dashed var(--line);border-radius:8px;user-select:all;-webkit-user-select:all;margin:10px 0}
+.pinin{width:100%;height:56px;font-size:28px!important;letter-spacing:.4em;text-align:center;direction:ltr}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--c);color:#fff;font:400 15px/1 var(--disp);box-shadow:0 0 0 2px var(--c);flex:none;vertical-align:middle}
+.av.sm{width:24px;height:24px;font-size:12px}
+.av.md{width:48px;height:48px;font-size:22px}
+.av.lg{width:88px;height:88px;font-size:40px;box-shadow:0 0 0 3px var(--c)}
+.av.xl{width:clamp(52px,8vw,104px);height:clamp(52px,8vw,104px);font-size:clamp(24px,4vw,48px);box-shadow:0 0 0 3px #fff}
+.mine{padding-block:10px;background:var(--panel)}
+.mine[data-k=red]{background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+.mine[data-k=blue]{background:color-mix(in srgb,var(--blue) 16%,var(--bg))}
+.mine[data-k=next],.mine[data-k=who]{background:color-mix(in srgb,var(--sun) 34%,var(--bg))}
+#mineIn{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-weight:600}
+#mineIn .sp{flex:1 1 220px}
+.card{position:relative;direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:clamp(270px,46vh,450px)}
+.corner{position:relative;overflow:hidden;border:0;border-radius:0;margin:0;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding-block:clamp(16px,2.6vw,34px)}
+.corner.red{background:var(--red);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:calc(var(--vs)/2 + 14px)}
+.corner.blue{background:var(--blue);text-align:right;align-items:flex-end;padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-left:calc(var(--vs)/2 + 14px)}
+.corner:disabled{cursor:default}
+.corner:focus-visible{outline:4px solid var(--sun);outline-offset:-8px}
+.c{position:relative;display:flex;flex-direction:column;gap:6px}
+.c>span{unicode-bidi:plaintext}
+.blue .c{align-items:flex-end}
+.cav:empty{display:none}
+.fill{position:absolute;inset:0;background:rgba(255,255,255,.26);transform:scaleY(0);transform-origin:bottom;transition:transform .18s ease-out;pointer-events:none}
+.corner.holding .fill{transform:scaleY(1);transition:transform .7s linear}
+.corner.won .fill{transform:scaleY(1);background:rgba(255,255,255,.5);transition:none}
+.side{font-size:14px;font-weight:600;opacity:.92}
+.streak{display:inline-block;background:var(--sun);color:#221a00;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px}
+.name{font:400 clamp(34px,7.2vw,96px)/.95 var(--disp);overflow-wrap:anywhere}
+.name.empty{opacity:.6;font-size:clamp(24px,3.6vw,44px)}
+.rec{font-size:17px;font-weight:600}
+.hint{font-size:14px;opacity:.88}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--vs);height:var(--vs);border-radius:50%;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--bg) 35%,transparent)}
+.vs b{font:400 clamp(24px,3.2vw,40px)/1 Anton,Impact,sans-serif}
+.vs small{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.bubble{position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 32px));display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+:root[dir=rtl] .bubble{direction:rtl}
+.bubble q{flex-basis:100%;font-size:19px;font-weight:700;line-height:1.3}
+.stamp{display:inline-block;font:400 20px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--stampc);border:3px solid var(--stampc);border-radius:6px;padding:5px 8px 3px;transform:rotate(-5deg);white-space:nowrap}
+:root[dir=rtl] .stamp{letter-spacing:0}
+.stamp.big{font-size:30px}
+.log .stamp{font-size:12px;border-width:2px;padding:2px 5px 1px;margin-inline-start:8px;vertical-align:1px}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:14px;border-bottom:1.5px solid var(--line)}
+.lbl{font-weight:700}
+.queue{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.queue li{display:inline-flex;align-items:center;gap:8px;padding-block:4px;padding-inline:4px 14px;border-radius:999px;background:var(--panel);font-weight:600}
+.queue li b{font-size:13px;color:var(--mute)}
+.queue li.none{padding:4px 0;background:none;color:var(--mute);font-weight:500}
+.rule{color:var(--mute);font-size:14px;margin-inline-start:auto}
+.hub{padding-block:18px;display:grid;gap:14px;border-bottom:1.5px solid var(--line)}
+.res{display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap}
+.res-t{flex:1 1 220px;font-size:19px}
+.res-t small{display:block;font-size:14px;color:var(--mute)}
+.m{font-size:13px;font-weight:700;color:var(--mute);margin-inline-end:8px;white-space:nowrap}
+.tag{font-size:13px;font-weight:700;color:var(--stampc)}
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.notes li{padding:8px 14px;border-radius:999px;background:var(--panel);font-weight:600;font-size:15px}
+.notes li i{font-style:normal;color:var(--mute);font-weight:500}
+.hub-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.lbl2{font-size:14px;font-weight:600;color:var(--mute)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;min-width:44px;min-height:40px;font-weight:700;cursor:pointer}
+.seg button+button{border-inline-start:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{cursor:default}
+.contest{border:2px solid var(--stampc);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.contest q{font-style:italic}
+.jury{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.jury li{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.jury .vb{margin-inline-start:auto;display:flex;gap:6px}
+.yes{color:var(--stampc)}
+.muted{color:var(--mute)}
+.ok{color:#1fa463;font-weight:700;font-size:14px}
+.sec{padding-block:clamp(24px,3.5vw,44px)}
+.sec+.sec{padding-top:0}
+h2{font-size:20px;line-height:1.2;margin:0 0 4px;font-weight:700}
+h2.mt{margin-top:28px}
+.note{color:var(--mute);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fcard{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--c);color:#fff;text-align:start;cursor:pointer;display:flex;flex-direction:column}
+.fcard:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ph{position:relative;aspect-ratio:1;background:color-mix(in srgb,var(--c) 70%,#000);display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .big{font:400 72px/1 var(--disp);opacity:.9}
+.you{position:absolute;top:8px;inset-inline-start:8px;background:#fff;color:#111;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.fcard .nm{font:400 26px/1.05 var(--disp);padding:10px 12px 2px;overflow-wrap:anywhere}
+.fcard .tl{font-size:14px;padding:0 12px;opacity:.92;line-height:1.3}
+.fcard .rc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:8px 12px 12px;margin-top:auto}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sun);color:#221a00;white-space:nowrap}
+.tabs{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;padding:3px;margin-bottom:18px}
+.tabs button{border:0;background:transparent;padding:6px 16px;border-radius:6px;font-weight:600;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs button:disabled{opacity:.4;cursor:default}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:end;padding:8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+.st th:nth-child(2),.st td:nth-child(2){text-align:start;width:100%}
+.st th:first-child,.st td:first-child{text-align:start;color:var(--mute);width:1%}
+.st tr.lead td:first-child{color:var(--ink)}
+.st tr.lead td:first-child::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-inline-start:6px;vertical-align:middle}
+td.pl{font-weight:700;white-space:normal}
+td.pl .av{margin-inline-end:8px}
+.form{display:inline-flex;gap:3px;vertical-align:middle}
+.form i{width:10px;height:10px;border-radius:2px;background:var(--ink)}
+.form i.l{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.h2h th,.h2h td{text-align:center}
+.h2h th:first-child,.h2h td:first-child{text-align:start;font-weight:700;color:var(--ink)}
+.h2h td.up{font-weight:700;background:color-mix(in srgb,var(--sun) 28%,transparent)}
+.h2h td.self{color:var(--line)}
+.shame,.past{list-style:none;margin:8px 0 0;padding:0}
+.shame li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.shame li span:last-child{margin-inline-start:auto;color:var(--mute);text-align:end}
+.past li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.past span{color:var(--mute)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.log time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.log small{display:block;color:var(--mute);font-size:13px}
+.log li.undone .t{text-decoration:line-through;color:var(--mute)}
+.mini{border:1.5px solid var(--line);background:transparent;border-radius:6px;padding:4px 12px;font-weight:600;font-size:14px;cursor:pointer;min-height:36px}
+.mini.hot{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-block:4px;padding-inline:4px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:600;cursor:pointer}
+.chip b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);color:var(--ink);font-size:12px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.add{display:flex;gap:8px;max-width:440px}
+.add input{flex:1;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+.add input:focus,.fld input:focus,.chip:focus-visible,.mini:focus-visible,.ghost:focus-visible,.primary:focus-visible,.langbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.add button,.primary,.ghost{min-height:44px;padding:0 18px;border-radius:6px;font-weight:700;cursor:pointer}
+.add button,.ghost{border:1.5px solid var(--line);background:transparent}
+.primary{border:0;background:var(--ink);color:var(--bg)}
+.primary:disabled,.ghost:disabled,.mini:disabled{opacity:.4;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.danger{color:var(--stampc)}
+.roster{list-style:none;margin:14px 0 16px;padding:0}
+.roster li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.roster li>span{flex:1}
+.roster small{color:var(--mute);font-size:14px;margin-inline-start:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding-block:10px;padding-inline:18px 10px;border-radius:10px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.toast button{border:0;background:var(--bg);color:var(--ink);border-radius:6px;padding:0 14px;min-height:38px;font-weight:700;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+.panel{background:var(--bg);color:var(--ink);width:min(560px,100%);max-height:90svh;overflow:auto;border-radius:16px 16px 0 0;padding:20px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.panel h3{font:400 30px/1.05 var(--disp);margin:0 0 6px}
+.panel .x{float:inline-end;margin-block-start:-4px;margin-inline:8px -4px}
+.pc-top{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.pc-top p{margin:2px 0}
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px 16px;margin:16px 0}
+.pstats div{display:flex;flex-direction:column}
+.pstats span{font-size:13px;color:var(--mute)}
+.pstats b{font-size:22px;font-variant-numeric:tabular-nums}
+.fld{display:grid;gap:4px;font-size:14px;font-weight:600;margin-top:12px}
+.fld input{font-size:16px;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line);background:var(--c);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.presets button{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;text-align:start}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin:14px 0}
+.pickb{display:flex;flex-direction:column;align-items:center;gap:8px;border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:14px 8px;cursor:pointer}
+.pickb small{color:var(--mute)}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:12px 14px;text-align:start;font-weight:600;cursor:pointer;min-height:48px}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+body.loading .after,body.gated .card,body.gated .after{display:none}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.rule{margin-inline-start:0;width:100%}.rec{font-size:15px}.res-t{font-size:17px}}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.fill{transform:none;opacity:0;transition:opacity .15s}.corner.holding .fill{transform:none;opacity:1;transition:opacity .7s steps(4,end)}.corner.won .fill{transform:none;opacity:1}}
+</style>
+</head>
+<body class="loading">
+
+<header class="wrap"><div class="inner top">
+  <div><h1 data-t="h1">Fight Night Referee</h1><p class="sub" id="nightLabel" data-t="connecting">Connecting…</p></div>
+  <div class="tools">
+    <button type="button" class="mechip" id="meChip" hidden></button>
+    <button type="button" class="langbtn" id="inviteBtn" data-t="inviteBtn" hidden></button>
+    <button type="button" class="langbtn" id="langBtn" lang="he">עברית</button>
+    <button type="button" class="iconbtn" id="annBtn" hidden aria-pressed="false" data-ta="annLabel" data-tt="annTitle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    <span class="sync" id="sync" data-s="loading"><i></i><span>Connecting…</span></span>
+  </div>
+</div></header>
+
+<div class="banner wrap" id="install" hidden><div class="inner" id="installIn"></div></div>
+
+<section class="gate wrap" id="gate" hidden><div class="inner">
+  <h2 data-t="gateH"></h2>
+  <p class="note" data-t="gateHelp"></p>
+  <form class="add" id="gateForm" style="max-width:none"><input id="gateCode" autocomplete="off" autocapitalize="characters" data-tp="gatePh" data-ta="gatePh"><button type="submit" data-t="join"></button></form>
+  <p class="or" data-t="orTxt"></p>
+  <button type="button" class="primary" id="newCrew" data-t="newCrew"></button>
+  <p class="note" id="newCrewNote" style="margin-top:10px"></p>
+</div></section>
+
+<div class="mine wrap after" id="mine" hidden><div class="inner" id="mineIn"></div></div>
+
+<section class="card" data-ta="matchAria">
+  <div class="bubble" id="bubble" role="status" hidden></div>
+  <button class="corner red" id="c1" type="button" disabled>
+    <span class="fill"></span>
+    <span class="c"><span class="side"></span><span class="streak" hidden></span></span>
+    <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span><span class="hint"></span></span>
+  </button>
+  <button class="corner blue" id="c2" type="button" disabled>
+    <span class="fill"></span>
+    <span class="c"><span class="side"></span><span class="streak" hidden></span></span>
+    <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span><span class="hint"></span></span>
+  </button>
+  <div class="vs" aria-hidden="true"><b>VS</b><small id="vsSmall"></small></div>
+</section>
+
+<div class="wrap after"><div class="inner line">
+  <span class="lbl" id="lineLbl"></span>
+  <ol class="queue" id="queue"></ol>
+  <span class="rule" id="rule"></span>
+</div></div>
+
+<section class="wrap after" id="hubWrap" hidden><div class="inner hub" id="hub" aria-live="polite"></div></section>
+
+<section class="wrap sec after" id="setup" hidden><div class="inner">
+  <h2 data-t="setupH"></h2>
+  <p class="note" data-t="setupHelp"></p>
+  <div class="chips" id="pool"></div>
+  <form class="add" id="addSetup"><input id="setupName" maxlength="16" autocomplete="off" data-tp="newPh" data-ta="newAria"><button type="submit" data-t="add"></button></form>
+  <div class="actions" style="margin-top:16px"><button type="button" class="ghost" id="shuffle" data-t="shuffle"></button><button type="button" class="primary" id="startBtn" data-t="start"></button></div>
+  <p class="note" id="setupNote" style="margin-top:12px"></p>
+</div></section>
+
+<section class="wrap sec after"><div class="inner">
+  <h2 data-t="crewH"></h2>
+  <p class="note" data-t="crewHelp"></p>
+  <div class="crew" id="crew"></div>
+</div></section>
+
+<section class="wrap sec after"><div class="inner">
+  <div class="tabs" role="group" data-ta="periodAria"><button type="button" data-v="tonight" data-t="tonight"></button><button type="button" data-v="all" data-t="alltime"></button></div>
+  <div class="grid">
+    <div>
+      <h2 id="standTitle"></h2>
+      <div class="scroll"><table class="st" id="stand"></table></div>
+      <p class="note" id="standEmpty" data-t="noMatches" hidden></p>
+      <div id="shame"></div>
+    </div>
+    <div>
+      <h2 data-t="h2hH"></h2>
+      <p class="note" data-t="h2hHelp"></p>
+      <div class="scroll"><table class="h2h" id="h2h"></table></div>
+      <div id="past"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="wrap sec after" id="nightBox" hidden><div class="inner grid">
+  <div>
+    <h2 data-t="logH"></h2>
+    <p class="note" data-t="logHelp"></p>
+    <ol class="log" id="log"></ol>
+  </div>
+  <div>
+    <h2 data-t="lineupH"></h2>
+    <p class="note" data-t="lineupHelp"></p>
+    <form class="add" id="addLive"><input id="liveName" list="known" maxlength="16" autocomplete="off" data-tp="livePh" data-ta="playerAria"><button type="submit" data-t="add"></button></form>
+    <datalist id="known"></datalist>
+    <ul class="roster" id="roster"></ul>
+    <div class="actions" id="manageActions"><button type="button" class="ghost" id="swap" data-t="swap"></button><button type="button" class="ghost danger" id="endBtn"></button></div>
+  </div>
+</div></section>
+
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="toastUndo" data-t="undo"></button></div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+
+<script src="config.js"></script>
+<script>
+{
+const HOLD=700,UNDO_MS=180000,FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const DEFAULT_CREW=['Avsha','Kiko','Idan','Tal'];
+const PALETTE=['#1e7a4c','#6a3fc1','#a35a00','#0b7a7a','#b0275e','#3b4cc0','#b8430f','#4a5260'];
+const UNDOABLE={win:1,join:1,leave:1,swap:1};
+const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,max)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,max||16);
+const pick=(a,m)=>a[Math.abs(m|0)%a.length];
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#4a5260';
+const okPhoto=p=>typeof p==='string'&&p.length<150000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(p)?p:'';
+const sc=(w,l)=>'⁦'+w+'–'+l+'⁩';
+const le=x=>/^(?:<[^>]+>)*[א-ת]/.test(x)?'ל'+x:'ל-'+x;
+const rid=()=>{const a=new Uint8Array(9);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,14);};
+const LS={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}};
+const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
+function normCode(s){s=String(s||'');const m=s.match(/[?&]g=([A-Za-z0-9-]+)/);if(m)s=m[1];s=s.toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length===8&&[...s].every(ch=>ALPH.includes(ch))?s:null;}
+function newCode(){const a=new Uint8Array(8);crypto.getRandomValues(a);return Array.from(a,x=>ALPH[x%ALPH.length]).join('');}
+let DEV=LS.get('fnr.dev');if(!DEV){DEV=rid();LS.set('fnr.dev',DEV);}
+
+const STR={
+en:{
+  h1:'Fight Night Referee',connecting:'Connecting…',annLabel:'Announcer',annTitle:'Announcer reads results and taunts out loud',matchAria:'Current match',langBtn:'עברית',inviteBtn:'Invite',
+  setupH:"Who's playing tonight?",setupHelp:"Tap players in the order they'll play. The first two start; everyone else waits in line.",newPh:'Add a new player',newAria:'New player name',add:'Add',shuffle:'Shuffle order',start:'Start the night',
+  crewH:'The crew',crewHelp:'Tap a fighter for their card, photo and rivalries.',tonight:'Tonight',alltime:'All time',periodAria:'Standings period',h2hH:'Head to head',h2hHelp:"Each row's wins–losses against each column.",noMatches:'No matches yet.',
+  logH:'Match log',logHelp:'Every result, perfect, vote, taunt and undo, with the time. Nothing gets erased.',lineupH:'Line-up',lineupHelp:'Late arrival? Add them to the back of the line. Leaving? Remove them.',livePh:'Add a player to the line',playerAria:'Player name',
+  swap:'Swap corners',end:'End the night',endArm:'Tap again to end the night',undo:'Undo',close:'Close',someone:'Someone',
+  sync:{loading:'Connecting…',live:'Synced',syncing:'Syncing…',offline:'Offline · saved, will sync',slow:"Can't reach the crew yet",error:'Problem reaching the crew',local:'Saved on this device only'},viewOnlySfx:' · view only',
+  gateH:'Join your crew',gateHelp:'Paste the invite link or type the crew code.',gatePh:'Crew code, e.g. ABCD-2345',join:'Join',orTxt:'or',newCrew:'Start a new crew',newCrewNote:x=>`Creates the crew with ${x}. You get a link to send the others.`,
+  tBadCode:"That doesn't look like a crew code.",tNoCrew:'No crew with that code. Check it and try again.',tCrewMade:'Crew created. Now send the invite link.',
+  inviteH:'Invite the crew',inviteHelp:'Send this link. They open it, add it to the home screen and pick their fighter.',crewCode:'Crew code',shareBtn:'Share link',copyBtn:'Copy link',tCopied:'Link copied.',tCopyFail:'Copy failed. Select the link and copy it.',switchCrew:'Switch to another crew',switchArm:'Tap again to switch',
+  installTitle:'Install the app',installIos:'On iPhone: tap Share, then Add to Home Screen.',installAndroid:'On Android: tap Install.',installBtn:'Install',notNow:'Not now',codeHint:c=>`If the installed app asks, the crew code is ${c}.`,
+  pinSetH:p=>`Set a PIN for ${p}`,pinSetNote:"Pick 4 digits. You'll need them to be this fighter on another phone.",pinEnterH:p=>`${p}'s PIN`,pinEnterNote:'This fighter is already claimed on another phone. Enter their PIN.',pinPh:'4 digits',pinOk:'Confirm',
+  tPin4:'The PIN is 4 digits.',tPinWrong:'Wrong PIN.',resetPin:'Reset PIN',resetArm:'Tap again to reset',tPinResetDone:p=>`${p}'s PIN was reset. It shows on their card.`,pinResetNote:(by,x)=>`PIN reset by ${by} at ${x}`,changePin:'Change PIN',tPinSaved:'PIN saved.',forgotPin:'Forgot it? Anyone in the crew can reset it from your card.',
+  nIgnored:'duplicate, not counted',tNoAccess:'No access to this crew. Check the setup.',tLoadFail:'Could not load. The first launch needs internet.',tReleasedMe:'You are just watching now.',
+  whoChip:'Who are you?',matches:n=>n===1?'1 match':n+' matches',played:(d,n)=>`${d} · ${n===1?'1 match':n+' matches'} played`,noNight:'No night running. Pick tonight’s players.',
+  red:'Red corner · 1P',blue:'Blue corner · 2P',youTag:' · You',waitingPlayer:'Waiting for a player',pickPlayer:'Pick a player',
+  recTonight:s=>`${s} tonight`,streak:n=>`${n} wins in a row`,viewOnly:'View only',settleFirst:'Settle the contest first',holdHint:'Press and hold to declare the winner',holdAria:p=>`Hold to declare ${p} the winner`,
+  match:n=>`Match ${n}`,upNext:'Up next',then:'Then',rule:'Winner stays. Loser goes to the back of the line.',nobodyWaiting:'Nobody waiting. The loser plays again.',nobodyElse:'Nobody else yet',qPos:(i,live)=>i===0&&live?'next':'#'+(i+1),
+  whoAsk:"Which fighter are you? Claim yours so this phone knows when you're up and can vote and taunt as you.",pickMine:'Pick my fighter',hey:p=>`Hey ${p}. No night running yet.`,
+  inCorner:(k,o)=>`You're in the ${k} corner vs ${o}.`,cornerName:k=>k==='red'?'red':'blue',quips:['Make it quick.','No excuses.','Good luck. You will need it.','Hands off the pause button.'],inCornerWait:k=>`You're in the ${k} corner. Waiting for a challenger.`,
+  upNextYou:"You're up next. Get warm.",inLine:n=>`You're #${n} in line.`,notInLine:"You're not in tonight's line.",joinLine:'Join the line',confirmTo:w=>`Confirm I lost to ${w}`,voteNeeded:'Your vote is needed',trash:'Talk trash',
+  contestLine:(who,claim,l)=>`<b>${who}</b> says ${claim==='void'?'this match should not count':l+' actually won'}.`,juryNote:(need,n)=>`The jury votes. ${need} of ${n} needed to overturn. The next match can't be recorded until this is settled.`,
+  vYes:'Overturn',vNo:'Stands',sYes:'Overturn',sNo:'Stands',notVoted:'Not voted',withdraw:'Withdraw contest',contestStamp:'Contest',
+  firstFight:(a,b)=>`<b>First fight: ${a} vs ${b}.</b> When it ends, press and hold the winner's corner.`,waitingTwo:'Waiting for two players.',
+  beat:(w,l)=>`${w} beat ${l}`,overturned:'overturned by the jury',reportedBy:p=>'reported by '+p,confirmedOk:l=>`✓ ${l} confirmed`,waitConfirm:l=>`Waiting for ${l} to confirm`,cRejected:s=>'contest rejected '+s,juryVote:s=>'jury vote '+s,
+  perfFor:w=>'Perfect rounds for '+w,perfAria:'Perfect rounds',perfect:'Perfect',confirmMine:'Confirm I lost',confirmLocal:l=>`${l} confirms the loss`,contest:'Contest',ringside:'Ringside:',
+  stPerf1:(w,l)=>[`PERFECT. ${l} never laid a finger on ${w}.`,`PERFECT. Somebody check on ${l}.`,`PERFECT. ${l} was only there for the walkout.`],stPerfN:(n,l)=>`${n} perfect rounds. ${l} may need a minute.`,
+  stBreak:(w,l,n)=>`${w} snapped ${l}'s ${n}-win streak.`,stMil:{3:w=>`${w} is heating up: 3 in a row.`,5:w=>`${w}: 5 straight. Somebody stop this.`,7:w=>`7 in a row. ${w} owns the controller now.`,10:w=>`10 straight. ${w} should start charging rent.`},
+  stLoss:(l,n)=>[`${l} has lost ${n} in a row.`,`That's ${n} straight losses for ${l}.`],stDom:(w,l,s)=>`${w} leads ${l} ${s} tonight.`,stRev:(w,l)=>`Revenge: ${w} pays ${l} back.`,
+  tAlready:'That match was already recorded on another phone.',tSettle:'Settle the contest on the last match first.',tInRow:n=>` · ${n} in a row`,tLatestOnly:'Only the latest change can be undone.',tUndoRule:'Only whoever reported a result can undo it, within 3 minutes. Contest it instead.',
+  tLogChanged:'The log changed on another phone. Check it first.',tUndone:'Undone. It stays in the log, crossed out.',tGone:'That match is no longer on the board.',tPerf:k=>k?`Perfect marked: ${k} round${k>1?'s':''}.`:'Perfect cleared.',
+  tConfirmed:'Already confirmed.',tTakesL:l=>`Confirmed. ${l} takes the L.`,tPickFirst:'Pick which fighter you are first.',tNoVoters:'Nobody else is here to vote.',tNewer:'A newer result was recorded. Only the latest match can be contested.',
+  tHasContest:'There is already a contest on this match.',tAlreadyFlipped:'The jury already overturned this one.',tContestOpen:'Contest opened. The jury votes now.',tVoteClosed:'Voting on that contest is closed.',tNotJury:"You're not on this jury.",
+  tVoteIn:y=>y?'Vote in: overturn.':'Vote in: the result stands.',tClosed:'That contest is already closed.',tWithdrawn:'Contest withdrawn.',tSent:'Sent. Everyone saw that.',tViewOnly:'View only on this phone.',tDevice:p=>`This phone is ${p}.`,
+  tWelcome:p=>`You're ${p}. Welcome to the ring.`,tSaved:'Saved.',tPhotoGone:'Photo removed.',tLooking:'Looking good.',tProfile:'Profile saved.',tPhotoBad:'That photo did not work. Try another.',tNeedName:'A fighter needs a name.',tNameTaken:'Someone already has that name.',tWrite:'Write something first.',
+  tKeepHolding:'Keep holding for a moment to declare the winner.',tLeft:p=>`${p} left the line`,tJoined:p=>`${p} joined the back of the line`,tInAlready:p=>`${p} is already in the line.`,tYouJoined:'You joined the back of the line',tYouIn:"You're already in the line.",
+  tRemovedAlready:'Already removed on another phone.',tSwapped:'Corners swapped',tMatchChanged:'The match changed on another phone.',tEnded:'Night ended. Results are in All time.',tStartFirst:'Start a night first.',tOwnVote:'You can only vote for yourself.',tOnlyLoser:l=>`Only ${l} can confirm this one.`,
+  tCantSave:"This phone can't save changes.",tFull:'The crew is out of free storage for today.',tSaveFail:'Could not save. Try again in a moment.',
+  sayWin:(w,st,nx)=>`${w} wins!`+(st>=3?` That's ${st} in a row.`:'')+(nx?` ${nx}, you're up.`:''),sayPerf:(w,l)=>`Perfect! ${w} perfected ${l}.`,sayTaunt:(f,to,x)=>`${f} says to ${to}: ${x}`,sayContest:(p,m)=>`${p} is contesting match ${m}. Jury, vote now.`,
+  sayVerdict:(up,m,claim)=>up?`The jury has spoken. Match ${m} is ${claim==='void'?'voided':'overturned'}.`:'The jury has spoken. The result stands.',annOn:'Announcer on. Fighters, take your corners.',
+  bPerf:(w,l,n)=>`${w} on ${l}${n>1?` · ${n} rounds`:''}`,bTaunt:(f,to)=>`<b>${f}</b> to ${to}`,bContest:(p,m)=>`${p} disputes match ${m}. Jury, check your phones.`,bVerdictStamp:up=>up?'Overturned':'Stands',bVerdict:m=>`The jury has spoken on match ${m}.`,
+  bChamp:"Tonight's champ",bFire:'On fire',bBag:'Punching bag',bGotPerf:'Got perfected',bPerfectionist:'Perfectionist',bStreakKing:'Streak king',bMostNights:'Most nights won',
+  shameH:'Wall of shame',shPerf:n=>`Perfected ${n} time${n>1?'s':''}`,shLoss:n=>`Lost ${n} in a row`,shTaunt:n=>`Taunted ${n} time${n>1?'s':''}`,shMost:n=>`Most losses: ${n}`,
+  thT:['#','Player','W','L','Win %','Perf','Form'],thA:['#','Player','Nights','W','L','Win %','Perf','Top'],pastH:'Nights',tonightTag:' (tonight)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p} perfect${p>1?'s':''}`:''} · top: ${top} (${n})`,
+  h2hEmpty:'Fills in after the first match.',formAria:'Last results',noTagline:'No tagline yet',mainLbl:'Main',youBadge:'You',
+  cardThis:'This is you',cTonight:'Tonight',cAll:'All time',cWin:'Win %',cBest:'Best run',cPd:'Perfects dealt',cPt:'Times perfected',cNights:'Nights won',cTaunts:'Taunts sent / got',
+  nemesis:'Nemesis',noNemesis:'No nemesis yet.',victim:'Favourite victim',tauntX:p=>`Taunt ${p}`,thisIsMe:'This is me',editProfile:'Edit profile',
+  editH:p=>`Edit ${p}`,changePhoto:'Change photo',addPhoto:'Add photo',remove:'Remove',nameLbl:'Name',tagLbl:'Tagline',tagPh:'Never blocks. Never apologises.',mainCharLbl:'Main character',mainPh:'Who you always pick',colourLbl:'Colour',save:'Save',
+  trashH:'Talk trash',trashFrom:p=>`From ${p}. `,trashNote:'Shows up on every screen and stays in the log forever.',yourLine:'Your line',linePh:'Say it with your chest',send:'Send',
+  presets:['Sit down, {to}.','Pass the controller, {to}. Gently.','{to}, that was a tutorial-level performance.','Is your controller even plugged in, {to}?','Next time try pressing buttons, {to}.',"I'd say GG, {to}, but it wasn't.",'{to}, the back of the line is that way.','Somebody check on {to}.','{to}, practice mode is free, you know.','Was that a strategy, {to}, or a cry for help?'],
+  contestH:m=>`Contest match ${m}`,whatsWrong:(w,l)=>`${w} beat ${l}. What's wrong with it?`,optFlip:l=>`${l} actually won`,optVoid:"It shouldn't count",whyLbl:'Why? (optional)',whyPh:'Controller died mid-round',contestNote:(v,need,n)=>`${v} vote. ${need} of ${n} needed to overturn. The next match waits until it's settled.`,openContest:'Open the contest',
+  claimH:'Which one are you?',claimNote:"Your phone will tell you when you're up, and your confirmations, votes and taunts carry your name.",meSmall:'You',justWatching:"I'm just watching",
+  lStart:o=>`Night started. Order: ${o}`,lPerf:(m,k)=>`Perfect rounds on match ${m} set to ${k}`,lConfirm:(p,m)=>`${p} confirmed losing match ${m}`,lContest:(p,m,flip,l)=>`<b>${p}</b> contested match ${m}: ${flip?l+' actually won':'should not count'}`,
+  lVote:(p,y)=>`${p} voted: ${y?'overturn':'result stands'}`,lCancel:'Contest withdrawn',lTaunt:(f,to)=>`<b>${f}</b> to ${to}:`,lJoin:p=>`${p} joined the line`,lLeave:p=>`${p} left the line`,lSwap:'Corners swapped',lUndo:'Undo: ',lastChange:'last change',
+  nBy:p=>'by '+p,nUndoneAt:x=>'undone at '+x,nVoided:'voided by the jury',nReportedAs:w=>`reported as a ${w} win, overturned by the jury`,cOpen:(v,n)=>`open · ${v} of ${n} voted`,cUpheld:s=>'upheld '+s,cRej:s=>'rejected '+s,cWithdrawn:'withdrawn',cMoot:'moot',
+  stRed:'Red corner',stBlue:'Blue corner',stLine:q=>q===1?'Next up':`#${q} in line`,removeBtn:'Remove',
+  setupViewOnly:'View only on this phone.',setupPick2:'Pick at least two players.',setupM1:(a,b)=>`Match 1: ${a} vs ${b}.`,setupThen:x=>` Then ${x}.`,noPlayers:'No players yet. Add everyone who is here tonight.'
+},
+he:{
+  h1:'שופט ערב הקרבות',connecting:'מתחברים…',annLabel:'כרוז',annTitle:'הכרוז מקריא תוצאות ועקיצות בקול',matchAria:'הקרב הנוכחי',langBtn:'English',inviteBtn:'הזמנה',
+  setupH:'מי משחק הערב?',setupHelp:'לחצו על השחקנים לפי סדר המשחק. השניים הראשונים פותחים, כל השאר מחכים בתור.',newPh:'הוספת שחקן חדש',newAria:'שם השחקן החדש',add:'הוספה',shuffle:'ערבוב הסדר',start:'מתחילים את הערב',
+  crewH:'החבר׳ה',crewHelp:'לחצו על שחקן לכרטיס, תמונה ויריבויות.',tonight:'הערב',alltime:'כל הזמנים',periodAria:'תקופה',h2hH:'ראש בראש',h2hHelp:'ניצחונות–הפסדים של כל שורה מול כל עמודה.',noMatches:'אין עדיין קרבות.',
+  logH:'יומן קרבות',logHelp:'כל תוצאה, פרפקט, הצבעה, עקיצה וביטול, עם השעה. שום דבר לא נמחק.',lineupH:'סדר התור',lineupHelp:'מישהו הגיע מאוחר? מוסיפים לסוף התור. מישהו הולך? מסירים.',livePh:'הוספת שחקן לתור',playerAria:'שם שחקן',
+  swap:'החלפת פינות',end:'סיום הערב',endArm:'לחצו שוב לסיום הערב',undo:'ביטול',close:'סגירה',someone:'מישהו',
+  sync:{loading:'מתחברים…',live:'מסונכרן',syncing:'מסנכרן…',offline:'אופליין · נשמר ויסונכרן',slow:'אין עדיין חיבור',error:'בעיה בחיבור לקבוצה',local:'נשמר רק במכשיר הזה'},viewOnlySfx:' · צפייה בלבד',
+  gateH:'הצטרפות לחבר׳ה',gateHelp:'הדביקו את קישור ההזמנה או הקלידו את קוד הקבוצה.',gatePh:'קוד קבוצה, למשל ABCD-2345',join:'הצטרפות',orTxt:'או',newCrew:'פתיחת קבוצה חדשה',newCrewNote:x=>`נפתחת קבוצה עם ${x}, ומקבלים קישור לשלוח לשאר.`,
+  tBadCode:'זה לא נראה כמו קוד קבוצה.',tNoCrew:'אין קבוצה עם הקוד הזה. בדקו ונסו שוב.',tCrewMade:'הקבוצה נפתחה. עכשיו שולחים את קישור ההזמנה.',
+  inviteH:'הזמנת החבר׳ה',inviteHelp:'שלחו את הקישור. פותחים, מוסיפים למסך הבית ובוחרים שחקן.',crewCode:'קוד קבוצה',shareBtn:'שיתוף הקישור',copyBtn:'העתקת הקישור',tCopied:'הקישור הועתק.',tCopyFail:'ההעתקה נכשלה. סמנו את הקישור והעתיקו.',switchCrew:'מעבר לקבוצה אחרת',switchArm:'לחצו שוב למעבר',
+  installTitle:'התקנת האפליקציה',installIos:'באייפון: שיתוף ← הוספה למסך הבית.',installAndroid:'באנדרואיד: לחצו התקנה.',installBtn:'התקנה',notNow:'לא עכשיו',codeHint:c=>`אם האפליקציה המותקנת מבקשת, קוד הקבוצה הוא ${c}.`,
+  pinSetH:p=>`קוד סודי ${le(p)}`,pinSetNote:'בחרו 4 ספרות. צריך אותן כדי להיות השחקן הזה גם בטלפון אחר.',pinEnterH:p=>`הקוד של ${p}`,pinEnterNote:'השחקן הזה כבר נבחר בטלפון אחר. הקלידו את הקוד שלו.',pinPh:'4 ספרות',pinOk:'אישור',
+  tPin4:'הקוד הוא 4 ספרות.',tPinWrong:'קוד שגוי.',resetPin:'איפוס קוד',resetArm:'לחצו שוב לאיפוס',tPinResetDone:p=>`הקוד של ${p} אופס. זה מופיע בכרטיס.`,pinResetNote:(by,x)=>`הקוד אופס ע״י ${by} ב-${x}`,changePin:'שינוי קוד',tPinSaved:'הקוד נשמר.',forgotPin:'שכחת? כל אחד מהחבר׳ה יכול לאפס מהכרטיס שלך.',
+  nIgnored:'כפילות, לא נספר',tNoAccess:'אין גישה לקבוצה. בדקו את ההגדרות.',tLoadFail:'הטעינה נכשלה. בפעם הראשונה צריך אינטרנט.',tReleasedMe:'מעכשיו רק צופים.',
+  whoChip:'של מי הטלפון?',matches:n=>n===1?'קרב אחד':n+' קרבות',played:(d,n)=>`${d} · ${n===1?'קרב אחד':n+' קרבות'}`,noNight:'אין ערב פעיל. בחרו את השחקנים של הערב.',
+  red:'פינה אדומה · 1P',blue:'פינה כחולה · 2P',youTag:' · אני',waitingPlayer:'מחכים לשחקן',pickPlayer:'בחרו שחקן',
+  recTonight:s=>`${s} הערב`,streak:n=>`${n} ניצחונות ברצף`,viewOnly:'צפייה בלבד',settleFirst:'קודם מכריעים בערעור',holdHint:'לחיצה ארוכה כדי להכריז על ניצחון',holdAria:p=>`לחיצה ארוכה: ניצחון ${le(p)}`,
+  match:n=>`קרב ${n}`,upNext:'הבאים בתור',then:'אחריהם',rule:'ניצחון = נשארים. הפסד = לסוף התור.',nobodyWaiting:'אין אף אחד בתור. מי שהפסיד משחק שוב.',nobodyElse:'אין עוד אף אחד',qPos:i=>'#'+(i+1),
+  whoAsk:'של מי הטלפון הזה? בחרו שחקן, והטלפון ידע מתי התור שלך ויצביע ויעקוץ בשמך.',pickMine:'זה הטלפון שלי',hey:p=>`היי ${p}. אין עדיין ערב פעיל.`,
+  inCorner:(k,o)=>`הפינה ה${k} שלך, מול ${o}.`,cornerName:k=>k==='red'?'אדומה':'כחולה',quips:['לסיים מהר.','בלי תירוצים.','בהצלחה. זה יידרש.','ידיים מכפתור ההשהיה.'],inCornerWait:k=>`הפינה ה${k} שלך. מחכים למתמודד.`,
+  upNextYou:'התור שלך הבא. להתחמם.',inLine:n=>`המקום שלך בתור: ${n}.`,notInLine:'עדיין לא בתור של הערב.',joinLine:'להיכנס לתור',confirmTo:w=>`לאשר הפסד מול ${w}`,voteNeeded:'צריך את ההצבעה שלך',trash:'לעקוץ',
+  contestLine:(who,claim,l)=>`ערעור של <b>${who}</b>: ${claim==='void'?'הקרב לא נחשב':'בעצם הניצחון '+le(l)}.`,juryNote:(need,n)=>`חבר המושבעים מצביע. צריך ${need} מתוך ${n} כדי להפוך. אי אפשר לרשום את הקרב הבא עד ההכרעה.`,
+  vYes:'להפוך',vNo:'להשאיר',sYes:'בעד להפוך',sNo:'בעד להשאיר',notVoted:'טרם הצבעה',withdraw:'ביטול הערעור',contestStamp:'ערעור',
+  firstFight:(a,b)=>`<b>קרב ראשון: ${a} מול ${b}.</b> בסיום, לחיצה ארוכה על הפינה המנצחת.`,waitingTwo:'מחכים לשני שחקנים.',
+  beat:(w,l)=>`ניצחון ${le(w)} על ${l}`,overturned:'התהפך בהצבעה',reportedBy:p=>'דווח ע״י '+p,confirmedOk:()=>'✓ ההפסד אושר',waitConfirm:l=>`מחכים לאישור של ${l}`,cRejected:s=>'הערעור נדחה '+s,juryVote:s=>'הצבעה '+s,
+  perfFor:w=>'סיבובי פרפקט '+le(w),perfAria:'סיבובי פרפקט',perfect:'פרפקט',confirmMine:'לאשר את ההפסד שלי',confirmLocal:l=>`אישור הפסד של ${l}`,contest:'ערעור',ringside:'מהיציע:',
+  stPerf1:(w,l)=>[`פרפקט. אפס פגיעות של ${l}.`,`פרפקט. שמישהו יבדוק מה שלום ${l}.`,`פרפקט. ${le(l)} היה רק תפקיד של ניצב.`],stPerfN:(n,l)=>`${n} סיבובי פרפקט. תנו ${le(l)} רגע.`,
+  stBreak:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}.`,stMil:{3:w=>`3 ברצף ${le(w)}. מתחמם פה.`,5:w=>`5 ברצף ${le(w)}. שמישהו יעצור את זה.`,7:w=>`7 ברצף. השלט כבר רשום על שם ${w}.`,10:w=>`10 ברצף. ${le(w)} מגיע לגבות שכירות על השלט.`},
+  stLoss:(l,n)=>[`${n} הפסדים ברצף ${le(l)}.`,`עוד הפסד ${le(l)}, ${n} ברצף.`],stDom:(w,l,s)=>`${w} מול ${l}: ${s} הערב.`,stRev:(w,l)=>`נקמה מתוקה: ${w} מול ${l}, החשבון נסגר.`,
+  tAlready:'הקרב הזה כבר נרשם בטלפון אחר.',tSettle:'קודם מכריעים בערעור על הקרב האחרון.',tInRow:n=>` · ${n} ברצף`,tLatestOnly:'אפשר לבטל רק את השינוי האחרון.',tUndoRule:'רק מי שדיווח יכול לבטל, ותוך 3 דקות. אפשר לערער במקום.',
+  tLogChanged:'היומן השתנה בטלפון אחר. כדאי לבדוק קודם.',tUndone:'בוטל. זה נשאר ביומן, מחוק בקו.',tGone:'הקרב הזה כבר לא על הלוח.',tPerf:k=>k?(k===1?'פרפקט נרשם: סיבוב אחד.':`פרפקט נרשם: ${k} סיבובים.`):'הפרפקט הוסר.',
+  tConfirmed:'כבר אושר.',tTakesL:l=>`אושר. ההפסד נרשם ${le(l)}.`,tPickFirst:'קודם בוחרים של מי הטלפון.',tNoVoters:'אין אף אחד אחר שיצביע.',tNewer:'נרשמה תוצאה חדשה יותר. אפשר לערער רק על הקרב האחרון.',
+  tHasContest:'כבר יש ערעור על הקרב הזה.',tAlreadyFlipped:'חבר המושבעים כבר הפך את התוצאה הזו.',tContestOpen:'הערעור נפתח. חבר המושבעים מצביע.',tVoteClosed:'ההצבעה על הערעור הזה נסגרה.',tNotJury:'לא בחבר המושבעים הזה.',
+  tVoteIn:y=>y?'ההצבעה נקלטה: להפוך.':'ההצבעה נקלטה: להשאיר.',tClosed:'הערעור הזה כבר נסגר.',tWithdrawn:'הערעור בוטל.',tSent:'נשלח. כולם ראו.',tViewOnly:'בטלפון הזה יש רק צפייה.',tDevice:p=>`הטלפון הזה של ${p}.`,
+  tWelcome:p=>`${p}, ברוכים הבאים לזירה.`,tSaved:'נשמר.',tPhotoGone:'התמונה הוסרה.',tLooking:'נראה טוב.',tProfile:'הפרופיל נשמר.',tPhotoBad:'התמונה לא עבדה. נסו אחרת.',tNeedName:'צריך שם.',tNameTaken:'השם הזה כבר תפוס.',tWrite:'קודם כותבים משהו.',
+  tKeepHolding:'צריך להחזיק עוד רגע כדי להכריז על ניצחון.',tLeft:p=>`${p} מחוץ לתור`,tJoined:p=>`${p} בסוף התור`,tInAlready:p=>`${p} כבר בתור.`,tYouJoined:'בפנים, בסוף התור',tYouIn:'כבר בתור.',
+  tRemovedAlready:'כבר הוסר בטלפון אחר.',tSwapped:'הפינות הוחלפו',tMatchChanged:'הקרב השתנה בטלפון אחר.',tEnded:'הערב הסתיים. התוצאות בכל הזמנים.',tStartFirst:'קודם מתחילים ערב.',tOwnVote:'אפשר להצביע רק בשם עצמך.',tOnlyLoser:l=>`את זה מאשרים רק מהטלפון של ${l}.`,
+  tCantSave:'אי אפשר לשמור מהטלפון הזה.',tFull:'נגמרה המכסה החינמית להיום.',tSaveFail:'השמירה נכשלה. נסו שוב עוד רגע.',
+  sayWin:(w,st,nx)=>`ניצחון ${le(w)}!`+(st>=3?` ${st} ברצף.`:'')+(nx?` ${nx}, התור שלך.`:''),sayPerf:(w,l)=>`פרפקט! ${w} על ${l}.`,sayTaunt:(f,to,x)=>`${f} ${le(to)}: ${x}`,sayContest:(p,m)=>`ערעור של ${p} על קרב ${m}. חבר המושבעים, להצביע.`,
+  sayVerdict:(up,m,claim)=>up?`חבר המושבעים הכריע. קרב ${m} ${claim==='void'?'בוטל':'התהפך'}.`:'חבר המושבעים הכריע. התוצאה נשארת.',annOn:'הכרוז כאן. לוחמים, לפינות.',
+  bPerf:(w,l,n)=>`${w} על ${l}${n>1?` · ${n} סיבובים`:''}`,bTaunt:(f,to)=>`<b>${f}</b> ${le(to)}`,bContest:(p,m)=>`ערעור של ${p} על קרב ${m}. חבר המושבעים, לטלפונים.`,bVerdictStamp:up=>up?'התהפך':'נשאר',bVerdict:m=>`חבר המושבעים הכריע בקרב ${m}.`,
+  bChamp:'מקום ראשון הערב',bFire:'על הגל',bBag:'שק חבטות',bGotPerf:'קורבן פרפקט',bPerfectionist:'מכונת פרפקטים',bStreakKing:'שיא רצף',bMostNights:'הכי הרבה ערבים במקום 1',
+  shameH:'קיר הבושה',shPerf:n=>`פרפקטים נגד: ${n}`,shLoss:n=>`הפסדים ברצף: ${n}`,shTaunt:n=>`עקיצות שהתקבלו: ${n}`,shMost:n=>`הכי הרבה הפסדים: ${n}`,
+  thT:['#','שחקן','נ׳','ה׳','% ניצחון','פרפקט','כושר'],thA:['#','שחקן','ערבים','נ׳','ה׳','% ניצחון','פרפקט','מקום 1'],pastH:'ערבים',tonightTag:' (הערב)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p===1?'פרפקט אחד':p+' פרפקטים'}`:''} · בראש: ${top} (${n})`,
+  h2hEmpty:'יתמלא אחרי הקרב הראשון.',formAria:'תוצאות אחרונות',noTagline:'אין עדיין סלוגן',mainLbl:'דמות קבועה',youBadge:'אני',
+  cardThis:'זה אני',cTonight:'הערב',cAll:'כל הזמנים',cWin:'% ניצחון',cBest:'הרצף הטוב',cPd:'פרפקטים בעד',cPt:'פרפקטים נגד',cNights:'ערבים במקום 1',cTaunts:'עקיצות: נשלחו / התקבלו',
+  nemesis:'האויב המושבע',noNemesis:'אין עדיין אויב מושבע.',victim:'הקורבן האהוב',tauntX:p=>`לעקוץ את ${p}`,thisIsMe:'זה אני',editProfile:'עריכת פרופיל',
+  editH:p=>`עריכת ${p}`,changePhoto:'החלפת תמונה',addPhoto:'הוספת תמונה',remove:'הסרה',nameLbl:'שם',tagLbl:'סלוגן',tagPh:'בלי הגנה. בלי התנצלויות.',mainCharLbl:'דמות קבועה',mainPh:'הדמות שתמיד נבחרת',colourLbl:'צבע',save:'שמירה',
+  trashH:'עקיצה',trashFrom:p=>`מאת ${p}. `,trashNote:'מופיע בכל המסכים ונשאר ביומן לתמיד.',yourLine:'המשפט שלך',linePh:'בלי לגמגם',send:'שליחה',
+  presets:['{to}, השלט עובר הלאה. בעדינות.','{to}, זה היה ברמת מדריך למתחילים.','{to}, השלט בכלל מחובר?','{to}, טיפ: יש כפתורים. מותר ללחוץ.','GG, {to}? לא ממש.','{to}, סוף התור משם.','שמישהו יבדוק מה שלום {to}.','{to}, אולי ננסה מצב אימון?','{to}, זו הייתה אסטרטגיה או קריאה לעזרה?','{to}, מצב אימון זה בחינם.'],
+  contestH:m=>`ערעור על קרב ${m}`,whatsWrong:(w,l)=>`ניצחון ${le(w)} על ${l}. מה לא בסדר?`,optFlip:l=>`בעצם הניצחון ${le(l)}`,optVoid:'הקרב לא נחשב',whyLbl:'למה? (לא חובה)',whyPh:'השלט מת באמצע סיבוב',contestNote:(v,need,n)=>`מצביעים: ${v}. צריך ${need} מתוך ${n} כדי להפוך. הקרב הבא מחכה להכרעה.`,openContest:'פתיחת ערעור',
+  claimH:'של מי הטלפון הזה?',claimNote:'הטלפון יודיע מתי התור שלך, והאישורים, ההצבעות והעקיצות יופיעו בשמך.',meSmall:'זה אני',justWatching:'רק צופה',
+  lStart:o=>`הערב התחיל. סדר: ${o}`,lPerf:(m,k)=>`סיבובי פרפקט בקרב ${m}: ${k}`,lConfirm:(p,m)=>`אישור הפסד של ${p} בקרב ${m}`,lContest:(p,m,flip,l)=>`ערעור של <b>${p}</b> על קרב ${m}: ${flip?'בעצם הניצחון '+le(l):'הקרב לא נחשב'}`,
+  lVote:(p,y)=>`הצבעה של ${p}: ${y?'להפוך':'להשאיר'}`,lCancel:'הערעור בוטל',lTaunt:(f,to)=>`<b>${f}</b> ${le(to)}:`,lJoin:p=>`הצטרפות לתור: ${p}`,lLeave:p=>`יציאה מהתור: ${p}`,lSwap:'הפינות הוחלפו',lUndo:'ביטול: ',lastChange:'השינוי האחרון',
+  nBy:p=>'ע״י '+p,nUndoneAt:x=>'בוטל ב-'+x,nVoided:'בוטל ע״י חבר המושבעים',nReportedAs:w=>`דווח כניצחון ${le(w)}, התהפך בהצבעה`,cOpen:(v,n)=>`פתוח · ${v} מתוך ${n} הצביעו`,cUpheld:s=>'התקבל '+s,cRej:s=>'נדחה '+s,cWithdrawn:'בוטל',cMoot:'לא רלוונטי',
+  stRed:'פינה אדומה',stBlue:'פינה כחולה',stLine:q=>`מקום ${q} בתור`,removeBtn:'הסרה',
+  setupViewOnly:'בטלפון הזה יש רק צפייה.',setupPick2:'בחרו לפחות שני שחקנים.',setupM1:(a,b)=>`קרב 1: ${a} מול ${b}.`,setupThen:x=>` אחריהם: ${x}.`,noPlayers:'אין עדיין שחקנים. הוסיפו את כל מי שכאן הערב.'
+}};
+let lang=LS.get('fnr.lang');if(lang!=='he'&&lang!=='en')lang=(navigator.language||'').toLowerCase().startsWith('he')?'he':'en';
+function t(k,...a){const v=STR[lang][k]!==undefined?STR[lang][k]:STR.en[k];return typeof v==='function'?v(...a):v;}
+const loc=()=>lang==='he'?'he-IL':undefined;
+const hhmm=x=>x?new Date(x).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):'';
+const day=iso=>new Date(iso).toLocaleDateString(loc(),{weekday:'short',month:'short',day:'numeric'});
+const pct=r=>r.w+r.l?Math.round(100*r.w/(r.w+r.l))+'%':'–';
+
+let nights=[],players={},store=null,mode='',G=null,nLoaded=false,pLoaded=false,readOnly=false;
+let view='tonight',setupSel=null,endArm=0,armKey='',armUntil=0,syncState='loading',toastUndo=null,toastT=0,bubbleT=0,seen={id:null,n:0};
+let annOn=LS.get('fnr.ann')==='1',localMe=LS.get('fnr.me')||null,sheetCtx=null,installEvt=null;
+const hasSpeech='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+const plist=()=>Object.values(players).sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(String(b.name)));
+const nm=pid=>pid?((players[pid]&&players[pid].name)||pid):t('someone');
+const myPid=()=>localMe&&players[localMe]?localMe:null;
+const verified=()=>mode==='fb';
+const canEditProfile=p=>!readOnly&&(!verified()||p.id===myPid()||!p.pinHash);
+function av(pid,cls){const p=players[pid]||{},c=okColor(p.color),ph=okPhoto(p.photo),ini=esc(String(p.name||pid||'?').trim().slice(0,1).toUpperCase());
+  return ph?`<img class="av ${cls||''}" src="${ph}" alt="" style="--c:${c}">`:`<span class="av ${cls||''}" style="--c:${c}" aria-hidden="true">${ini}</span>`;}
+const current=()=>nights.find(n=>!n.ended)||null;
+const rank=(a,b)=>(b.w-a.w)||(b.w/(b.w+b.l||1)-a.w/(a.w+a.l||1))||(a.l-b.l)||nm(a.id).localeCompare(nm(b.id));
+const armed=k=>armKey===k&&armUntil>Date.now();
+function arm(k){armKey=k;armUntil=Date.now()+4000;setTimeout(()=>{if(armKey===k&&armUntil<=Date.now()){armKey='';render();refreshSheet();}},4100);}
+
+// Replays a night's event log. Events reference each other by id, so phones that wrote offline merge cleanly:
+// a second report of the same match, an undo of something no longer on top, or a stale swap is ignored, not applied twice.
+function fold(n){
+  const ev=(n&&n.events)||[],ix={},ignored={};
+  ev.forEach((e,i)=>{if(e.id&&!(e.id in ix))ix[e.id]=i;});
+  const contests={},contestOf={};
+  const decide=(c,i)=>{const N=c.voters.length,v=Object.values(c.votes),y=v.filter(Boolean).length,no=v.length-y;if(y*2>N){c.status='upheld';c.at=i;}else if((N-no)*2<=N){c.status='rejected';c.at=i;}};
+  ev.forEach((e,i)=>{
+    if(e.k==='contest'){const tg=ix[e.of];if(tg===undefined||(contestOf[tg]||[]).some(ci=>contests[ci].status==='open')){ignored[i]=1;return;}
+      const c=contests[i]={ci:i,id:e.id,of:tg,claim:e.claim,p:e.p||null,voters:(e.voters||[]).slice(),votes:{},status:'open',at:-1,t:e.t,why:e.why||''};if(!c.voters.length){c.status='rejected';c.at=i;}(contestOf[tg]||(contestOf[tg]=[])).push(i);}
+    else if(e.k==='vote'){const c=contests[ix[e.of]];if(c&&c.status==='open'&&c.voters.includes(e.p)){c.votes[e.p]=!!e.yes;decide(c,i);}else ignored[i]=1;}
+    else if(e.k==='cancel'){const c=contests[ix[e.of]];if(c&&c.status==='open'){c.status='withdrawn';c.at=i;}else ignored[i]=1;}
+  });
+  const voided={};for(const c of Object.values(contests))if(c.status==='upheld'&&c.claim==='void')voided[c.of]=c;
+  const stack=[],undoneBy={},liveM={};
+  ev.forEach((e,i)=>{
+    if(e.k==='win'){if(!(i in voided)){if(liveM[e.m]!==undefined){ignored[i]=1;return;}liveM[e.m]=i;}stack.push(i);}
+    else if(UNDOABLE[e.k])stack.push(i);
+    else if(e.k==='undo'){const top=stack[stack.length-1];if(top!==undefined&&ix[e.of]===top){stack.pop();undoneBy[top]=i;const x=ev[top];if(x.k==='win'&&liveM[x.m]===top)delete liveM[x.m];}else ignored[i]=1;}
+  });
+  const verdict={},perf={},perfAt={},confirmed={};
+  for(const c of Object.values(contests)){if(c.of in undoneBy||c.of in ignored){if(c.status==='open')c.status='moot';continue;}if(c.status==='upheld'&&c.claim==='flip')verdict[c.of]=c;}
+  ev.forEach((e,i)=>{const tg=ix[e.of];if(e.k==='perf'&&tg!==undefined){perf[tg]=Math.max(0,Math.min(3,e.n|0));perfAt[tg]=i;}else if(e.k==='confirm'&&tg!==undefined&&!(tg in confirmed))confirmed[tg]=e.p||'';});
+  const s={p1:null,p2:null,queue:[],active:[],all:[],matches:[],voided:{},ignored,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,ix,started:false,last:null,open:null,meet:{},lastUndoable:-1,lastUndoableId:null};
+  const R=p=>s.rec[p]||(s.rec[p]={w:0,l:0,cur:0,best:0,lcur:0,lbest:0,form:[],pd:0,pt:0,ts:0,tr:0});
+  const fill=()=>{if(!s.p1&&s.queue.length)s.p1=s.queue.shift();if(!s.p2&&s.queue.length)s.p2=s.queue.shift();};
+  const enter=p=>{if(!s.all.includes(p))s.all.push(p);R(p);};
+  ev.forEach((e,i)=>{
+    if(e.k==='taunt'){if(e.from)R(e.from).ts++;if(e.to)R(e.to).tr++;return;}
+    if(i in undoneBy||i in ignored)return;
+    if(e.k==='start'){if(s.started)return;s.started=true;s.queue=e.order.slice();s.active=e.order.slice();e.order.forEach(enter);fill();}
+    else if(e.k==='win'){
+      if(i in voided){s.voided[i]=voided[i];return;}
+      if(e.p1&&(e.p1!==s.p1||e.p2!==s.p2)){ignored[i]=1;return;}
+      const v=verdict[i],side=v?3-e.side:e.side;
+      const w=side===1?s.p1:s.p2,l=side===1?s.p2:s.p1;
+      if(!w||!l){ignored[i]=1;return;}
+      const pf=v&&perfAt[i]<v.at?0:(perf[i]||0);
+      const m=s.matchNo++,rw=R(w),rl=R(l),W=nm(w),L=nm(l),notes=[];
+      if(pf)notes.push(pf>1?t('stPerfN',pf,L):pick(t('stPerf1',W,L),m));
+      if(rl.cur>=3)notes.push(t('stBreak',W,L,rl.cur));
+      const pk=[w,l].sort().join('|'),prev=s.meet[pk];s.meet[pk]=w;
+      rw.w++;rw.cur++;rw.best=Math.max(rw.best,rw.cur);rw.lcur=0;rw.form.push(1);rw.pd+=pf;
+      rl.l++;rl.cur=0;rl.lcur++;rl.lbest=Math.max(rl.lbest,rl.lcur);rl.form.push(0);rl.pt+=pf;
+      const h=s.h2h[w]||(s.h2h[w]={});h[l]=(h[l]||0)+1;
+      const mil=t('stMil')[rw.cur];if(mil)notes.push(mil(W));
+      if(rl.lcur>=3)notes.push(pick(t('stLoss',L,rl.lcur),m));
+      if(h[l]>=3&&!((s.h2h[l]||{})[w]))notes.push(t('stDom',W,L,sc(h[l],0)));
+      else if(prev===l)notes.push(t('stRev',W,L));
+      s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,by:e.by||null,bp:e.bp||null,conf:i in confirmed,flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
+      s.queue.push(l);const nx=s.queue.shift();if(side===1)s.p2=nx;else s.p1=nx;
+    }
+    else if(e.k==='join'){if(s.active.includes(e.p)){ignored[i]=1;return;}s.active.push(e.p);enter(e.p);s.queue.push(e.p);fill();}
+    else if(e.k==='leave'){if(!s.active.includes(e.p)){ignored[i]=1;return;}s.active=s.active.filter(x=>x!==e.p);if(s.p1===e.p)s.p1=null;else if(s.p2===e.p)s.p2=null;else s.queue=s.queue.filter(x=>x!==e.p);R(e.p).cur=0;fill();}
+    else if(e.k==='swap'){if(e.p1&&(e.p1!==s.p1||e.p2!==s.p2)){ignored[i]=1;return;}const x=s.p1;s.p1=s.p2;s.p2=x;}
+  });
+  for(let k=stack.length-1;k>=0;k--){if(!(stack[k] in ignored)){s.lastUndoable=stack[k];s.lastUndoableId=ev[stack[k]].id||null;break;}}
+  s.last=s.matches[s.matches.length-1]||null;
+  if(s.last)s.open=(contestOf[s.last.i]||[]).map(ci=>contests[ci]).find(c=>c.status==='open')||null;
+  return s;
+}
+const contestById=(s,id)=>Object.values(s.contests).find(c=>c.id===id)||null;
+
+function allTime(){
+  const A={},H={},past=[];
+  for(const n of nights){
+    const s=fold(n);
+    for(const p in s.rec){const r=s.rec[p],a=A[p]||(A[p]={id:p,nights:0,w:0,l:0,top:0,best:0,lbest:0,pd:0,pt:0,ts:0,tr:0});
+      if(r.w+r.l)a.nights++;a.w+=r.w;a.l+=r.l;a.best=Math.max(a.best,r.best);a.lbest=Math.max(a.lbest,r.lbest);a.pd+=r.pd;a.pt+=r.pt;a.ts+=r.ts;a.tr+=r.tr;}
+    if(!s.matches.length)continue;
+    const top=Math.max(0,...s.all.map(p=>s.rec[p].w)),tops=s.all.filter(p=>top>0&&s.rec[p].w===top);
+    tops.forEach(p=>A[p].top++);
+    past.push({n,count:s.matches.length,tops,top,perfects:s.matches.reduce((a,m)=>a+m.pf,0)});
+    for(const w in s.h2h)for(const l in s.h2h[w]){const hw=H[w]||(H[w]={});hw[l]=(hw[l]||0)+s.h2h[w][l];}
+  }
+  return{rows:Object.values(A).filter(a=>a.w+a.l>0),A,H,past};
+}
+function badges(s,AT){
+  const B={},add=(p,k)=>{(B[p]||(B[p]=[])).push(t(k));};
+  if(s&&s.matches.length){const ids=s.all,mx=k=>Math.max(0,...ids.map(p=>s.rec[p][k]));
+    const tw=mx('w');if(tw>0)ids.filter(p=>s.rec[p].w===tw).forEach(p=>add(p,'bChamp'));
+    ids.filter(p=>s.rec[p].cur>=3).forEach(p=>add(p,'bFire'));
+    const tl=mx('l');if(tl>=3)ids.filter(p=>s.rec[p].l===tl).forEach(p=>add(p,'bBag'));
+    ids.filter(p=>s.rec[p].pt>0).forEach(p=>add(p,'bGotPerf'));}
+  const rows=AT.rows,mxa=k=>Math.max(0,...rows.map(r=>r[k]));
+  const pd=mxa('pd');if(pd>0)rows.filter(r=>r.pd===pd).forEach(r=>add(r.id,'bPerfectionist'));
+  const bs=mxa('best');if(bs>=3)rows.filter(r=>r.best===bs).forEach(r=>add(r.id,'bStreakKing'));
+  const tp=mxa('top');if(tp>0&&AT.past.length>1)rows.filter(r=>r.top===tp).forEach(r=>add(r.id,'bMostNights'));
+  return B;
+}
+
+// ---- storage: Firebase (shared, works offline, syncs later) or this device only ----
+function crewDocs(){const now=new Date().toISOString();return DEFAULT_CREW.map((name,k)=>[name.toLowerCase(),{name,color:PALETTE[k%PALETTE.length],order:k+1,tagline:'',main:'',photo:'',pinHash:null,created:now}]);}
+function localStore(){
+  const K='fight-night-referee.app.v1';let data={nights:{},players:{}};
+  try{const d=JSON.parse(LS.get(K)||'null');if(d&&d.nights&&d.players)data=d;}catch(e){}
+  const save=()=>LS.set(K,JSON.stringify(data));
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const emit=()=>{nights=Object.entries(data.nights).map(([id,d])=>Object.assign({id},d)).sort((a,b)=>a.created<b.created?1:-1);const p={};for(const [id,d] of Object.entries(data.players))p[id]=Object.assign({id},d);players=p;nLoaded=pLoaded=true;onData();};
+  addEventListener('storage',e=>{if(e.key===K){try{const d=JSON.parse(e.newValue||'null');if(d&&d.nights)data=d;}catch(x){}emit();}});
+  return{
+    start(){if(!Object.keys(data.players).length){crewDocs().forEach(([id,d])=>{data.players[id]=d;});save();}emit();},
+    set(col,id,d){data[col][id]=clone(d);save();emit();return Promise.resolve();},
+    patch(col,id,f){data[col][id]=Object.assign(data[col][id]||{},clone(f));save();emit();return Promise.resolve();},
+    append(id,e){const n=data.nights[id];if(n){n.events.push(clone(e));save();emit();}return Promise.resolve();}
+  };
+}
+async function fbStore(cfg){
+  const [A,AU,F]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
+  const app=A.initializeApp(cfg);
+  let db;
+  try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});}
+  catch(e){db=F.getFirestore(app);}
+  const auth=AU.getAuth(app);
+  const ready=async()=>{try{await auth.authStateReady();}catch(e){}if(!auth.currentUser){try{await AU.signInAnonymously(auth);}catch(e){}}return !!auth.currentUser;};
+  addEventListener('online',()=>{if(!auth.currentUser)AU.signInAnonymously(auth).catch(()=>{});});
+  const ref=(col,id)=>F.doc(db,'groups',G,col,id);
+  const meta={includeMetadataChanges:true};
+  const st=snap=>{syncState=snap.metadata.fromCache?(navigator.onLine?'syncing':'offline'):snap.metadata.hasPendingWrites?'syncing':'live';};
+  const bad=e=>{syncState='error';if(e&&e.code==='permission-denied')toast(t('tNoAccess'));render();};
+  let started=false;
+  return{
+    ready,
+    start(){
+      const timer=setTimeout(()=>{if(!nLoaded){syncState='slow';render();}},10000);
+      AU.onAuthStateChanged(auth,u=>{
+        if(!u||started)return;started=true;
+        F.onSnapshot(F.query(F.collection(db,'groups',G,'nights'),F.orderBy('created','desc'),F.limit(60)),meta,snap=>{clearTimeout(timer);st(snap);nights=snap.docs.map(d=>Object.assign({id:d.id},d.data()));nLoaded=true;onData();},bad);
+        F.onSnapshot(F.collection(db,'groups',G,'players'),meta,snap=>{st(snap);const p={};snap.docs.forEach(d=>{p[d.id]=Object.assign({id:d.id},d.data());});players=p;pLoaded=true;onData();},bad);
+      });
+      if(!auth.currentUser)AU.signInAnonymously(auth).catch(()=>{});
+    },
+    set:(col,id,d)=>F.setDoc(ref(col,id),d).catch(fail),
+    patch:(col,id,f)=>F.setDoc(ref(col,id),f,{merge:true}).catch(fail),
+    append:(id,e)=>F.updateDoc(ref('nights',id),{events:F.arrayUnion(e)}).catch(fail),
+    async exists(code){if(!(await ready()))return null;try{const s=await F.getDocsFromServer(F.query(F.collection(db,'groups',code,'players'),F.limit(1)));return !s.empty;}catch(e){return e&&e.code==='permission-denied'?false:null;}}
+  };
+}
+function fail(e){
+  const c=e&&e.code;
+  if(c==='permission-denied'){readOnly=true;render();toast(t('tNoAccess'));}
+  else if(c==='resource-exhausted')toast(t('tFull'));
+  else if(c!=='unavailable')toast(t('tSaveFail'));
+}
+function push(check,ev,okMsg,undoable){
+  const n=current();if(!n||!store)return null;
+  if(readOnly){toast(t('tViewOnly'));return null;}
+  const why=check(fold(n));if(why){toast(why);return null;}
+  const e=Object.assign({bp:myPid()},ev,{id:rid(),t:Date.now(),by:DEV});
+  store.append(n.id,e);
+  if(okMsg)toast(okMsg,undoable?e.id:null);
+  return e.id;
+}
+
+// ---- actions ----
+function reportWin(side,ex){
+  if(!ex||!ex.p1||!ex.p2)return;
+  const w=side===1?ex.p1:ex.p2,l=side===1?ex.p2:ex.p1;
+  const st=((fold(current()).rec[w]||{}).cur||0)+1;
+  push(x=>x.open?t('tSettle'):x.matchNo!==ex.m||x.p1!==ex.p1||x.p2!==ex.p2?t('tAlready'):'',
+    {k:'win',side,m:ex.m,w,l,p1:ex.p1,p2:ex.p2,src:'tap'},t('beat',nm(w),nm(l))+(st>1?t('tInRow',st):''),true);
+}
+function canUndo(s,n){
+  const i=s.lastUndoable;if(i<0||readOnly)return false;
+  const e=n.events[i];if(e.k!=='win')return true;
+  if(!verified())return true;
+  return e.by===DEV&&Date.now()-e.t<UNDO_MS;
+}
+function undo(targetId){
+  const n=current();if(!n)return;const s=fold(n);
+  if(!targetId)targetId=s.lastUndoableId;
+  if(!targetId||targetId!==s.lastUndoableId){toast(t('tLatestOnly'));return;}
+  if(!canUndo(s,n)){toast(t('tUndoRule'));return;}
+  push(x=>x.lastUndoableId!==targetId?t('tLogChanged'):'',{k:'undo',of:targetId},t('tUndone'),false);
+}
+function setPerf(winId,k){push(x=>x.matches.some(m=>m.id===winId)?'':t('tGone'),{k:'perf',of:winId,n:k},t('tPerf',k),false);}
+function confirmLoss(winId){
+  const s=fold(current()),m=s.matches.find(x=>x.id===winId);if(!m)return;
+  push(x=>{const y=x.matches.find(z=>z.id===winId);return !y?t('tGone'):y.conf?t('tConfirmed'):'';},{k:'confirm',of:winId,p:m.l},t('tTakesL',nm(m.l)),false);
+}
+function needIdentity(){if(verified()&&!myPid()){toast(t('tPickFirst'));openClaim();return true;}return false;}
+function openContestFor(claim,why){
+  const n=current(),s=fold(n),last=s.last;if(!last)return;
+  const p=myPid(),voters=s.active.filter(x=>x!==p);
+  if(!voters.length){toast(t('tNoVoters'));return;}
+  const id=push(x=>!x.last||x.last.id!==last.id?t('tNewer'):x.open?t('tHasContest'):x.last.flipped?t('tAlreadyFlipped'):'',
+    {k:'contest',of:last.id,claim,p:p||null,voters,why:clean(why,80)},t('tContestOpen'),false);
+  if(id)closeSheet();
+}
+function vote(cid,voter,yes){
+  push(x=>{const c=contestById(x,cid);return !c||c.status!=='open'?t('tVoteClosed'):!c.voters.includes(voter)?t('tNotJury'):'';},{k:'vote',of:cid,p:voter,yes:!!yes},t('tVoteIn',!!yes),false);
+}
+function withdraw(cid){push(x=>{const c=contestById(x,cid);return !c||c.status!=='open'?t('tClosed'):'';},{k:'cancel',of:cid},t('tWithdrawn'),false);}
+function sendTaunt(to,text){
+  text=clean(text,90);if(!to||!text)return;
+  if(push(()=>'',{k:'taunt',from:myPid(),to,text},t('tSent'),false))closeSheet();
+}
+function startNight(){
+  if(!store||readOnly||!setupSel||setupSel.length<2)return;
+  const id='n'+Date.now().toString(36)+rid().slice(0,4);
+  store.set('nights',id,{v:3,created:new Date().toISOString(),ended:null,events:[{k:'start',id:rid(),order:setupSel.slice(),t:Date.now(),by:DEV,bp:myPid()}]});
+  setupSel=null;view='tonight';
+}
+function slug(name){let s=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24);if(!s)s='p'+Date.now().toString(36);let id=s,k=2;while(players[id])id=s+'-'+(k++);return id;}
+const findPlayer=name=>{const k=name.trim().toLowerCase();return plist().find(p=>String(p.name).trim().toLowerCase()===k)||null;};
+function ensurePlayer(name){
+  const f=findPlayer(name);if(f)return f.id;
+  if(readOnly||!store){toast(t('tViewOnly'));return null;}
+  const id=slug(name),used=new Set(plist().map(p=>p.color));
+  const doc={name,color:PALETTE.find(c=>!used.has(c))||PALETTE[plist().length%PALETTE.length],order:Math.max(0,...plist().map(p=>p.order||0))+1,tagline:'',main:'',photo:'',pinHash:null,created:new Date().toISOString()};
+  players[id]=Object.assign({id},doc);store.set('players',id,doc);return id;
+}
+async function pinHash(pid,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fnr:'+G+':'+pid+':'+pin));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');}
+function setMe(pid){localMe=pid||null;LS.set('fnr.me',localMe);closeSheet();render();toast(pid?t('tWelcome',nm(pid)):t('tReleasedMe'));}
+function claim(pid){
+  if(!pid){setMe(null);return;}
+  if(!verified()){setMe(pid);return;}
+  const p=players[pid];if(!p)return;
+  if(pid===myPid()){closeSheet();return;}
+  openPin(p.pinHash?'enter':'set',pid);
+}
+function saveProfile(pid,fields,msg){if(readOnly){toast(t('tViewOnly'));return false;}store.patch('players',pid,fields);if(players[pid])Object.assign(players[pid],fields);toast(msg||t('tSaved'));render();return true;}
+function readPhoto(file){
+  return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const img=new Image();img.onerror=rej;img.onload=()=>{
+    const S=192,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h);
+    x.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,S,S);let q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>90000&&q>.4){q-=.15;d=c.toDataURL('image/jpeg',q);}res(d);};img.src=fr.result;};fr.readAsDataURL(file);});
+}
+
+// ---- announcer (the phone's own voice), bubble, toast ----
+function speak(text){
+  if(!hasSpeech||!annOn||!text)return;
+  try{const u=new SpeechSynthesisUtterance(text.slice(0,400));u.lang=lang==='he'?'he-IL':'en-US';const v=speechSynthesis.getVoices().find(x=>(x.lang||'').toLowerCase().startsWith(lang));if(v)u.voice=v;u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+}
+function showBubble(html){const b=$('#bubble');b.innerHTML=html;b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(()=>{b.hidden=true;},8000);}
+function toast(msg,undoId){
+  const el=$('#toast');el.querySelector('span').textContent=msg;
+  toastUndo=undoId||null;
+  $('#toastUndo').hidden=!toastUndo||readOnly;
+  el.hidden=false;clearTimeout(toastT);
+  toastT=setTimeout(()=>{el.hidden=true;},toastUndo?10000:3800);
+}
+function matchNum(s,ev,id){const i=s.ix[id];const m=s.matches.find(x=>x.i===i);return m?m.m:(ev[i]&&ev[i].m)||'?';}
+function react(n,fresh){
+  const s=fold(n),ev=n.events,say=[];let bub='';
+  for(const [e,i] of fresh){
+    if(i in s.ignored)continue;
+    if(e.k==='win'){const m=s.matches.find(x=>x.i===i);if(m){const nx=m===s.last?(m.side===1?s.p2:s.p1):null;say.push(t('sayWin',nm(m.w),m.streak,nx?nm(nx):''));}}
+    else if(e.k==='perf'&&e.n>0){const m=s.matches.find(x=>x.id===e.of);if(m){say.push(t('sayPerf',nm(m.w),nm(m.l)));bub=`<span class="stamp big">${esc(t('perfect'))}</span><span>${t('bPerf',esc(nm(m.w)),esc(nm(m.l)),e.n)}</span>`;}}
+    else if(e.k==='taunt'){say.push(t('sayTaunt',nm(e.from),nm(e.to),e.text));bub=`${e.from?av(e.from,'sm'):''}<span>${t('bTaunt',esc(nm(e.from)),esc(nm(e.to)))}</span><q>${esc(e.text)}</q>`;}
+    else if(e.k==='contest'){const mn=matchNum(s,ev,e.of);say.push(t('sayContest',nm(e.p),mn));bub=`<span class="stamp">${esc(t('contestStamp'))}</span><span>${t('bContest',esc(nm(e.p)),mn)}</span>`;}
+    else if(e.k==='vote'){const c=contestById(s,e.of);if(c&&c.at===i){const mn=matchNum(s,ev,ev[c.of].id),up=c.status==='upheld';say.push(t('sayVerdict',up,mn,c.claim));bub=`<span class="stamp">${esc(t('bVerdictStamp',up))}</span><span>${t('bVerdict',mn)}</span>`;}}
+  }
+  if(bub)showBubble(bub);
+  if(say.length)speak(say.slice(-2).join(' '));
+}
+function onData(){
+  if(nLoaded&&pLoaded){
+    const n=current();
+    if(n){const len=(n.events||[]).length;if(seen.id!==n.id)seen={id:n.id,n:len};else if(len>seen.n){const fresh=n.events.slice(seen.n).map((e,k)=>[e,seen.n+k]);seen.n=len;react(n,fresh);}else seen.n=len;}
+    else seen={id:null,n:0};
+  }
+  render();
+}
+
+// ---- rendering ----
+function applyLang(){
+  const he=lang==='he',root=document.documentElement;
+  root.lang=he?'he':'en';root.dir=he?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
+  document.querySelectorAll('[data-tp]').forEach(el=>{el.placeholder=t(el.dataset.tp);});
+  document.querySelectorAll('[data-ta]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.ta));});
+  document.querySelectorAll('[data-tt]').forEach(el=>{el.title=t(el.dataset.tt);});
+  const lb=$('#langBtn');lb.textContent=t('langBtn');lb.lang=he?'en':'he';
+  $('#newCrewNote').textContent=t('newCrewNote',DEFAULT_CREW.join(', '));
+}
+function paintCorner(btn,p,s,empty,live,blocked,label){
+  btn.querySelector('.cav').innerHTML=p?av(p,'xl'):'';
+  const nmEl=btn.querySelector('.name');nmEl.textContent=p?nm(p):empty;nmEl.classList.toggle('empty',!p);
+  const r=p&&s?s.rec[p]:null;
+  btn.querySelector('.side').textContent=label+(p&&p===myPid()?t('youTag'):'');
+  btn.querySelector('.rec').textContent=r&&(r.w+r.l)?t('recTonight',sc(r.w,r.l)):'';
+  const st=btn.querySelector('.streak');st.hidden=!(r&&r.cur>1);st.textContent=r?t('streak',r.cur):'';
+  btn.querySelector('.hint').textContent=live?(readOnly?t('viewOnly'):blocked?t('settleFirst'):t('holdHint')):'';
+  btn.disabled=!live||readOnly||blocked;
+  btn.setAttribute('aria-label',live&&!readOnly&&!blocked?t('holdAria',nm(p)):(p?nm(p):empty));
+}
+function paintQueue(list,label,live){
+  $('#lineLbl').textContent=label;
+  $('#queue').innerHTML=list.length?list.map((p,i)=>`<li>${av(p,'sm')}${esc(nm(p))}<b>${esc(t('qPos',i,live))}</b></li>`).join(''):`<li class="none">${esc(live?t('nobodyWaiting'):t('nobodyElse'))}</li>`;
+  $('#rule').textContent=t('rule');$('#rule').hidden=!live;
+}
+function renderHeader(){
+  const ready=nLoaded&&pLoaded,chip=$('#meChip'),mp=ready?myPid():null;
+  chip.hidden=!ready||(readOnly&&!mp);
+  chip.classList.toggle('ask',!mp);
+  chip.innerHTML=mp?`${av(mp,'')}<span>${esc(nm(mp))}</span>`:esc(t('whoChip'));
+  $('#inviteBtn').hidden=!(mode==='fb'&&G);
+  $('#annBtn').hidden=!hasSpeech;
+  $('#annBtn').setAttribute('aria-pressed',String(annOn));
+  const el=$('#sync');el.dataset.s=syncState;el.querySelector('span').textContent=t('sync')[syncState]+(readOnly?t('viewOnlySfx'):'');
+}
+function renderInstall(){
+  const box=$('#install');
+  if(standalone()||LS.get('fnr.noInstall')==='1'||!(isIOS||installEvt)){box.hidden=true;return;}
+  box.hidden=false;
+  $('#installIn').innerHTML=`<span class="sp"><b>${esc(t('installTitle'))}</b>${esc(isIOS?t('installIos'):t('installAndroid'))}${mode==='fb'&&G?' '+esc(t('codeHint',fmtCode(G))):''}</span>${installEvt?`<button type="button" class="mini hot" data-act="install">${esc(t('installBtn'))}</button>`:''}<button type="button" class="mini" data-act="noinstall">${esc(t('notNow'))}</button>`;
+}
+function renderMine(n,s){
+  const el=$('#mine'),box=$('#mineIn'),mp=myPid();
+  if(readOnly||!plist().length){el.hidden=true;return;}
+  el.hidden=false;
+  if(!mp){el.dataset.k='who';box.innerHTML=`<span class="sp">${esc(t('whoAsk'))}</span><button type="button" class="mini hot" data-act="claim">${esc(t('pickMine'))}</button>`;return;}
+  let k='out',msg='',extra='';
+  if(!n){msg=esc(t('hey',nm(mp)));}
+  else{
+    const q=s.queue.indexOf(mp);
+    if(mp===s.p1||mp===s.p2){const opp=mp===s.p1?s.p2:s.p1;k=mp===s.p1?'red':'blue';msg=esc(opp?t('inCorner',t('cornerName',k),nm(opp))+' '+pick(t('quips'),s.matchNo):t('inCornerWait',t('cornerName',k)));}
+    else if(q===0){k='next';msg=esc(t('upNextYou'));}
+    else if(q>0){k='wait';msg=esc(t('inLine',q+1));}
+    else{msg=esc(t('notInLine'));extra=`<button type="button" class="mini hot" data-act="join">${esc(t('joinLine'))}</button>`;}
+    const L=s.last;
+    if(L&&L.l===mp&&!L.conf&&!s.open)extra+=`<button type="button" class="mini hot" data-act="confirm">${esc(t('confirmTo',nm(L.w)))}</button>`;
+    if(s.open&&s.open.voters.includes(mp)&&!(mp in s.open.votes)){k='next';extra+=`<button type="button" class="mini hot" data-act="tohub">${esc(t('voteNeeded'))}</button>`;}
+    extra+=`<button type="button" class="mini" data-act="trash">${esc(t('trash'))}</button>`;
+  }
+  el.dataset.k=k;box.innerHTML=`${av(mp,'')}<span class="sp">${msg}</span>${extra}`;
+}
+function contestHtml(c,s){
+  const mp=myPid(),need=Math.floor(c.voters.length/2)+1,L=s.last;
+  return `<div class="contest"><div><span class="stamp">${esc(t('contestStamp'))}</span> ${t('contestLine',esc(nm(c.p)),c.claim,esc(nm(L.l)))}${c.why?` <q>${esc(c.why)}</q>`:''}</div>
+  <p class="note" style="margin:0">${esc(t('juryNote',need,c.voters.length))}</p>
+  <ul class="jury">${c.voters.map(v=>{const val=c.votes[v],canV=!readOnly&&(!verified()||v===mp);
+    return `<li>${av(v,'sm')}<b>${esc(nm(v))}</b>${val===true?`<span class="yes">${esc(t('sYes'))}</span>`:val===false?`<span>${esc(t('sNo'))}</span>`:`<span class="muted">${esc(t('notVoted'))}</span>`}${canV?`<span class="vb"><button type="button" class="mini" data-vote="1" data-v="${esc(v)}">${esc(t('vYes'))}</button><button type="button" class="mini" data-vote="0" data-v="${esc(v)}">${esc(t('vNo'))}</button></span>`:''}</li>`;}).join('')}</ul>
+  ${!readOnly&&(!verified()||(c.p&&c.p===mp))?`<div><button type="button" class="mini" data-act="withdraw">${esc(t('withdraw'))}</button></div>`:''}</div>`;
+}
+function renderHub(n,s){
+  const hub=$('#hub'),mp=myPid(),L=s.last,ro=readOnly;
+  const trash=n&&!ro?`<button type="button" class="ghost" data-act="trash">${esc(t('trash'))}</button>`:'';
+  if(!L){hub.innerHTML=`<div class="res"><div class="res-t">${s.p1&&s.p2?t('firstFight',esc(nm(s.p1)),esc(nm(s.p2))):esc(t('waitingTwo'))}</div></div>${trash?`<div class="actions">${trash}</div>`:''}`;return;}
+  const by=L.bp?nm(L.bp):'';
+  const decided=(s.contestOf[L.i]||[]).map(ci=>s.contests[ci]).filter(c=>c.status==='rejected'||c.status==='upheld').pop();
+  const tally=c=>{const v=Object.values(c.votes);return sc(v.filter(Boolean).length,v.filter(x=>!x).length);};
+  const conf=L.conf?`<span class="ok">${esc(t('confirmedOk',nm(L.l)))}</span>`:`<span class="muted">${esc(t('waitConfirm',nm(L.l)))}</span>`;
+  const canConfirm=!ro&&!L.conf&&!s.open&&(!verified()||mp===L.l);
+  const canContest=!ro&&!s.open&&!L.flipped;
+  const meta=[hhmm(L.t),by?esc(t('reportedBy',by)):'',conf,decided&&!L.flipped?esc(t('cRejected',tally(decided))):'',decided&&L.flipped?esc(t('juryVote',tally(decided))):''].filter(Boolean).join(' · ');
+  hub.innerHTML=`<div class="res">${av(L.w,'md')}<div class="res-t"><span class="m">${esc(t('match',L.m))}</span>${t('beat','<b>'+esc(nm(L.w))+'</b>',esc(nm(L.l)))}${L.flipped?` <span class="tag">${esc(t('overturned'))}</span>`:''}
+    <small>${meta}</small></div>${L.pf?`<span class="stamp">${esc(t('perfect'))}${L.pf>1?' ×'+L.pf:''}</span>`:''}</div>
+    ${L.notes.length?`<ul class="notes">${L.notes.map(x=>`<li><i>${esc(t('ringside'))}</i> ${esc(x)}</li>`).join('')}</ul>`:''}
+    <div class="hub-row"><span class="lbl2">${esc(t('perfFor',nm(L.w)))}</span><div class="seg" role="group" aria-label="${esc(t('perfAria'))}">${[0,1,2,3].map(k=>`<button type="button" data-perf="${k}" aria-pressed="${L.pf===k}" ${ro?'disabled':''}>${k}</button>`).join('')}</div></div>
+    ${s.open?contestHtml(s.open,s):''}
+    <div class="actions">${canConfirm?`<button type="button" class="primary" data-act="confirm">${esc(verified()?t('confirmMine'):t('confirmLocal',nm(L.l)))}</button>`:''}${canContest?`<button type="button" class="ghost" data-act="contest">${esc(t('contest'))}</button>`:''}${canUndo(s,n)&&s.lastUndoable===L.i?`<button type="button" class="ghost" data-act="undo">${esc(t('undo'))}</button>`:''}${trash}</div>`;
+}
+function renderCrew(s,B){
+  const mp=myPid();
+  $('#crew').innerHTML=plist().map(p=>{const r=s&&s.rec[p.id],ph=okPhoto(p.photo),b=(B[p.id]||[])[0];
+    return `<button type="button" class="fcard" data-card="${esc(p.id)}" style="--c:${okColor(p.color)}"><span class="ph">${ph?`<img src="${ph}" alt="">`:`<span class="big">${esc(String(p.name||'?').slice(0,1).toUpperCase())}</span>`}${p.id===mp?`<span class="you">${esc(t('youBadge'))}</span>`:''}</span><span class="nm">${esc(p.name)}</span><span class="tl">${esc(p.tagline||(p.main?t('mainLbl')+': '+p.main:t('noTagline')))}</span><span class="rc">${r&&(r.w+r.l)?esc(t('recTonight',sc(r.w,r.l))):''}${b?`<span class="badge">${esc(b)}</span>`:''}</span></button>`;}).join('')||`<p class="note">${esc(t('noPlayers'))}</p>`;
+}
+function formHtml(f){const last=f.slice(-10);return `<span class="form" aria-label="${esc(t('formAria'))}: ${last.map(x=>x?'W':'L').join(' ')}">${last.map(x=>`<i class="${x?'w':'l'}"></i>`).join('')}</span>`;}
+function shameHtml(rows){
+  const top=k=>rows.filter(r=>r[k]>0).sort((a,b)=>b[k]-a[k])[0],items=[];
+  let r=top('pt');if(r)items.push([r.id,t('shPerf',r.pt)]);
+  r=top('lbest');if(r&&r.lbest>=3)items.push([r.id,t('shLoss',r.lbest)]);
+  r=top('tr');if(r)items.push([r.id,t('shTaunt',r.tr)]);
+  r=top('l');if(r)items.push([r.id,t('shMost',r.l)]);
+  return items.length?`<h2 class="mt">${esc(t('shameH'))}</h2><ul class="shame">${items.map(([p,x])=>`<li>${av(p,'sm')}<b>${esc(nm(p))}</b><span>${esc(x)}</span></li>`).join('')}</ul>`:'';
+}
+function renderStats(n,s,AT){
+  const hasT=!!(n&&s);
+  if(!hasT)view='all';
+  document.querySelectorAll('.tabs button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===view));b.disabled=b.dataset.v==='tonight'&&!hasT;});
+  const th=a=>'<tr>'+a.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr>';
+  let rows,H,head,body,past='';
+  if(view==='tonight'){
+    rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort(rank);H=s.h2h;
+    $('#standTitle').textContent=t('tonight');head=th(t('thT'));
+    body=rows.map((r,i)=>`<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(r.id,'sm')}${esc(nm(r.id))}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${formHtml(r.form)}</td></tr>`).join('');
+  }else{
+    rows=AT.rows.slice().sort(rank);H=AT.H;
+    $('#standTitle').textContent=t('alltime');head=th(t('thA'));
+    body=rows.map((r,i)=>`<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(r.id,'sm')}${esc(nm(r.id))}</td><td>${r.nights}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${r.top||''}</td></tr>`).join('');
+    if(AT.past.length)past=`<h2 class="mt">${esc(t('pastH'))}</h2><ul class="past">${AT.past.map(x=>`<li><b>${esc(day(x.n.created))}${x.n.ended?'':esc(t('tonightTag'))}</b><span>${esc(t('pastLine',t('matches',x.count),x.perfects,x.tops.map(nm).join(' & '),x.top))}</span></li>`).join('')}</ul>`;
+  }
+  $('#stand').innerHTML=rows.length?head+body:'';
+  $('#standEmpty').hidden=!!rows.length;
+  $('#past').innerHTML=past;
+  $('#shame').innerHTML=shameHtml(rows);
+  const cols=rows.slice(0,8);
+  $('#h2h').innerHTML=cols.length<2?`<tr><td class="self" style="text-align:start">${esc(t('h2hEmpty'))}</td></tr>`:
+    `<tr><th></th>${cols.map(c=>`<th title="${esc(nm(c.id))}">${av(c.id,'sm')}</th>`).join('')}</tr>`+
+    cols.map(r=>`<tr><td>${esc(nm(r.id))}</td>${cols.map(c=>{if(c.id===r.id)return '<td class="self">·</td>';const w=(H[r.id]||{})[c.id]||0,l=(H[c.id]||{})[r.id]||0;return `<td class="${w>l?'up':''}">${w+l?sc(w,l):'–'}</td>`;}).join('')}</tr>`).join('');
+}
+function describe(e,i,ev,s){
+  const N=x=>esc(nm(x)),tgt=id=>ev[s.ix[id]];
+  switch(e.k){
+    case 'start':return esc(t('lStart',e.order.map(nm).join(', ')));
+    case 'win':{const m=s.matches.find(x=>x.i===i),w=m?m.w:e.w,l=m?m.l:e.l;let r=`<span class="m">${esc(t('match',m?m.m:e.m))}</span>${t('beat','<b>'+N(w)+'</b>',N(l))}`;if(m&&m.pf)r+=`<span class="stamp">${esc(t('perfect'))}${m.pf>1?' ×'+m.pf:''}</span>`;if(m&&m.conf)r+=' <span class="ok">✓</span>';return r;}
+    case 'perf':return esc(t('lPerf',matchNum(s,ev,e.of),e.n|0));
+    case 'confirm':return esc(t('lConfirm',nm(e.p),matchNum(s,ev,e.of)));
+    case 'contest':{const x=tgt(e.of);return t('lContest',N(e.p),matchNum(s,ev,e.of),e.claim!=='void',N(x&&x.l))+(e.why?` <q>${esc(e.why)}</q>`:'');}
+    case 'vote':return esc(t('lVote',nm(e.p),e.yes));
+    case 'cancel':return esc(t('lCancel'));
+    case 'taunt':return `${t('lTaunt',N(e.from),N(e.to))} <q>${esc(e.text)}</q>`;
+    case 'join':return esc(t('lJoin',nm(e.p)));
+    case 'leave':return esc(t('lLeave',nm(e.p)));
+    case 'swap':return esc(t('lSwap'));
+    case 'undo':{const x=tgt(e.of);return esc(t('lUndo'))+(x?(x.k==='win'?`${esc(t('match',x.m))} (${t('beat',N(x.w),N(x.l))})`:describe(x,s.ix[e.of],ev,s).replace(/<[^>]+>/g,'')):esc(t('lastChange')));}
+  }
+  return '';
+}
+function renderLog(n,s){
+  const ev=n.events||[];
+  $('#log').innerHTML=ev.map((e,i)=>{
+    const undone=i in s.undoneBy||i in s.voided||i in s.ignored,notes=[];
+    const by=e.bp?nm(e.bp):'';
+    if(by&&!['taunt','vote','contest','confirm'].includes(e.k))notes.push(esc(t('nBy',by)));
+    if(i in s.ignored)notes.push(esc(t('nIgnored')));
+    if(i in s.undoneBy)notes.push(esc(t('nUndoneAt',hhmm(ev[s.undoneBy[i]].t))));
+    if(i in s.voided)notes.push(esc(t('nVoided')));
+    if(e.k==='win'){const m=s.matches.find(x=>x.i===i);if(m&&m.flipped)notes.push(esc(t('nReportedAs',nm(e.w))));}
+    if(e.k==='contest'){const c=s.contests[i];if(c){const v=Object.values(c.votes),y=v.filter(Boolean).length,no=v.length-y;notes.push(esc(c.status==='open'?t('cOpen',v.length,c.voters.length):c.status==='upheld'?t('cUpheld',sc(y,no)):c.status==='rejected'?t('cRej',sc(y,no)):c.status==='withdrawn'?t('cWithdrawn'):t('cMoot')));}}
+    const btn=!readOnly&&i===s.lastUndoable&&canUndo(s,n)?`<button type="button" class="mini" data-undo="${esc(e.id)}">${esc(t('undo'))}</button>`:'<span></span>';
+    return `<li class="${undone?'undone':''}"><time>${hhmm(e.t)}</time><div><span class="t">${describe(e,i,ev,s)}</span>${notes.length?`<small>${notes.join(' · ')}</small>`:''}</div>${btn}</li>`;
+  }).reverse().join('');
+}
+function renderManage(s){
+  const order=[s.p1,s.p2,...s.queue].filter(Boolean);
+  $('#known').innerHTML=plist().filter(p=>!s.active.includes(p.id)).map(p=>`<option value="${esc(p.name)}"></option>`).join('');
+  $('#roster').innerHTML=order.map(p=>{const q=s.queue.indexOf(p)+1,st=p===s.p1?t('stRed'):p===s.p2?t('stBlue'):t('stLine',q);
+    return `<li>${av(p,'sm')}<span><b>${esc(nm(p))}</b><small>${esc(st)}</small></span>${readOnly?'':`<button type="button" class="mini" data-leave="${esc(p)}">${esc(t('removeBtn'))}</button>`}</li>`;}).join('');
+  $('#addLive').hidden=readOnly;$('#manageActions').hidden=readOnly;
+  $('#swap').disabled=!s.p1||!s.p2;
+  $('#endBtn').textContent=armed('end')?t('endArm'):t('end');
+}
+function renderSetup(){
+  $('#pool').innerHTML=plist().length?plist().map(p=>{const i=setupSel.indexOf(p.id);return `<button type="button" class="chip${i>=0?' on':''}" data-p="${esc(p.id)}" aria-pressed="${i>=0}">${av(p.id,'')}${esc(p.name)}${i>=0?`<b>${i+1}</b>`:''}</button>`;}).join(''):`<p class="note" style="margin:0">${esc(t('noPlayers'))}</p>`;
+  $('#startBtn').disabled=readOnly||setupSel.length<2;
+  $('#shuffle').disabled=setupSel.length<2;
+  $('#addSetup').hidden=readOnly;
+  $('#setupNote').textContent=readOnly?t('setupViewOnly'):setupSel.length<2?t('setupPick2'):t('setupM1',nm(setupSel[0]),nm(setupSel[1]))+(setupSel.length>2?t('setupThen',setupSel.slice(2).map(nm).join(', ')):'');
+}
+function render(){
+  const gated=mode==='fb'&&!G,ready=nLoaded&&pLoaded;
+  document.body.classList.toggle('gated',gated);
+  document.body.classList.toggle('loading',!ready&&!gated);
+  $('#gate').hidden=!gated;
+  renderHeader();renderInstall();
+  if(gated){$('#nightLabel').textContent=t('gateH');return;}
+  if(!ready){$('#nightLabel').textContent=t('connecting');return;}
+  const n=current(),s=n?fold(n):null,AT=allTime(),B=badges(s,AT);
+  $('#nightLabel').textContent=n?t('played',day(n.created),s.matches.length):t('noNight');
+  $('#setup').hidden=!!n;$('#nightBox').hidden=!n;$('#hubWrap').hidden=!n;
+  if(n){
+    const live=!!(s.p1&&s.p2),blocked=!!s.open;
+    paintCorner($('#c1'),s.p1,s,t('waitingPlayer'),live,blocked,t('red'));
+    paintCorner($('#c2'),s.p2,s,t('waitingPlayer'),live,blocked,t('blue'));
+    $('#vsSmall').textContent=t('match',s.matchNo);
+    paintQueue(s.queue,t('upNext'),true);
+    renderHub(n,s);renderLog(n,s);renderManage(s);
+  }else{
+    if(setupSel===null){const last=nights.map(fold).find(x=>x.started);setupSel=(last?last.all:plist().map(p=>p.id)).filter(id=>players[id]);}
+    paintCorner($('#c1'),setupSel[0],null,t('pickPlayer'),false,false,t('red'));
+    paintCorner($('#c2'),setupSel[1],null,t('pickPlayer'),false,false,t('blue'));
+    $('#vsSmall').textContent=t('match',1);
+    paintQueue(setupSel.slice(2),t('then'),false);
+    renderSetup();
+  }
+  renderMine(n,s);renderCrew(s,B);renderStats(n,s,AT);
+}
+
+// ---- sheets ----
+const closeBtn=()=>`<button type="button" class="mini x" data-act="close">${esc(t('close'))}</button>`;
+function openSheet(ctx,html){sheetCtx=ctx;$('#panel').innerHTML=closeBtn()+html;$('#sheet').hidden=false;const f=$('#panel').querySelector('input,button:not(.x)');if(f&&ctx.type!=='card'&&ctx.type!=='invite')f.focus();}
+function closeSheet(){$('#sheet').hidden=true;sheetCtx=null;}
+function refreshSheet(){if(!sheetCtx||$('#sheet').hidden)return;if(sheetCtx.type==='card')openCard(sheetCtx.pid);else if(sheetCtx.type==='invite')openInvite();}
+function openClaim(){
+  const mp=myPid();
+  openSheet({type:'claim'},`<h3>${esc(t('claimH'))}</h3><p class="note">${esc(t('claimNote'))}</p>
+  <div class="pick">${plist().map(p=>`<button type="button" class="pickb" data-act="claimp" data-p="${esc(p.id)}" ${readOnly?'disabled':''}>${av(p.id,'lg')}<b>${esc(p.name)}</b>${p.id===mp?`<small>${esc(t('meSmall'))}</small>`:''}</button>`).join('')}</div>
+  <button type="button" class="ghost" data-act="claimp" data-p="">${esc(t('justWatching'))}</button>`);
+}
+function openPin(kind,pid){
+  const p=players[pid];if(!p)return;
+  openSheet({type:'pin',kind,pid},`<h3>${esc(kind==='enter'?t('pinEnterH',p.name):t('pinSetH',p.name))}</h3><p class="note">${esc(kind==='enter'?t('pinEnterNote'):t('pinSetNote'))}</p>
+  <div class="pc-top">${av(pid,'lg')}</div>
+  <input class="fld pinin" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(t('pinPh'))}" aria-label="${esc(t('pinPh'))}" style="border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+  <div class="actions" style="margin-top:14px"><button type="button" class="primary" data-act="pinok">${esc(t('pinOk'))}</button></div>
+  ${kind==='enter'?`<p class="note" style="margin-top:12px">${esc(t('forgotPin'))}</p>`:''}`);
+}
+async function submitPin(){
+  const ctx=sheetCtx,pin=($('#pinIn').value||'').trim();
+  if(!/^\d{4}$/.test(pin)){toast(t('tPin4'));return;}
+  const h=await pinHash(ctx.pid,pin),p=players[ctx.pid];if(!p)return;
+  if(ctx.kind==='enter'){if(h===p.pinHash)setMe(ctx.pid);else toast(t('tPinWrong'));return;}
+  saveProfile(ctx.pid,{pinHash:h},t('tPinSaved'));
+  if(ctx.kind==='set')setMe(ctx.pid);else closeSheet();
+}
+function openCard(pid){
+  const p=players[pid];if(!p)return;
+  const n=current(),s=n?fold(n):null,AT=allTime(),a=AT.A[pid]||{w:0,l:0,best:0,lbest:0,pd:0,pt:0,ts:0,tr:0,nights:0,top:0},r=s&&s.rec[pid],B=badges(s,AT)[pid]||[],mp=myPid();
+  const opps=plist().filter(o=>o.id!==pid).map(o=>({id:o.id,w:(AT.H[pid]||{})[o.id]||0,l:(AT.H[o.id]||{})[pid]||0})).filter(x=>x.w+x.l>=3);
+  const ratio=x=>x.w/(x.w+x.l),nem=opps.filter(x=>x.l>x.w).sort((x,y)=>ratio(x)-ratio(y))[0],vic=opps.filter(x=>x.w>x.l).sort((x,y)=>ratio(y)-ratio(x))[0];
+  const stat=(k,v)=>`<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`;
+  const canReset=verified()&&!readOnly&&p.pinHash&&pid!==mp;
+  openSheet({type:'card',pid},`<div class="pc-top">${av(pid,'lg')}<div><h3>${esc(p.name)}</h3>${p.tagline?`<p>${esc(p.tagline)}</p>`:''}${p.main?`<p class="muted">${esc(t('mainLbl'))}: ${esc(p.main)}</p>`:''}${p.id===mp?`<p class="muted">${esc(t('cardThis'))}</p>`:''}</div></div>
+  ${B.length?`<div class="notes" style="gap:6px">${B.map(b=>`<span class="badge">${esc(b)}</span>`).join('')}</div>`:''}
+  <div class="pstats">${stat('cTonight',r&&(r.w+r.l)?sc(r.w,r.l):'–')}${stat('cAll',sc(a.w,a.l))}${stat('cWin',pct(a))}${stat('cBest',a.best)}${stat('cPd',a.pd)}${stat('cPt',a.pt)}${stat('cNights',a.top)}${stat('cTaunts',`${a.ts} / ${a.tr}`)}</div>
+  <p>${nem?`${esc(t('nemesis'))}: <b>${esc(nm(nem.id))}</b> (${sc(nem.w,nem.l)})`:esc(t('noNemesis'))}${vic?` · ${esc(t('victim'))}: <b>${esc(nm(vic.id))}</b> (${sc(vic.w,vic.l)})`:''}</p>
+  ${p.pinResetAt?`<p class="note">${esc(t('pinResetNote',nm(p.pinResetBy),day(new Date(p.pinResetAt).toISOString())+' '+hhmm(p.pinResetAt)))}</p>`:''}
+  <div class="actions">${n&&!readOnly&&pid!==mp?`<button type="button" class="primary" data-act="trash" data-to="${esc(pid)}">${esc(t('tauntX',p.name))}</button>`:''}${!readOnly&&pid!==mp?`<button type="button" class="ghost" data-act="claimp" data-p="${esc(pid)}">${esc(t('thisIsMe'))}</button>`:''}${canEditProfile(p)?`<button type="button" class="ghost" data-act="edit" data-p="${esc(pid)}">${esc(t('editProfile'))}</button>`:''}${canReset?`<button type="button" class="ghost danger" data-act="resetpin" data-p="${esc(pid)}">${esc(armed('reset:'+pid)?t('resetArm'):t('resetPin'))}</button>`:''}</div>`);
+}
+function openEdit(pid){
+  const p=players[pid];if(!p||!canEditProfile(p))return;
+  openSheet({type:'edit',pid,color:okColor(p.color)},`<h3>${esc(t('editH',p.name))}</h3>
+  <div class="pc-top">${av(pid,'lg')}<div class="actions"><button type="button" class="ghost" data-act="photo">${esc(okPhoto(p.photo)?t('changePhoto'):t('addPhoto'))}</button>${okPhoto(p.photo)?`<button type="button" class="ghost" data-act="nophoto">${esc(t('remove'))}</button>`:''}</div></div>
+  <label class="fld">${esc(t('nameLbl'))}<input id="fName" maxlength="16" value="${esc(p.name)}"></label>
+  <label class="fld">${esc(t('tagLbl'))}<input id="fTag" maxlength="50" value="${esc(p.tagline||'')}" placeholder="${esc(t('tagPh'))}"></label>
+  <label class="fld">${esc(t('mainCharLbl'))}<input id="fMain" maxlength="24" value="${esc(p.main||'')}" placeholder="${esc(t('mainPh'))}"></label>
+  <div class="fld">${esc(t('colourLbl'))}<div class="sw">${PALETTE.map(c=>`<button type="button" data-act="color" data-c="${c}" style="--c:${c}" aria-label="${esc(t('colourLbl'))} ${c}" aria-pressed="${c===okColor(p.color)}"></button>`).join('')}</div></div>
+  <div class="actions" style="margin-top:18px"><button type="button" class="primary" data-act="save">${esc(t('save'))}</button>${verified()&&pid===myPid()?`<button type="button" class="ghost" data-act="changepin">${esc(t('changePin'))}</button>`:''}</div>`);
+}
+function trashBody(){
+  const mp=myPid(),targets=plist().filter(p=>p.id!==mp).map(p=>p.id),to=sheetCtx.to;
+  return `<h3>${esc(t('trashH'))}</h3><p class="note">${mp?esc(t('trashFrom',nm(mp))):''}${esc(t('trashNote'))}</p>
+  <div class="chips" style="margin:8px 0">${targets.map(x=>`<button type="button" class="chip${x===to?' on':''}" data-act="to" data-p="${esc(x)}">${av(x,'')}${esc(nm(x))}</button>`).join('')}</div>
+  <div class="presets">${t('presets').map((x,k)=>`<button type="button" data-act="preset" data-k="${k}">${esc(x.replace('{to}',nm(to)))}</button>`).join('')}</div>
+  <label class="fld">${esc(t('yourLine'))}<input id="tText" maxlength="90" placeholder="${esc(t('linePh'))}"></label>
+  <div class="actions" style="margin-top:14px"><button type="button" class="primary" data-act="send">${esc(t('send'))}</button></div>`;
+}
+function openTrash(to){
+  if(needIdentity())return;
+  const n=current();if(!n){toast(t('tStartFirst'));return;}
+  const s=fold(n),mp=myPid(),targets=plist().filter(p=>p.id!==mp).map(p=>p.id);
+  if(!to)to=(s.last&&s.last.w===mp)?s.last.l:targets.find(x=>s.active.includes(x))||targets[0];
+  sheetCtx={type:'trash',to};openSheet(sheetCtx,trashBody());
+}
+function openContestSheet(){
+  if(needIdentity())return;
+  const s=fold(current()),L=s.last;if(!L)return;
+  const mp=myPid(),voters=s.active.filter(x=>x!==mp),need=Math.floor(voters.length/2)+1;
+  openSheet({type:'contest',claim:'flip'},`<h3>${esc(t('contestH',L.m))}</h3><p>${esc(t('whatsWrong',nm(L.w),nm(L.l)))}</p>
+  <div class="opts"><button type="button" class="opt" data-act="claim" data-c="flip" aria-pressed="true">${esc(t('optFlip',nm(L.l)))}</button><button type="button" class="opt" data-act="claim" data-c="void" aria-pressed="false">${esc(t('optVoid'))}</button></div>
+  <label class="fld">${esc(t('whyLbl'))}<input id="cWhy" maxlength="80" placeholder="${esc(t('whyPh'))}"></label>
+  <p class="note" style="margin-top:12px">${esc(t('contestNote',voters.map(nm).join(', '),need,voters.length))}</p>
+  <button type="button" class="primary" data-act="csend">${esc(t('openContest'))}</button>`);
+}
+const inviteLink=()=>location.origin+location.pathname+'?g='+G;
+function openInvite(){
+  const link=inviteLink();
+  openSheet({type:'invite'},`<h3>${esc(t('inviteH'))}</h3><p class="note">${esc(t('inviteHelp'))}</p>
+  <p class="lbl2" style="margin:14px 0 4px">${esc(t('crewCode'))}</p><div class="codebig">${esc(fmtCode(G))}</div>
+  <span class="linkbox">${esc(link)}</span>
+  <div class="actions">${navigator.share?`<button type="button" class="primary" data-act="share">${esc(t('shareBtn'))}</button>`:''}<button type="button" class="${navigator.share?'ghost':'primary'}" data-act="copy">${esc(t('copyBtn'))}</button></div>
+  <p class="note" style="margin-top:14px">${esc(t('installIos'))} ${esc(t('installAndroid'))}</p>
+  <button type="button" class="mini" data-act="switch">${esc(armed('switch')?t('switchArm'):t('switchCrew'))}</button>`);
+}
+
+// ---- hold-to-confirm corners ----
+function bindHold(btn,side){
+  let timer=null,ex=null;
+  const start=()=>{
+    if(btn.disabled||timer)return;const n=current();if(!n)return;
+    const s=fold(n);ex={m:s.matchNo,p1:s.p1,p2:s.p2};
+    btn.classList.add('holding');
+    timer=setTimeout(()=>{timer=null;btn.classList.remove('holding');btn.classList.add('won');setTimeout(()=>btn.classList.remove('won'),350);reportWin(side,ex);},HOLD);
+  };
+  const stop=()=>{if(!timer)return;clearTimeout(timer);timer=null;btn.classList.remove('holding');toast(t('tKeepHolding'));};
+  btn.addEventListener('pointerdown',e=>{if(e.button===0)start();});
+  for(const x of ['pointerup','pointerleave','pointercancel'])btn.addEventListener(x,stop);
+  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)start();}});
+  btn.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')stop();});
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+// ---- wiring ----
+bindHold($('#c1'),1);bindHold($('#c2'),2);
+$('#langBtn').addEventListener('click',()=>{lang=lang==='he'?'en':'he';LS.set('fnr.lang',lang);closeSheet();applyLang();render();});
+$('#inviteBtn').addEventListener('click',openInvite);
+$('#toastUndo').addEventListener('click',()=>{$('#toast').hidden=true;undo(toastUndo);});
+$('#bubble').addEventListener('click',()=>{$('#bubble').hidden=true;});
+$('#meChip').addEventListener('click',()=>{const mp=myPid();if(mp)openCard(mp);else openClaim();});
+$('#annBtn').addEventListener('click',()=>{annOn=!annOn;LS.set('fnr.ann',annOn?'1':'0');render();if(annOn)speak(t('annOn'));else if(hasSpeech)speechSynthesis.cancel();});
+$('#install').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act==='install'&&installEvt){installEvt.prompt();try{await installEvt.userChoice;}catch(x){}installEvt=null;renderInstall();}
+  else if(b.dataset.act==='noinstall'){LS.set('fnr.noInstall','1');renderInstall();}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall();});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstall();});
+addEventListener('online',()=>render());addEventListener('offline',()=>{if(mode==='fb'){syncState='offline';render();}});
+$('#log').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');if(b)undo(b.dataset.undo);});
+$('#roster').addEventListener('click',e=>{const b=e.target.closest('[data-leave]');if(!b)return;const p=b.dataset.leave;push(x=>x.active.includes(p)?'':t('tRemovedAlready'),{k:'leave',p},t('tLeft',nm(p)),true);});
+$('#crew').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)openCard(b.dataset.card);});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;view=b.dataset.v;render();});
+$('#pool').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p,i=setupSel.indexOf(p);if(i>=0)setupSel.splice(i,1);else setupSel.push(p);render();});
+$('#addSetup').addEventListener('submit',e=>{e.preventDefault();const name=clean($('#setupName').value);if(!name)return;const id=ensurePlayer(name);if(!id)return;if(!setupSel.includes(id))setupSel.push(id);$('#setupName').value='';render();});
+$('#shuffle').addEventListener('click',()=>{const a=setupSel;for(let i=a.length-1;i>0;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[r]]=[a[r],a[i]];}render();});
+$('#startBtn').addEventListener('click',startNight);
+$('#addLive').addEventListener('submit',e=>{e.preventDefault();const name=clean($('#liveName').value);if(!name)return;const id=ensurePlayer(name);if(!id)return;$('#liveName').value='';push(x=>x.active.includes(id)?t('tInAlready',nm(id)):'',{k:'join',p:id},t('tJoined',nm(id)),true);});
+$('#swap').addEventListener('click',()=>{const s=fold(current());push(x=>x.p1!==s.p1||x.p2!==s.p2?t('tMatchChanged'):'',{k:'swap',p1:s.p1,p2:s.p2},t('tSwapped'),true);});
+$('#endBtn').addEventListener('click',()=>{
+  if(!armed('end')){arm('end');render();return;}
+  armKey='';const n=current();if(n&&!readOnly){store.patch('nights',n.id,{ended:new Date().toISOString()});toast(t('tEnded'));}
+});
+function hubAct(e){
+  const b=e.target.closest('button');if(!b)return;
+  const n=current();const a=b.dataset.act;
+  if(a==='claim'){openClaim();return;}
+  if(!n)return;const s=fold(n),mp=myPid();
+  if(b.dataset.perf!=null&&s.last){setPerf(s.last.id,+b.dataset.perf);return;}
+  if(b.dataset.vote!=null&&s.open){const v=b.dataset.v;if(verified()&&v!==mp){toast(t('tOwnVote'));return;}vote(s.open.id,v,b.dataset.vote==='1');return;}
+  if(a==='confirm'&&s.last){if(verified()&&mp!==s.last.l){toast(t('tOnlyLoser',nm(s.last.l)));return;}confirmLoss(s.last.id);}
+  else if(a==='contest')openContestSheet();
+  else if(a==='undo')undo();
+  else if(a==='trash')openTrash();
+  else if(a==='withdraw'&&s.open)withdraw(s.open.id);
+  else if(a==='join'&&mp)push(x=>x.active.includes(mp)?t('tYouIn'):'',{k:'join',p:mp},t('tYouJoined'),true);
+  else if(a==='tohub')$('#hubWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#hub').addEventListener('click',hubAct);
+$('#mineIn').addEventListener('click',hubAct);
+$('#sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSheet();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){e.preventDefault();closeSheet();}if(e.key==='Enter'&&sheetCtx&&sheetCtx.type==='pin'&&e.target.id==='pinIn'){e.preventDefault();submitPin();}});
+$('#panel').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!sheetCtx)return;const a=b.dataset.act,ctx=sheetCtx;
+  if(a==='close')closeSheet();
+  else if(a==='claimp')claim(b.dataset.p||null);
+  else if(a==='pinok')submitPin();
+  else if(a==='trash')openTrash(b.dataset.to);
+  else if(a==='edit')openEdit(b.dataset.p);
+  else if(a==='changepin')openPin('change',ctx.pid);
+  else if(a==='resetpin'){const pid=b.dataset.p;if(!armed('reset:'+pid)){arm('reset:'+pid);openCard(pid);return;}armKey='';saveProfile(pid,{pinHash:null,pinResetBy:myPid(),pinResetAt:Date.now()},t('tPinResetDone',nm(pid)));openCard(pid);}
+  else if(a==='photo')$('#photoInput').click();
+  else if(a==='nophoto'){saveProfile(ctx.pid,{photo:''},t('tPhotoGone'));openEdit(ctx.pid);}
+  else if(a==='color'){ctx.color=b.dataset.c;$('#panel').querySelectorAll('[data-act=color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}
+  else if(a==='save'){const name=clean($('#fName').value);if(!name){toast(t('tNeedName'));return;}const other=findPlayer(name);if(other&&other.id!==ctx.pid){toast(t('tNameTaken'));return;}
+    if(saveProfile(ctx.pid,{name,tagline:clean($('#fTag').value,50),main:clean($('#fMain').value,24),color:okColor(ctx.color)},t('tProfile')))openCard(ctx.pid);}
+  else if(a==='to'){const keep=$('#tText').value;ctx.to=b.dataset.p;$('#panel').innerHTML=closeBtn()+trashBody();$('#tText').value=keep;}
+  else if(a==='preset'){$('#tText').value=t('presets')[+b.dataset.k].replace('{to}',nm(ctx.to));}
+  else if(a==='send'){const text=$('#tText').value;if(!clean(text,90)){toast(t('tWrite'));return;}sendTaunt(ctx.to,text);}
+  else if(a==='claim'){ctx.claim=b.dataset.c;$('#panel').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}
+  else if(a==='csend')openContestFor(ctx.claim,$('#cWhy').value);
+  else if(a==='share'){try{await navigator.share({title:'Fight Night Referee',text:t('inviteHelp'),url:inviteLink()});}catch(x){}}
+  else if(a==='copy'){try{await navigator.clipboard.writeText(inviteLink());toast(t('tCopied'));}catch(x){toast(t('tCopyFail'));}}
+  else if(a==='switch'){if(!armed('switch')){arm('switch');openInvite();return;}LS.set('fnr.group',null);LS.set('fnr.me',null);location.replace(location.pathname);}
+});
+$('#photoInput').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';const ctx=sheetCtx;if(!f||!ctx||!ctx.pid)return;
+  try{const d=await readPhoto(f);if(!okPhoto(d)){toast(t('tPhotoBad'));return;}if(saveProfile(ctx.pid,{photo:d},t('tLooking')))openEdit(ctx.pid);}
+  catch(x){toast(t('tPhotoBad'));}
+});
+$('#gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();const code=normCode($('#gateCode').value);
+  if(!code){toast(t('tBadCode'));return;}
+  const prev=G;G=code;const ok=await store.exists(code);
+  if(ok===false){G=prev;toast(t('tNoCrew'));return;}
+  LS.set('fnr.group',G);store.start();render();
+});
+$('#newCrew').addEventListener('click',async()=>{
+  G=newCode();LS.set('fnr.group',G);LS.set('fnr.me',null);localMe=null;
+  await store.ready();
+  crewDocs().forEach(([id,d])=>store.set('players',id,d));
+  store.start();render();toast(t('tCrewMade'));openInvite();
+});
+
+async function boot(){
+  applyLang();
+  const q=new URLSearchParams(location.search).get('g');
+  if(q){const c=normCode(q);if(c&&c!==LS.get('fnr.group')){LS.set('fnr.group',c);LS.set('fnr.me',null);localMe=null;}history.replaceState(null,'',location.pathname);}
+  G=LS.get('fnr.group');
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const cfg=window.FNR_FIREBASE;
+  if(cfg&&cfg.apiKey&&cfg.projectId){
+    mode='fb';syncState='loading';render();
+    try{store=await fbStore(cfg);}catch(e){syncState='error';render();toast(t('tLoadFail'));return;}
+    if(G)store.start();
+    render();
+  }else{mode='local';syncState='local';store=localStore();store.start();}
+}
+boot();
+}
+</script>
+</body>
+</html>
