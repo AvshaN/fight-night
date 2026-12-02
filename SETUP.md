@@ -7,11 +7,16 @@ The app is a set of static files (an installable web app). It needs two free ser
 
 1. Go to https://console.firebase.google.com and sign in with a Google account.
 2. **Create a project** (any name, e.g. `fight-night`). Google Analytics is not needed.
-3. **Build → Firestore Database → Create database.**
-   - Location: `me-west1 (Tel Aviv)` or `eur3 (Europe)`.
-   - Start in **production mode**.
-   - Open the **Rules** tab, replace everything with the contents of `firestore.rules`, and click **Publish**.
-4. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable → Save.**
+3. **Build → Firestore Database → Create database.** The wizard has four steps:
+   1. Edition: **Standard edition** (the free tier; Enterprise needs billing).
+   2. Database ID: leave `(default)`. Location: `me-west1 (Tel Aviv)` (it can't be changed later).
+   3. Rules: **Start in production mode**.
+   4. Scheduled backups: skip (they need the paid plan). Click **Create**.
+
+   Then open the **Rules** tab → **Edit rules**, replace everything with the contents of
+   `firestore.rules`, and click **Publish**.
+4. **Build → Authentication → Get started**, then **Sign-in method → Anonymous**, switch **Enable** on, **Save**.
+   Leave "Auto clean-up" off.
 5. **Project settings (gear icon) → General → Your apps → the `</>` (Web) button.**
    Give it a nickname, leave "Firebase Hosting" unticked, click **Register app**.
 6. Copy the `firebaseConfig = { ... }` object it shows and paste it into `config.js`:
