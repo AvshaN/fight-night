@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a game-night app four friends keep on their home screens
-   IDEA a boxing fight card: red corner vs blue corner, fighter cards, a ringside jury and a rubber PERFECT stamp
+   IDEA a boxing fight card: blue corner (1P) vs red corner (2P), fighter cards, a ringside jury and a rubber PERFECT stamp
    PICTURE the live versus card with each fighter's photo, held down to declare the winner
    COLOUR white or near-black ground, corner red #d42a1f, corner blue #1d58cf, streak yellow #ffd24a, one colour per fighter
    TYPE Anton (Karantina for Hebrew) for names, title and stamps; Barlow (Heebo for Hebrew) for everything else
@@ -105,7 +105,7 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .corner{position:relative;overflow:hidden;border:0;border-radius:0;margin:0;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding-block:clamp(12px,2.4vw,34px)}
 .stage{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .card{isolation:isolate}
-.card.has3d{background:linear-gradient(90deg,var(--red) 50%,var(--blue) 50%)}
+.card.has3d{background:linear-gradient(90deg,var(--blue) 50%,var(--red) 50%)}
 .card.has3d .corner{background:transparent}
 .card.has3d .corner .c{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 12px rgba(0,0,0,.5)}
 .card.has3d .cav{display:none}
@@ -115,13 +115,13 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .ctags .stamp{font-size:14px;background:var(--sun);color:#221a00;border-color:#221a00;transform:rotate(-3deg);max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ctags .stamp.dark{background:#17181b;color:var(--sun);border-color:var(--sun);transform:rotate(2deg)}
 :root[dir=rtl] .ctags{direction:rtl}
-.corner.red{background:var(--red);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:calc(var(--vs)/2 + 14px)}
-.corner.blue{background:var(--blue);text-align:right;align-items:flex-end;padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-left:calc(var(--vs)/2 + 14px)}
+.corner.blue{background:var(--blue);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:calc(var(--vs)/2 + 14px)}
+.corner.red{background:var(--red);text-align:right;align-items:flex-end;padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-left:calc(var(--vs)/2 + 14px)}
 .corner:disabled{cursor:default}
 .corner:focus-visible{outline:4px solid var(--sun);outline-offset:-8px}
 .c{position:relative;display:flex;flex-direction:column;gap:6px}
 .c>span{unicode-bidi:plaintext}
-.blue .c{align-items:flex-end}
+.red .c{align-items:flex-end}
 .cav:empty{display:none}
 .fill{position:absolute;inset:0;background:rgba(255,255,255,.26);transform:scaleY(0);transform-origin:bottom;transition:transform .18s ease-out;pointer-events:none}
 .corner.holding .fill{transform:scaleY(1);transition:transform .7s linear}
@@ -372,12 +372,12 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
     <canvas class="stage" id="stage" hidden aria-hidden="true"></canvas>
     <div class="ctags" id="ctags"></div>
     <div class="ctags low" id="ptag"></div>
-    <button class="corner red" id="c1" type="button" disabled>
+    <button class="corner blue" id="c1" type="button" disabled>
       <span class="fill"></span>
       <span class="c"><span class="side"></span><span class="streak" hidden></span></span>
       <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span><span class="hint"></span></span>
     </button>
-    <button class="corner blue" id="c2" type="button" disabled>
+    <button class="corner red" id="c2" type="button" disabled>
       <span class="fill"></span>
       <span class="c"><span class="side"></span><span class="streak" hidden></span></span>
       <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span><span class="hint"></span></span>
@@ -472,8 +472,8 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const HOLD=700,UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,APP_V='4.0',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
-const GEAR={clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
+const HOLD=700,UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,APP_V='4.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
 const DEFAULT_CREW=['Avsha','Kiko','Idan','Tal'];
@@ -515,7 +515,7 @@ en:{
   tPin4:'The PIN is 4 digits.',tPinWrong:'Wrong PIN.',resetPin:'Reset PIN',resetArm:'Tap again to reset',tPinResetDone:p=>`${p}'s PIN was reset. It shows on their card.`,pinResetNote:(by,x)=>`PIN reset by ${by} at ${x}`,changePin:'Change PIN',tPinSaved:'PIN saved.',forgotPin:'Forgot it? Anyone in the crew can reset it from your card.',
   nIgnored:'duplicate, not counted',tNoAccess:'No access to this crew. Check the setup.',tLoadFail:'Could not load. The first launch needs internet.',tReleasedMe:'You are just watching now.',
   whoChip:'Who are you?',matches:n=>n===1?'1 match':n+' matches',played:(d,n)=>`${d} · ${n===1?'1 match':n+' matches'} played`,noNight:'No night running. Pick tonight’s players.',
-  red:'Red corner · 1P',blue:'Blue corner · 2P',youTag:' · You',waitingPlayer:'Waiting for a player',pickPlayer:'Pick a player',
+  blue:'Blue corner · 1P',red:'Red corner · 2P',youTag:' · You',waitingPlayer:'Waiting for a player',pickPlayer:'Pick a player',
   recTonight:s=>`${s} tonight`,streak:n=>`${n} wins in a row`,viewOnly:'View only',settleFirst:'Settle the contest first',holdHint:'Press and hold to declare the winner',holdAria:p=>`Hold to declare ${p} the winner`,
   match:n=>`Match ${n}`,upNext:'Up next',then:'Then',rule:'Winner stays. Loser goes to the back of the line.',nobodyWaiting:'Nobody waiting. The loser plays again.',nobodyElse:'Nobody else yet',qPos:(i,live)=>i===0&&live?'next':'#'+(i+1),
   whoAsk:"Which fighter are you? Claim yours so this phone knows when you're up and can vote and taunt as you.",pickMine:'Pick my fighter',hey:p=>`Hey ${p}. No night running yet.`,
@@ -579,7 +579,7 @@ en:{
   predMine:(c,p)=>`Your prediction: ${c} tops the night`+(p?`, ${p} gets perfected.`:'.'),predCount:n=>n===1?'1 prediction locked in. Revealed when the night starts.':`${n} predictions locked in. Revealed when the night starts.`,predTonight:"Tonight's predictions",predLine:(c,p)=>`${c} on top`+(p?`, ${p} perfected`:''),
   fPred:p=>`<b>${p}</b> locked a prediction`,fPredRes:x=>`<b>Predictions:</b> ${x}`,pts:n=>n===1?'1 pt':n+' pts',punditH:'Pundit table',punditHelp:'3 points for calling who tops a night, 2 for who gets perfected.',thP:['#','Player','Pts','Top','Perf'],
   gearH:'Shame gear',gearPickH:l=>`Dress ${l}`,gearPickNote:l=>`You topped the night. Pick what ${l} wears until the next night ends.`,gearBtn:l=>`Pick ${l}'s shame gear`,gearLine:(l,x,by)=>`${l} wears the ${x} until the next night ends. Courtesy of ${by}.`,gearWait:(c,l)=>`${c} still has to pick ${l}'s shame gear.`,fGear:(by,l,x)=>`<b>${by}</b> made ${l} wear the ${x}`,tGearSet:'Done. They wear it until the next night ends.',tGearNotYou:c=>`Only ${c} picks this one.`,
-  gear:{clown:'clown nose',chicken:'chicken hat',bow:'pink bow',baby:'baby bottle',poop:'poop hat',duck:'rubber duck'},
+  gear:{skirt:'pink fluffy skirt',clown:'clown nose',chicken:'chicken hat',bow:'pink bow',baby:'baby bottle',poop:'poop hat',duck:'rubber duck'},
   recapH:'Night recap',shareImg:'Share',saveImg:'Save image',tRecapFail:'Could not make the picture.',recapText:d=>`Fight night, ${d}`,
   rcTitle:'FIGHT NIGHT',rcTop:'TOPPED THE NIGHT',rcFire:'ON FIRE',rcFireL:(p,k)=>`${p} · ${k} in a row`,rcPerf:'PERFECTIONIST',rcPerfL:(p,k)=>`${p} · ${k===1?'1 perfect':k+' perfects'}`,rcBag:'PUNCHING BAG',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'UPSET',rcUpsetL:(w,l)=>`${w} over ${l}`,rcBelt:'TITLE BELT',rcBeltNew:w=>`New champion: ${w}`,rcBeltKeep:w=>`Still with ${w}`,rcWorst:'WORST MOMENT',rcWorstPerf:(l,k)=>`${l} got perfected ${k===1?'once':k+' times'}`,rcWorstLose:(l,k)=>`${l} lost ${k} in a row`,rcClimb:'BIGGEST CLIMBER',rcClimbL:(p,k)=>`${p} · +${k} rating`,rcGrudge:'GRUDGE SETTLED',rcTaunt:'TRASH TALK',
   nightLogH:d=>`Night of ${d}`,lReopen:'Night reopened',tCallWithdrawn:'Callout withdrawn.',tNightOnPred:'The night already started. Predictions are locked.'
@@ -601,7 +601,7 @@ he:{
   tPin4:'הקוד הוא 4 ספרות.',tPinWrong:'קוד שגוי.',resetPin:'איפוס קוד',resetArm:'לחצו שוב לאיפוס',tPinResetDone:p=>`הקוד של ${p} אופס. זה מופיע בכרטיס.`,pinResetNote:(by,x)=>`הקוד אופס ע״י ${by} ב-${x}`,changePin:'שינוי קוד',tPinSaved:'הקוד נשמר.',forgotPin:'שכחת? כל אחד מהחבר׳ה יכול לאפס מהכרטיס שלך.',
   nIgnored:'כפילות, לא נספר',tNoAccess:'אין גישה לקבוצה. בדקו את ההגדרות.',tLoadFail:'הטעינה נכשלה. בפעם הראשונה צריך אינטרנט.',tReleasedMe:'מעכשיו רק צופים.',
   whoChip:'של מי הטלפון?',matches:n=>n===1?'קרב אחד':n+' קרבות',played:(d,n)=>`${d} · ${n===1?'קרב אחד':n+' קרבות'}`,noNight:'אין ערב פעיל. בחרו את השחקנים של הערב.',
-  red:'פינה אדומה · 1P',blue:'פינה כחולה · 2P',youTag:' · אני',waitingPlayer:'מחכים לשחקן',pickPlayer:'בחרו שחקן',
+  blue:'פינה כחולה · 1P',red:'פינה אדומה · 2P',youTag:' · אני',waitingPlayer:'מחכים לשחקן',pickPlayer:'בחרו שחקן',
   recTonight:s=>`${s} הערב`,streak:n=>`${n} ניצחונות ברצף`,viewOnly:'צפייה בלבד',settleFirst:'קודם מכריעים בערעור',holdHint:'לחיצה ארוכה כדי להכריז על ניצחון',holdAria:p=>`לחיצה ארוכה: ניצחון ${le(p)}`,
   match:n=>`קרב ${n}`,upNext:'הבאים בתור',then:'אחריהם',rule:'ניצחון = נשארים. הפסד = לסוף התור.',nobodyWaiting:'אין אף אחד בתור. מי שהפסיד משחק שוב.',nobodyElse:'אין עוד אף אחד',qPos:i=>'#'+(i+1),
   whoAsk:'של מי הטלפון הזה? בחרו שחקן, והטלפון ידע מתי התור שלך ויצביע ויעקוץ בשמך.',pickMine:'זה הטלפון שלי',hey:p=>`היי ${p}. אין עדיין ערב פעיל.`,
@@ -665,7 +665,7 @@ he:{
   predMine:(c,p)=>`הניחוש שלך: ${c} במקום הראשון`+(p?`, פרפקט על ${p}.`:'.'),predCount:n=>n===1?'ניחוש אחד נעול. נחשף כשהערב מתחיל.':`${n} ניחושים נעולים. נחשפים כשהערב מתחיל.`,predTonight:'הניחושים להערב',predLine:(c,p)=>`${c} במקום הראשון`+(p?`, פרפקט על ${p}`:''),
   fPred:p=>`ניחוש ננעל: <b>${p}</b>`,fPredRes:x=>`<b>ניחושים:</b> ${x}`,pts:n=>n===1?'נקודה אחת':n+' נק׳',punditH:'טבלת הנביאים',punditHelp:'3 נקודות על ניחוש המקום הראשון, 2 על קורבן הפרפקט.',thP:['#','שחקן','נק׳','מקום 1','פרפקט'],
   gearH:'אביזר הבושה',gearPickH:l=>`מלבישים את ${l}`,gearPickNote:l=>`סיימת במקום הראשון. בחרו אביזר בושה ${le(l)}, עד סוף הערב הבא.`,gearBtn:l=>`בחירת אביזר בושה ${le(l)}`,gearLine:(l,x,by)=>`${l} עם ${x} עד סוף הערב הבא. באדיבות ${by}.`,gearWait:(c,l)=>`אביזר הבושה ${le(l)} עוד לא נבחר. הבחירה אצל ${c}.`,fGear:(by,l,x)=>`באדיבות <b>${by}</b>: ${l} עם ${x}`,tGearSet:'נבחר. נשאר עד סוף הערב הבא.',tGearNotYou:c=>`הבחירה הזו אצל ${c}.`,
-  gear:{clown:'אף ליצן',chicken:'כובע תרנגולת',bow:'פפיון ורוד',baby:'בקבוק תינוק',poop:'כובע קקי',duck:'ברווז גומי'},
+  gear:{skirt:'חצאית ורודה ונפוחה',clown:'אף ליצן',chicken:'כובע תרנגולת',bow:'פפיון ורוד',baby:'בקבוק תינוק',poop:'כובע קקי',duck:'ברווז גומי'},
   recapH:'סיכום הערב',shareImg:'שיתוף',saveImg:'שמירת התמונה',tRecapFail:'לא הצלחנו ליצור את התמונה.',recapText:d=>`ערב קרבות, ${d}`,
   rcTitle:'ערב הקרבות',rcTop:'מקום ראשון',rcFire:'על הגל',rcFireL:(p,k)=>`${p} · ${k} ברצף`,rcPerf:'מכונת פרפקטים',rcPerfL:(p,k)=>`${p} · ${k===1?'פרפקט אחד':k+' פרפקטים'}`,rcBag:'שק חבטות',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'הפתעת הערב',rcUpsetL:(w,l)=>`${w} על ${l}`,rcBelt:'חגורת האליפות',rcBeltNew:w=>`אלוף חדש: ${w}`,rcBeltKeep:w=>`נשארת אצל ${w}`,rcWorst:'רגע השפל',rcWorstPerf:(l,k)=>k===1?`פרפקט על ${l}`:`${k} פרפקטים על ${l}`,rcWorstLose:(l,k)=>`${k} הפסדים ברצף ${le(l)}`,rcClimb:'הקפיצה בדירוג',rcClimbL:(p,k)=>`${p} · ‎+${k}`,rcGrudge:'קרב הכבוד',rcTaunt:'עקיצת הערב',
   nightLogH:d=>`הערב של ${d}`,lReopen:'הערב נפתח מחדש',tCallWithdrawn:'האתגר בוטל.',tNightOnPred:'הערב כבר התחיל. הניחושים נעולים.'
@@ -1191,7 +1191,7 @@ function renderMine(n,s){
   if(!n){msg=esc(t('hey',nm(mp)));}
   else{
     const q=s.queue.indexOf(mp);
-    if(mp===s.p1||mp===s.p2){const opp=mp===s.p1?s.p2:s.p1;k=mp===s.p1?'red':'blue';msg=esc(opp?t('inCorner',t('cornerName',k),nm(opp))+' '+pick(t('quips'),s.matchNo):t('inCornerWait',t('cornerName',k)));}
+    if(mp===s.p1||mp===s.p2){const opp=mp===s.p1?s.p2:s.p1;k=mp===s.p1?'blue':'red';msg=esc(opp?t('inCorner',t('cornerName',k),nm(opp))+' '+pick(t('quips'),s.matchNo):t('inCornerWait',t('cornerName',k)));}
     else if(q===0){k='next';msg=esc(t('upNextYou'));}
     else if(q>0){k='wait';msg=esc(t('inLine',q+1));}
     else{msg=esc(t('notInLine'));extra=`<button type="button" class="mini hot" data-act="join">${esc(t('joinLine'))}</button>`;}
@@ -1431,8 +1431,8 @@ function render(){
   $('#setup').hidden=!!n;$('#hubWrap').hidden=!n;$('#lineupBtn').hidden=!n;
   if(n){
     const live=!!(s.p1&&s.p2),blocked=!!s.open;
-    paintCorner($('#c1'),s.p1,s,t('waitingPlayer'),live,blocked,t('red'),LG);
-    paintCorner($('#c2'),s.p2,s,t('waitingPlayer'),live,blocked,t('blue'),LG);
+    paintCorner($('#c1'),s.p1,s,t('waitingPlayer'),live,blocked,t('blue'),LG);
+    paintCorner($('#c2'),s.p2,s,t('waitingPlayer'),live,blocked,t('red'),LG);
     $('#vsSmall').textContent=t('match',s.matchNo);
     paintQueue(s.queue,t('upNext'),true,LG);
     renderHub(n,s,LG);renderLog(n,s);setupTouched=false;
@@ -1442,8 +1442,8 @@ function render(){
     if(!setupTouched||setupSel===null)setupSel=defaultSetup(LG);
     setupSel=setupSel.filter(id=>players[id]);
     const ord=grudgeOrder(setupSel,LG);
-    paintCorner($('#c1'),ord[0],null,t('pickPlayer'),false,false,t('red'),LG);
-    paintCorner($('#c2'),ord[1],null,t('pickPlayer'),false,false,t('blue'),LG);
+    paintCorner($('#c1'),ord[0],null,t('pickPlayer'),false,false,t('blue'),LG);
+    paintCorner($('#c2'),ord[1],null,t('pickPlayer'),false,false,t('red'),LG);
     $('#vsSmall').textContent=t('match',1);
     paintQueue(ord.slice(2),t('then'),false,LG);
     renderSetup(ord,LG);
@@ -1568,7 +1568,7 @@ function openLineup(){
   const s=fold(n),order=[s.p1,s.p2,...s.queue].filter(Boolean),ro=readOnly,old=re?$('#liveName'):null,keep=old?old.value:'',foc=!!old&&document.activeElement===old,top=re?$('#panel').scrollTop:0;
   openSheet(re?sheetCtx:{type:'lineup'},`<h3>${esc(t('lineupH'))}</h3><p class="note">${esc(t('lineupHelp'))} ${esc(t('rule'))}</p>
   ${ro?'':`<form class="add" id="addLive"><input id="liveName" list="known" maxlength="16" autocomplete="off" placeholder="${esc(t('livePh'))}" aria-label="${esc(t('playerAria'))}"><button type="submit">${esc(t('add'))}</button></form><datalist id="known">${plist().filter(p=>!s.active.includes(p.id)).map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`}
-  <ul class="roster">${order.map(p=>{const q=s.queue.indexOf(p)+1,st=p===s.p1?t('stRed'):p===s.p2?t('stBlue'):t('stLine',q);
+  <ul class="roster">${order.map(p=>{const q=s.queue.indexOf(p)+1,st=p===s.p1?t('stBlue'):p===s.p2?t('stRed'):t('stLine',q);
     return `<li>${av(p,'sm')}<span><b>${esc(nm(p))}</b><small>${esc(st)}</small></span>${ro?'':`<button type="button" class="mini" data-leave="${esc(p)}">${esc(t('removeBtn'))}</button>`}</li>`;}).join('')}</ul>
   ${ro?'':`<div class="actions"><button type="button" class="ghost" data-act="swap" ${s.p1&&s.p2?'':'disabled'}>${esc(t('swap'))}</button><button type="button" class="ghost danger" data-act="end">${esc(armed('end')?t('endArm'):t('end'))}</button></div>`}
   ${PRACTICE||ro?'':`<div class="pbox"><p class="note">${esc(t('practiceNote'))}</p><button type="button" class="ghost" data-act="practice">${esc(t('practiceBtn'))}</button></div>`}`);
@@ -1668,7 +1668,7 @@ const has3d=p=>!!(p&&FIGHTERS[p]&&FIGHTERS[p].glb);
 function spec3d(p,LG,s){
   if(!p)return null;
   const f=FIGHTERS[p]||{},pl=players[p]||{},g=wears(p,LG),r=s&&s.rec[p];
-  return{id:p,glb:f.glb||'',clips:f.clips||null,turn:f.turn||0,waist:f.waist||0,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,gear:g?GEAR[g]:'',fire:!!(r&&r.cur>=3)};
+  return{id:p,glb:f.glb||'',clips:f.clips||null,turn:f.turn||0,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,gear:g?GEAR[g]:'',gearKey:g||'',fire:!!(r&&r.cur>=3)};
 }
 function sync3d(n,s,LG){
   const card=$('#card'),cv=$('#stage'),ord=n?null:grudgeOrder(setupSel||[],LG),a=n?s.p1:ord[0],b=n?s.p2:ord[1];

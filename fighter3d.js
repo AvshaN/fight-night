@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const H = 1.7;                      // every fighter is scaled to this height
 const DISC = .36, DISC_Y = 1.3;      // the round photo shown for a fighter without a model
-const HOLD = 2.6;                   // seconds a win / lose reaction stays on screen
+const HOLD = 3.2;                   // seconds a win / lose reaction stays on screen
 const loader = new GLTFLoader(), files = new Map();
 const load = url => {
   let p = files.get(url);
@@ -61,16 +61,30 @@ function discTex(spec, done) {
   }
   return t;
 }
+// Things worn around the hips. Each is made to measure: its opening is one unit across and one deep, and it is
+// stretched to the outline of the fighter who wears it (see girth). A model in fighters/gear, cut to that
+// pattern by tools/blender/worn_prop.py, replaces the stand-in drawn here once it has loaded.
+//   up    metres above the hip joint       band   half the height of the strip of body it goes around
+//   pad   room left between body and prop
+const WORN = {
+  belt: { glb: 'fighters/gear/belt.glb', up: .05, band: .05, pad: .006 },
+  skirt: { glb: 'fighters/gear/skirt.glb', up: .03, band: .03, pad: 0 }
+};
 function beltMesh() {
   const g = new THREE.Group();
-  const gold = new THREE.MeshStandardMaterial({ color: 0xf2b90f, metalness: 1, roughness: .3 });
-  const band = new THREE.Mesh(new THREE.TorusGeometry(1, .15, 10, 40), gold);
-  band.rotation.x = Math.PI / 2; band.scale.set(1, 1, 2);
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .16, 28), gold);
-  plate.rotation.x = Math.PI / 2; plate.position.z = 1.03;
-  const gem = new THREE.Mesh(new THREE.SphereGeometry(.17, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd42a1f, metalness: .2, roughness: .25 }));
-  gem.position.z = 1.12;
-  g.add(band, plate, gem);
+  const leather = new THREE.MeshStandardMaterial({ color: 0x17171b, metalness: .1, roughness: .55 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf2b90f, metalness: 1, roughness: .28 });
+  const side = [[1, -.27], [1.07, -.27], [1.07, .27], [1, .27], [1, -.27]].map(p => new THREE.Vector2(p[0], p[1]));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(side, 48), leather));
+  for (const y of [-.27, .27]) { const t = new THREE.Mesh(new THREE.TorusGeometry(1.07, .022, 6, 48), gold); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
+  // the plates stand a little proud of the strap, each facing straight out from the body
+  const plate = (deg, r) => {
+    const pivot = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .1, 32), gold);
+    m.rotation.x = Math.PI / 2; m.position.z = 1.09; pivot.add(m); pivot.rotation.y = deg * Math.PI / 180; g.add(pivot); return pivot;
+  };
+  plate(0, .5).scale.x = 1.15; plate(52, .27); plate(-52, .27);
+  const gem = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd42a1f, metalness: .2, roughness: .25 }));
+  gem.position.z = 1.15; gem.scale.z = .6; g.add(gem);
   return g;
 }
 
@@ -83,7 +97,7 @@ export function createStage(canvas, opt = {}) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x2c2f36, 1.0));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(1.5, 4, 5); scene.add(sun);
 
-  const slots = {}, v3 = new THREE.Vector3();
+  const slots = {}, v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
   let raf = 0, lastMs = 0, clock = 0, paused = false, dead = false, need = 0, yaw = 0, auto = true, drag = null;
   const kick = (n = 4) => { need = Math.max(need, n); if (!raf && !paused && !dead) raf = requestAnimationFrame(frame); };
 
@@ -104,7 +118,7 @@ export function createStage(canvas, opt = {}) {
     const g = new THREE.Group(), pose = new THREE.Group(); g.add(pose); scene.add(g);
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = .004; shadow.visible = false; g.add(shadow);
-    s = slots[name] = { name, g, pose, shadow, spec: null, key: '', ticket: 0, body: null, model: null, disc: null, mixer: null, acts: {}, cur: null, hips: null, head: null, belt: null, gear: null, gearCh: '', fire: null, react: '', t0: 0, until: 0, next: undefined, born: 0 };
+    s = slots[name] = { name, g, pose, shadow, spec: null, key: '', ticket: 0, body: null, model: null, disc: null, mixer: null, acts: {}, cur: null, hips: null, head: null, girth: null, belt: null, worn: null, gear: null, gearCh: '', fire: null, react: '', t0: 0, until: 0, next: undefined, born: 0 };
     layout(); return s;
   }
 
@@ -112,7 +126,7 @@ export function createStage(canvas, opt = {}) {
     if (s.mixer) s.mixer.stopAllAction();
     if (s.body) s.pose.remove(s.body);
     if (s.disc) { s.disc.material.map.dispose(); s.disc.material.dispose(); s.disc.geometry.dispose(); }
-    s.body = s.model = s.disc = s.mixer = s.cur = s.hips = s.head = null; s.acts = {};
+    s.body = s.model = s.disc = s.mixer = s.cur = s.hips = s.hips0 = s.head = s.girth = null; s.acts = {};
   }
   function standee(s, spec) {
     dropBody(s);
@@ -137,6 +151,10 @@ export function createStage(canvas, opt = {}) {
     });
     s.body = turn; s.model = model; s.pose.add(turn);
     s.g.rotation.y = solo ? yaw : s.name === 'l' ? .8 : -.8;
+    // how the hips sit at rest, so the belt can turn and tip with them later
+    s.hips0 = null;
+    if (s.hips) { s.g.updateMatrixWorld(true); s.g.getWorldQuaternion(q2).invert(); s.hips0 = s.hips.getWorldQuaternion(new THREE.Quaternion()).premultiply(q2).invert(); }
+    s.girth = s.hips ? girth(s) : null;
     s.mixer = new THREE.AnimationMixer(model);
     const clips = gltf.animations || [], want = spec.clips || {}, my = s.ticket;
     for (const key of ['idle', 'win', 'lose']) {
@@ -148,9 +166,47 @@ export function createStage(canvas, opt = {}) {
     play(s, 'idle', 0);
     s.born = clock; decorate(s); kick(30);
   }
+  // The body's outline around the hips, taken once while it stands at rest: what a belt or a skirt has to go
+  // around. Arms and hands hanging beside the hips are left out.
+  function girth(s) {
+    s.g.updateMatrixWorld(true);
+    const hp = s.hips.getWorldPosition(new THREE.Vector3()), p = new THREE.Vector3(), out = {};
+    s.g.worldToLocal(hp);
+    for (const k in WORN) out[k] = { x0: 9, x1: -9, z0: 9, z1: -9, n: 0 };
+    s.model.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      const at = o.geometry.attributes, pos = at.position, si = at.skinIndex, sw = at.skinWeight; if (!pos || !si || !sw) return;
+      const arm = o.skeleton.bones.map(b => /arm|hand|shoulder/i.test(b.name));
+      for (let i = 0; i < pos.count; i++) {
+        o.getVertexPosition(i, p).applyMatrix4(o.matrixWorld); s.g.worldToLocal(p);
+        const dy = p.y - hp.y; if (dy < -.2 || dy > .3 || Math.abs(p.x - hp.x) > .36) continue;
+        let w = 0; for (let j = 0; j < 4; j++) if (arm[si.getComponent(i, j)]) w += sw.getComponent(i, j);
+        if (w > .3) continue;
+        for (const k in WORN) {
+          const d = WORN[k], m = out[k]; if (Math.abs(dy - d.up) > d.band) continue;
+          m.n++; if (p.x < m.x0) m.x0 = p.x; if (p.x > m.x1) m.x1 = p.x; if (p.z < m.z0) m.z0 = p.z; if (p.z > m.z1) m.z1 = p.z;
+        }
+      }
+    });
+    for (const k in out) { const m = out[k]; out[k] = m.n > 8 ? { a: (m.x1 - m.x0) / 2, b: (m.z1 - m.z0) / 2, cx: (m.x0 + m.x1) / 2 - hp.x, cz: (m.z0 + m.z1) / 2 - hp.z } : null; }
+    return out;
+  }
+  // Something worn around the hips: the stand-in at once (if there is one), the model once it has loaded.
+  function wear(s, key, standin) {
+    const d = WORN[key], m = (s.girth && s.girth[key]) || { a: .17, b: .13, cx: 0, cz: 0 }, o = new THREE.Group();
+    o.userData = { key, rig: true, real: false, off: new THREE.Vector3(m.cx, d.up, m.cz) };
+    o.scale.set(m.a + d.pad, (m.a + m.b) / 2 + d.pad, m.b + d.pad);
+    o.position.set(0, H * .56, 0);
+    if (standin) o.add(standin);
+    s.g.add(o);
+    if (d.glb) load(d.glb).then(g => { if (dead || !o.parent) return; o.clear(); o.add(g.scene.clone(true)); o.userData.real = true; decorate(s); }).catch(() => {});
+    return o;
+  }
   function act(s, key, clip) {
     const a = s.mixer.clipAction(clip); s.acts[key] = a;
     if (key === 'lose') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    // a win move is not cut off half way through a repeat: it plays as many whole times as fit, then holds its last pose
+    else if (key === 'win') { a.setLoop(THREE.LoopRepeat, Math.max(1, Math.floor(HOLD / clip.duration))); a.clampWhenFinished = true; }
     return a;
   }
   function play(s, key, fade = .25) {
@@ -163,13 +219,20 @@ export function createStage(canvas, opt = {}) {
   function decorate(s) {
     const sp = s.spec || {};
     s.shadow.visible = !!s.model;
-    if (sp.belt && !s.belt) { s.belt = s.model ? beltMesh() : new THREE.Mesh(new THREE.TorusGeometry(DISC + .05, .035, 10, 56), new THREE.MeshStandardMaterial({ color: 0xf2b90f, metalness: 1, roughness: .3 })); s.belt.userData.rig = !!s.model; (s.model ? s.g : s.pose).add(s.belt); }
+    if (sp.belt && !s.belt) {
+      if (s.model) s.belt = wear(s, 'belt', beltMesh());
+      else { s.belt = new THREE.Mesh(new THREE.TorusGeometry(DISC + .05, .035, 10, 56), new THREE.MeshStandardMaterial({ color: 0xf2b90f, metalness: 1, roughness: .3 })); s.belt.userData.rig = false; s.belt.position.set(0, DISC_Y, 0); s.pose.add(s.belt); }
+    }
     if (s.belt && (!sp.belt || s.belt.userData.rig !== !!s.model)) { s.belt.parent.remove(s.belt); s.belt = null; if (sp.belt) return decorate(s); }
-    if (s.belt) { if (s.model) { s.belt.scale.setScalar(sp.waist || .2); s.belt.position.set(0, H * .56, 0); } else s.belt.position.set(0, DISC_Y, 0); }
-    if (s.gear && s.gearCh !== (sp.gear || '')) { s.g.remove(s.gear); s.gear.material.map.dispose(); s.gear.material.dispose(); s.gear = null; }
-    if (sp.gear && !s.gear) {
-      s.gear = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(sp.gear), transparent: true, depthTest: false }));
-      s.gear.scale.setScalar(.44); s.gear.renderOrder = 5; s.gearCh = sp.gear; s.g.add(s.gear);
+    // shame gear with a model of its own is worn; the rest floats over the head as a picture
+    const wk = s.model && sp.gearKey && WORN[sp.gearKey] && WORN[sp.gearKey].glb ? sp.gearKey : '';
+    if (s.worn && s.worn.userData.key !== wk) { s.g.remove(s.worn); s.worn = null; }
+    if (wk && !s.worn) s.worn = wear(s, wk, null);
+    const pic = s.worn && s.worn.userData.real ? '' : sp.gear || '';
+    if (s.gear && s.gearCh !== pic) { s.g.remove(s.gear); s.gear.material.map.dispose(); s.gear.material.dispose(); s.gear = null; }
+    if (pic && !s.gear) {
+      s.gear = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(pic), transparent: true, depthTest: false }));
+      s.gear.scale.setScalar(.44); s.gear.renderOrder = 5; s.gearCh = pic; s.g.add(s.gear);
     }
     if (sp.fire && !s.fire) {
       s.fire = new THREE.Mesh(new THREE.RingGeometry(.52, .66, 48), new THREE.MeshBasicMaterial({ color: 0xffb300, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
@@ -203,9 +266,14 @@ export function createStage(canvas, opt = {}) {
     else if (!s.react && !clip('idle')) { y = Math.sin(t * 2.2) * .012; sc = 1 + Math.sin(t * 2.2) * .01; rz = Math.sin(t * 1.1) * .012; }
     sc *= .82 + .18 * easeBack(Math.min(1, t / .32));
     p.position.y = y; p.rotation.x = rx; p.rotation.z = rz; p.scale.setScalar(sc);
-    if (s.model && (s.belt || s.gear)) {
+    if (s.model && (s.belt || s.worn || s.gear)) {
       s.g.updateMatrixWorld(true);
-      if (s.belt && s.hips) { s.hips.getWorldPosition(v3); s.g.worldToLocal(v3); s.belt.position.copy(v3); }
+      if ((s.belt || s.worn) && s.hips && s.hips0) {
+        // how far the hips have turned and tipped from standing at rest, and where they are
+        s.g.getWorldQuaternion(q2).invert(); q1.copy(s.hips.getWorldQuaternion(q1).premultiply(q2)).multiply(s.hips0);
+        s.hips.getWorldPosition(v3); s.g.worldToLocal(v3);
+        for (const o of [s.belt, s.worn]) if (o && o.userData.off) { o.quaternion.copy(q1); o.position.copy(o.userData.off).applyQuaternion(q1).add(v3); }
+      }
       if (s.gear) {
         if (s.head) { s.head.getWorldPosition(v3); s.g.worldToLocal(v3); s.gear.position.set(v3.x, v3.y + .36, v3.z); }
         else s.gear.position.set(0, H + .24, 0);
@@ -246,7 +314,8 @@ export function createStage(canvas, opt = {}) {
   layout(); kick(10);
 
   return {
-    // spec: {id, glb, clips, turn, waist, photo, color, initial, belt, gear, fire} or null for an empty corner
+    // spec: {id, glb, clips, turn, photo, color, initial, belt, gear, gearKey, fire} or null for an empty corner
+    // (gear is the picture of the shame gear, gearKey its name: gear named in WORN is worn, the rest is shown as the picture)
     set(name, spec) {
       const s = slot(name);
       const same = spec && s.key.startsWith(spec.id + '|' + (spec.glb || '') + '|');

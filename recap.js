@@ -41,9 +41,9 @@ export async function drawRecap(d) {
   const mid = (cx, y, s) => { x.direction = dir; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(s, cx, y); };
 
   x.fillStyle = INK; x.fillRect(0, 0, W, HT);
-  // the two corners
-  x.fillStyle = RED; x.beginPath(); x.moveTo(0, 0); x.lineTo(610, 0); x.lineTo(490, 400); x.lineTo(0, 400); x.fill();
-  x.fillStyle = BLUE; x.beginPath(); x.moveTo(610, 0); x.lineTo(W, 0); x.lineTo(W, 400); x.lineTo(490, 400); x.fill();
+  // the two corners: blue (1P) on the left, red (2P) on the right
+  x.fillStyle = BLUE; x.beginPath(); x.moveTo(0, 0); x.lineTo(610, 0); x.lineTo(490, 400); x.lineTo(0, 400); x.fill();
+  x.fillStyle = RED; x.beginPath(); x.moveTo(610, 0); x.lineTo(W, 0); x.lineTo(W, 400); x.lineTo(490, 400); x.fill();
   const shade = x.createLinearGradient(0, 250, 0, 400); shade.addColorStop(0, 'rgba(17,18,20,0)'); shade.addColorStop(1, 'rgba(17,18,20,.55)');
   x.fillStyle = shade; x.fillRect(0, 250, W, 150);
 

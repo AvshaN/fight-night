@@ -1,0 +1,11 @@
+{
+  "name": "fight-night-fighter-tools",
+  "private": true,
+  "description": "Packs a rigged fighter and its moves into one small GLB for the app.",
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1"
+  }
+}
