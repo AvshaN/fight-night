@@ -207,6 +207,6 @@ node build-fighter.mjs ../trophy-raw.glb ../fighters/gear/trophy.glb tmp --tex=1
 
 ## Updating the app later
 
-Change the files, bump `VERSION` in `sw.js` (now `fnr-v6`, so the next one is `fnr-v7`) and `APP_V` in `index.html`, and upload again.
+Change the files, bump `VERSION` in `sw.js` (now `fnr-v7`, so the next one is `fnr-v8`) and `APP_V` in `index.html`, and upload again.
 Open phones show "A new version is ready" with a **Refresh** button; closed ones pick it up at the next launch.
 The menu shows the version and has **Check for an update**.

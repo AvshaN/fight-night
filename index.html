@@ -31,6 +31,8 @@ html{-webkit-text-size-adjust:100%}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Heebo,"Segoe UI",system-ui,sans-serif;overflow:hidden}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.app>header,.app>.banner{flex:none}
+.app>.banner{max-height:34vh;overflow-y:auto}
 main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain}
 .tab.live{display:flex;flex-direction:column;height:100%}
 .tabbar{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1.5px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px);padding-inline:max(0px,env(safe-area-inset-left,0px))}
@@ -522,7 +524,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.2',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.2.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -2182,6 +2184,21 @@ $('#newCrew').addEventListener('click',async()=>{
   store.start();render();toast(t('tCrewMade'));openInvite();
 });
 
+// The app is exactly as tall as the part of the screen the phone shows. Some phones report a taller page than they
+// show (after a reload, when the keyboard closes, or back from sleep), and the tab bar then sat below the bottom edge.
+// innerHeight is what is really shown, so the app takes that height, and a page the phone scrolled is put back.
+const appBox=$('.app');
+const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='file'));};
+function fitApp(){
+  const h=Math.round(window.innerHeight||0);if(h>200)appBox.style.height=h+'px';
+  if(typing())return;
+  if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+  if(appBox.scrollTop)appBox.scrollTop=0;
+}
+const refit=()=>{fitApp();setTimeout(fitApp,350);};
+fitApp();
+['resize','orientationchange','pageshow','focusout'].forEach(k=>window.addEventListener(k,refit));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit();});
 async function boot(){
   applyLang();
   const q=new URLSearchParams(location.search).get('g');
