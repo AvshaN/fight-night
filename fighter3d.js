@@ -70,6 +70,18 @@ const WORN = {
   belt: { glb: 'fighters/gear/belt.glb', up: .05, band: .05, pad: .006 },
   skirt: { glb: 'fighters/gear/skirt.glb', up: .03, band: .03, pad: 0 }
 };
+// The all-time trophy stands on the floor next to whoever holds it. The model (fighters/gear/trophy.glb) is one unit
+// tall with its foot at the origin; a plain gold cup stands in until it has loaded.
+const CUP = { glb: 'fighters/gear/trophy.glb', h: .8 };
+function cupMesh() {
+  const g = new THREE.Group();
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf2b90f, metalness: 1, roughness: .3 });
+  const side = [[0, .2], [.13, .2], [.15, .26], [.05, .32], [.045, .44], [.12, .5], [.2, .66], [.23, .86], [.22, 1], [.19, 1], [.2, .86], [.17, .68], [.1, .54], [0, .5]].map(q => new THREE.Vector2(q[0], q[1]));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(side, 28), gold));
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.4, .2, .4), new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: .2, roughness: .35 }));
+  base.position.y = .1; g.add(base);
+  return g;
+}
 function beltMesh() {
   const g = new THREE.Group();
   const leather = new THREE.MeshStandardMaterial({ color: 0x17171b, metalness: .1, roughness: .55 });
@@ -98,15 +110,15 @@ export function createStage(canvas, opt = {}) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(1.5, 4, 5); scene.add(sun);
 
   const slots = {}, v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
-  let raf = 0, lastMs = 0, clock = 0, paused = false, dead = false, need = 0, yaw = 0, auto = true, drag = null;
-  const kick = (n = 4) => { need = Math.max(need, n); if (!raf && !paused && !dead) raf = requestAnimationFrame(frame); };
+  let raf = 0, lastMs = 0, clock = 0, paused = false, dead = false, gone = false, need = 0, yaw = 0, auto = true, drag = null, W = 2.4;
+  const kick = (n = 4) => { need = Math.max(need, n); if (!raf && !paused && !dead && !gone) raf = requestAnimationFrame(frame); };
 
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     R.setSize(w, h, false); cam.aspect = w / h;
     const view = solo ? 2.25 : 2.35, mid = solo ? .93 : 1.0, d = view / 2 / Math.tan(cam.fov * Math.PI / 360);
     cam.position.set(0, mid, d); cam.lookAt(0, mid, 0); cam.updateProjectionMatrix();
-    const W = view * cam.aspect;
+    W = view * cam.aspect;
     if (slots.l) slots.l.g.position.x = -W * .25;
     if (slots.r) slots.r.g.position.x = W * .25;
     kick();
@@ -118,7 +130,7 @@ export function createStage(canvas, opt = {}) {
     const g = new THREE.Group(), pose = new THREE.Group(); g.add(pose); scene.add(g);
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = .004; shadow.visible = false; g.add(shadow);
-    s = slots[name] = { name, g, pose, shadow, spec: null, key: '', ticket: 0, body: null, model: null, disc: null, mixer: null, acts: {}, cur: null, hips: null, head: null, girth: null, belt: null, worn: null, gear: null, gearCh: '', fire: null, react: '', t0: 0, until: 0, next: undefined, born: 0 };
+    s = slots[name] = { name, g, pose, shadow, spec: null, key: '', ticket: 0, body: null, model: null, disc: null, mixer: null, acts: {}, cur: null, hips: null, head: null, girth: null, belt: null, worn: null, gear: null, gearCh: '', fire: null, cup: null, react: '', t0: 0, until: 0, next: undefined, born: 0 };
     layout(); return s;
   }
 
@@ -239,6 +251,11 @@ export function createStage(canvas, opt = {}) {
       s.fire.rotation.x = -Math.PI / 2; s.fire.position.y = .01; s.g.add(s.fire);
     }
     if (!sp.fire && s.fire) { s.g.remove(s.fire); s.fire.geometry.dispose(); s.fire.material.dispose(); s.fire = null; }
+    if (sp.cup && !s.cup) {
+      const o = s.cup = new THREE.Group(); o.add(cupMesh()); scene.add(o);
+      load(CUP.glb).then(g => { if (dead || s.cup !== o) return; o.clear(); o.add(g.scene.clone(true)); kick(); }).catch(() => {});
+    }
+    if (!sp.cup && s.cup) { scene.remove(s.cup); s.cup = null; }
     kick();
   }
 
@@ -280,10 +297,17 @@ export function createStage(canvas, opt = {}) {
       }
     } else if (s.gear) s.gear.position.set(DISC * .75, DISC_Y + DISC * .8 + y, .05);
     if (s.fire) s.fire.material.opacity = .55 + .35 * Math.sin(clock * 5);
+    if (s.cup) {
+      // on the floor, on the side of the fighter that faces the middle of the picture; under the round photo when there is no model
+      const side = s.name === 'l' ? 1 : s.name === 'r' ? -1 : 0, o = s.cup;
+      if (solo) { o.position.set(Math.min(.7, W / 2 - .26), 0, .15); o.rotation.y = -.3; o.scale.setScalar(CUP.h); }
+      else if (s.model) { o.position.set(s.g.position.x + side * .47, 0, .34); o.rotation.y = -side * .22; o.scale.setScalar(CUP.h); }
+      else { o.position.set(s.g.position.x, 0, .1); o.rotation.y = 0; o.scale.setScalar(CUP.h * .86); }
+    }
   }
 
   function frame(ms) {
-    raf = 0; if (dead || paused) return;
+    raf = 0; if (dead || paused || gone) return;
     raf = requestAnimationFrame(frame);
     if (ms - lastMs < 30) return;                    // 30 frames a second is plenty and easier on the battery
     let dt = Math.min(.1, (ms - lastMs) / 1000); lastMs = ms;
@@ -310,11 +334,17 @@ export function createStage(canvas, opt = {}) {
     canvas.addEventListener('pointermove', e => { if (drag) { yaw = drag.r + (e.clientX - drag.x) * .012; kick(); } });
     for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => { drag = null; });
   }
-  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  // The browser can take the picture away while the phone sleeps. It does not come back by itself:
+  // the app is told, and builds a new stage on a new canvas.
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); if (dead || gone) return;
+    gone = true; cancelAnimationFrame(raf); raf = 0;
+    if (opt.onLost) setTimeout(opt.onLost, 0);
+  });
   layout(); kick(10);
 
   return {
-    // spec: {id, glb, clips, turn, photo, color, initial, belt, gear, gearKey, fire} or null for an empty corner
+    // spec: {id, glb, clips, turn, photo, color, initial, belt, cup, gear, gearKey, fire} or null for an empty corner
     // (gear is the picture of the shame gear, gearKey its name: gear named in WORN is worn, the rest is shown as the picture)
     set(name, spec) {
       const s = slot(name);
@@ -325,13 +355,14 @@ export function createStage(canvas, opt = {}) {
     react(name, kind) {
       const s = slots[name]; if (!s || !s.spec) return;
       s.react = kind; s.t0 = performance.now() / 1000; s.until = s.t0 + HOLD; s.next = undefined;
-      if (kind === 'lose' && s.belt) { s.belt.parent.remove(s.belt); s.belt = null; }
       play(s, kind, .15); kick(120);
     },
     pause(b) { paused = !!b; if (!paused) { lastMs = 0; kick(); } },
+    lost() { if (dead) return false; if (gone) return true; try { return R.getContext().isContextLost(); } catch (e) { return true; } },
+    refresh() { lastMs = 0; layout(); kick(10); },
     dispose() {
       dead = true; cancelAnimationFrame(raf); ro.disconnect();
-      for (const k in slots) dropBody(slots[k]);
+      for (const k in slots) { dropBody(slots[k]); if (slots[k].cup) scene.remove(slots[k].cup); }
       R.dispose(); try { R.forceContextLoss(); } catch (e) {}
     }
   };

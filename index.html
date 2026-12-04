@@ -20,10 +20,10 @@
 <style>
 /* VOICE everyday: a game-night app four friends keep on their home screens
    IDEA a boxing fight card: blue corner (1P) vs red corner (2P), fighter cards, a ringside jury and a rubber PERFECT stamp
-   PICTURE the live versus card with each fighter's photo, held down to declare the winner
+   PICTURE the live versus card with each fighter in their corner, and under it the one bar where a result is declared and confirmed
    COLOUR white or near-black ground, corner red #d42a1f, corner blue #1d58cf, streak yellow #ffd24a, one colour per fighter
    TYPE Anton (Karantina for Hebrew) for names, title and stamps; Barlow (Heebo for Hebrew) for everything else
-   LAYOUT slim title row, personal status band, full-bleed versus card, queue, last-result hub, fighter cards, standings, log; mirrors for Hebrew except the corners, which match the TV */
+   LAYOUT slim title row, full-bleed versus card, one action bar (what this phone has to answer or declare), queue, last result, fighter cards, standings, log; mirrors for Hebrew except the corners, which match the TV */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17181b,#f1f0ec);--mute:light-dark(#5c5f67,#a2a5ac);--line:light-dark(#e2e3e7,#2a2c31);--panel:light-dark(#f2f2f4,#1c1d21);--red:#d42a1f;--blue:#1d58cf;--sun:#ffd24a;--stampc:light-dark(#c8261b,#ff6a5c);--vs:clamp(68px,9vw,112px);--disp:Anton,Karantina,Impact,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -102,7 +102,7 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .card{position:relative;direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:clamp(200px,34vh,380px)}
 .tab.live .card{flex:1 1 auto;min-height:172px}
 @media(max-height:900px) and (min-width:700px){.tab.live .name{font-size:clamp(30px,7.5vh,72px)}.tab.live .corner{gap:6px}}
-.corner{position:relative;overflow:hidden;border:0;border-radius:0;margin:0;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding-block:clamp(12px,2.4vw,34px)}
+.corner{position:relative;overflow:hidden;border:0;border-radius:0;margin:0;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;padding-block:clamp(12px,2.4vw,34px)}
 .stage{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .card{isolation:isolate}
 .card.has3d{background:linear-gradient(90deg,var(--blue) 50%,var(--red) 50%)}
@@ -123,9 +123,6 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .c>span{unicode-bidi:plaintext}
 .red .c{align-items:flex-end}
 .cav:empty{display:none}
-.fill{position:absolute;inset:0;background:rgba(255,255,255,.26);transform:scaleY(0);transform-origin:bottom;transition:transform .18s ease-out;pointer-events:none}
-.corner.holding .fill{transform:scaleY(1);transition:transform .7s linear}
-.corner.won .fill{transform:scaleY(1);background:rgba(255,255,255,.5);transition:none}
 .side{font-size:14px;font-weight:600;opacity:.92}
 .streak{display:inline-block;background:var(--sun);color:#221a00;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px}
 .name{font:400 clamp(30px,min(7.2vw,9.5vh),96px)/.95 var(--disp);overflow-wrap:anywhere}
@@ -134,7 +131,6 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .name .tg{font-size:.5em;vertical-align:.3em}
 .name.empty{opacity:.6;font-size:clamp(24px,3.6vw,44px)}
 .rec{font-size:17px;font-weight:600}
-.hint{font-size:14px;opacity:.88}
 .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--vs);height:var(--vs);border-radius:50%;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--bg) 35%,transparent)}
 .vs b{font:400 clamp(24px,3.2vw,40px)/1 Anton,Impact,sans-serif}
 .vs small{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
@@ -284,7 +280,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .beltbox span{display:block;font-size:14px;font-weight:600}
 .beltbox>div{flex:1 1 auto;min-width:0}
 @media(max-width:420px){.beltbox{gap:10px;padding-inline:12px}.beltbox .bi{width:42px;height:42px}}
-.beltbox .av{box-shadow:0 0 0 3px #221a00}
+.beltbox .av{display:inline-grid;box-shadow:0 0 0 3px #221a00}
 .beltbox .mini{margin-inline-start:auto;border-color:#221a00;color:#221a00;flex:none}
 .up{color:#1fa463;font-weight:700;font-size:13px}
 .dn{color:var(--stampc);font-weight:700;font-size:13px}
@@ -333,9 +329,65 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .avw .gr{position:absolute;bottom:-6px;inset-inline-end:-8px;font-size:30px;line-height:1}
 @media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.rec{font-size:15px}}
-@media(max-height:620px){.tab.live .hint{display:none}.hub .notes{display:none}}
+@media(max-height:620px){.hub .notes{display:none}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
-@media(prefers-reduced-motion:reduce){.fill{transform:none;opacity:0;transition:opacity .15s}.corner.holding .fill{transform:none;opacity:1;transition:opacity .7s steps(4,end)}.corner.won .fill{transform:none;opacity:1}}
+.call{flex:none;padding-block:10px;border-bottom:1.5px solid var(--line)}
+.call[data-k=me]{background:color-mix(in srgb,var(--sun) 30%,var(--bg))}
+#callIn{display:grid;gap:8px}
+.call .q{margin:0;font-weight:700;font-size:17px;line-height:1.25}
+.call .q small{display:block;font-weight:500;font-size:14px;color:var(--mute);margin-top:2px}
+.call[data-k=me] .q small{color:var(--ink);opacity:.8}
+.call .strip{margin:0;font-size:14px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.call .btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.call .btns.one{grid-template-columns:minmax(0,1fr)}
+.call .btns.lr{direction:ltr}
+.call .row{display:flex;flex-wrap:wrap;gap:8px}
+.big{min-height:58px;border-radius:12px;border:0;font:400 23px/1.05 var(--disp);letter-spacing:.02em;cursor:pointer;color:var(--bg);background:var(--ink);padding:6px 10px;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+:root[dir=rtl] .big{letter-spacing:0}
+.big.blue{background:var(--blue);color:#fff}
+.big.red{background:var(--red);color:#fff}
+.big.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.big.armed{background:var(--sun);color:#221a00;box-shadow:none;font:700 16px/1.2 Barlow,Heebo,system-ui,sans-serif}
+.big.sm{min-height:46px;font:700 16px/1.2 Barlow,Heebo,system-ui,sans-serif;letter-spacing:0}
+.big:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.endbox{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.endbox p{margin:0;font-weight:600}
+.endbox small{display:block;font-weight:500;color:var(--mute)}
+.queue li.off{opacity:.55}
+.queue li.q{box-shadow:inset 0 0 0 1.5px var(--sun)}
+.hub{padding-block:8px 10px;gap:8px}
+.hub .res{flex-wrap:nowrap}
+.hub .res-t{flex:1 1 auto;font-size:16px}
+.hub .more{display:grid;gap:10px}
+.hubx{display:flex;gap:6px;margin-inline-start:auto}
+.roster li{flex-wrap:wrap}
+.roster li>span.rb{flex:none;display:flex;gap:6px;justify-content:flex-end;margin-inline-start:auto}
+.roster li>span:not(.av):not(.rb){flex:1 1 auto;min-width:0}
+.roster li>span:not(.rb) small{display:block;margin-inline-start:0}
+.mini.ic{min-width:36px;padding:4px 0}
+.panel h4{margin:18px 0 0;font-size:14px;color:var(--mute);font-weight:700}
+.so-kick{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--mute)}
+.so-notes{margin:10px 0}
+.so-notes li{display:flex;align-items:center;gap:8px;border-radius:12px}
+.so-notes li.gold{background:var(--sun);color:#221a00}
+.so-notes svg{width:22px;height:22px;flex:none}
+.so-last{margin:14px 0 4px;font-size:17px;font-weight:700}
+.so-gear{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel);margin:8px 0}
+.so-gear i{font-style:normal;font-size:40px;line-height:1;flex:none}
+.so-gear p{margin:0;font-weight:600}
+.hero3d.duo{background:radial-gradient(ellipse at 50% 100%,#6b4a0c,#101114 75%)}
+.beltbox{margin-bottom:10px}
+.beltbox.cup{margin-bottom:22px;background:linear-gradient(135deg,#2b2d33,#131417);color:#ffd24a}
+.beltbox.cup .av{box-shadow:0 0 0 3px #ffd24a}
+.fcard .tr{position:absolute;top:8px;inset-inline-end:8px;width:34px;height:34px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.fcard .bl~.tr{inset-inline-end:48px}
+.corner.away .c:last-child{opacity:.72}
+.hub .res-t .m{display:block}
+.hub .res>.mini{flex:none}
+.roster li.off>.av,.roster li.off>span:not(.rb){opacity:.55}
+.call .strip .end{margin-inline-start:auto}
+.call .mini .av{margin-inline-end:6px}
+.so-notes li span{flex:1 1 auto}
 </style>
 </head>
 <body class="loading">
@@ -371,19 +423,17 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
   <section class="card" id="card" data-ta="matchAria">
     <canvas class="stage" id="stage" hidden aria-hidden="true"></canvas>
     <div class="ctags" id="ctags"></div>
-    <div class="ctags low" id="ptag"></div>
     <button class="corner blue" id="c1" type="button" disabled>
-      <span class="fill"></span>
       <span class="c"><span class="side"></span><span class="streak" hidden></span></span>
-      <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span><span class="hint"></span></span>
+      <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span></span>
     </button>
     <button class="corner red" id="c2" type="button" disabled>
-      <span class="fill"></span>
       <span class="c"><span class="side"></span><span class="streak" hidden></span></span>
-      <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span><span class="hint"></span></span>
+      <span class="c"><span class="cav"></span><span class="name empty"></span><span class="rec"></span></span>
     </button>
     <div class="vs" aria-hidden="true"><b>VS</b><small id="vsSmall"></small></div>
   </section>
+  <section class="call wrap" id="call" aria-live="polite" hidden><div class="inner" id="callIn"></div></section>
   <div class="wrap"><div class="inner line">
     <span class="lbl" id="lineLbl"></span>
     <ol class="queue" id="queue"></ol>
@@ -472,13 +522,14 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const HOLD=700,UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,APP_V='4.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.2',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
+const CUP_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 4.8H4.2v1.4a3.6 3.6 0 0 0 3.6 3.6M17 4.8h2.8v1.4a3.6 3.6 0 0 1-3.6 3.6" fill="none" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 13v4" stroke="#8a5a12" stroke-width="2.2"/><rect x="7.5" y="17" width="9" height="4" rx="1" fill="#8a5a12"/></svg>';
 const DEFAULT_CREW=['Avsha','Kiko','Idan','Tal'];
 const PALETTE=['#1e7a4c','#6a3fc1','#a35a00','#0b7a7a','#b0275e','#3b4cc0','#b8430f','#4a5260'];
-const UNDOABLE={win:1,join:1,leave:1,swap:1};
+const UNDOABLE={win:1,join:1,leave:1,swap:1,bench:1,back:1};
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -500,13 +551,13 @@ const PRACTICE=LS.get('fnr.practice')==='1',PKEY='fnr.practice.data',ME_KEY=PRAC
 const STR={
 en:{
   h1:'Fight Night Referee',connecting:'Connecting…',annLabel:'Announcer',annTitle:'Announcer reads results and taunts out loud',matchAria:'Current match',langBtn:'עברית',inviteBtn:'Invite',
-  setupH:"Who's playing tonight?",setupHelp:"Tap players in the order they'll play. The first two start; everyone else waits in line.",newPh:'Add a new player',newAria:'New player name',add:'Add',shuffle:'Shuffle order',start:'Start the night',
+  setupH:"Who's playing tonight?",setupHelp:"Tap players in the order they'll play. The first two start; everyone else waits in line. Each fighter then checks in from their own phone.",newPh:'Add a new player',newAria:'New player name',add:'Add',shuffle:'Shuffle order',start:'Start the night',
   crewH:'The crew',crewHelp:'Tap a fighter for their card, photo and rivalries.',tonight:'Tonight',alltime:'All time',periodAria:'Standings period',h2hH:'Head to head',h2hHelp:"Each row's wins–losses against each column.",noMatches:'No matches yet.',
-  logH:'Match log',logHelp:'Every result, perfect, vote, taunt and undo, with the time. Nothing gets erased.',lineupH:'Line-up',lineupHelp:'Late arrival? Add them to the back of the line. Leaving? Remove them.',livePh:'Add a player to the line',playerAria:'Player name',
-  swap:'Swap corners',end:'End the night',endArm:'Tap again to end the night',undo:'Undo',close:'Close',someone:'Someone',
+  logH:'Match log',logHelp:'Every result, perfect, vote, taunt and undo, with the time. Nothing gets erased.',lineupH:'Line-up',lineupHelp:'The arrows reorder the waiting line. Sit someone out for a few rounds and bring them back when they return. Late arrival? Add them to the back.',livePh:'Add a player to the line',playerAria:'Player name',
+  swap:'Swap corners',end:'End the night',endArm:'Tap again to confirm',undo:'Undo',close:'Close',someone:'Someone',
   sync:{loading:'Connecting…',live:'Synced',syncing:'Syncing…',offline:'Offline · saved, will sync',slow:"Can't reach the crew yet",error:'Problem reaching the crew',local:'Saved on this device only',practice:'Practice · this phone only'},viewOnlySfx:' · view only',
   practiceBtn:'Try a practice night',practiceNote:'Not sure how it works? A practice night has everything: results, perfects, contests, taunts. Nothing counts and nobody else sees it.',
-  pTitle:'Practice night',pBody:'Nothing here counts and nobody else sees it. You can tap for everyone here; on a real night each fighter confirms and votes from their own phone.',pExit:'Exit practice',pExitArm:'Tap again to exit',pTag:'Practice',
+  pTitle:'Practice night',pBody:'Nothing here counts and nobody else sees it. You can tap for everyone here; on a real night each fighter checks in, confirms and votes from their own phone.',pExit:'Exit practice',pExitArm:'Tap again to exit',pTag:'Practice',
   gateH:'Join your crew',gateHelp:'Paste the invite link or type the crew code.',gatePh:'Crew code, e.g. ABCD-2345',join:'Join',orTxt:'or',newCrew:'Start a new crew',newCrewNote:x=>`Creates the crew with ${x}. You get a link to send the others.`,
   tBadCode:"That doesn't look like a crew code.",tNoCrew:'No crew with that code. Check it and try again.',tCrewMade:'Crew created. Now send the invite link.',
   inviteH:'Invite the crew',inviteHelp:'Send this link. They open it, add it to the home screen and pick their fighter.',crewCode:'Crew code',shareBtn:'Share link',copyBtn:'Copy link',tCopied:'Link copied.',tCopyFail:'Copy failed. Select the link and copy it.',switchCrew:'Switch to another crew',switchArm:'Tap again to switch',
@@ -516,14 +567,14 @@ en:{
   nIgnored:'duplicate, not counted',tNoAccess:'No access to this crew. Check the setup.',tLoadFail:'Could not load. The first launch needs internet.',tReleasedMe:'You are just watching now.',
   whoChip:'Who are you?',matches:n=>n===1?'1 match':n+' matches',played:(d,n)=>`${d} · ${n===1?'1 match':n+' matches'} played`,noNight:'No night running. Pick tonight’s players.',
   blue:'Blue corner · 1P',red:'Red corner · 2P',youTag:' · You',waitingPlayer:'Waiting for a player',pickPlayer:'Pick a player',
-  recTonight:s=>`${s} tonight`,streak:n=>`${n} wins in a row`,viewOnly:'View only',settleFirst:'Settle the contest first',holdHint:'Press and hold to declare the winner',holdAria:p=>`Hold to declare ${p} the winner`,
+  recTonight:s=>`${s} tonight`,streak:n=>`${n} wins in a row`,viewOnly:'View only',
   match:n=>`Match ${n}`,upNext:'Up next',then:'Then',rule:'Winner stays. Loser goes to the back of the line.',nobodyWaiting:'Nobody waiting. The loser plays again.',nobodyElse:'Nobody else yet',qPos:(i,live)=>i===0&&live?'next':'#'+(i+1),
   whoAsk:"Which fighter are you? Claim yours so this phone knows when you're up and can vote and taunt as you.",pickMine:'Pick my fighter',hey:p=>`Hey ${p}. No night running yet.`,
-  inCorner:(k,o)=>`You're in the ${k} corner vs ${o}.`,cornerName:k=>k==='red'?'red':'blue',quips:['Make it quick.','No excuses.','Good luck. You will need it.','Hands off the pause button.'],inCornerWait:k=>`You're in the ${k} corner. Waiting for a challenger.`,
-  upNextYou:"You're up next. Get warm.",inLine:n=>`You're #${n} in line.`,notInLine:"You're not in tonight's line.",joinLine:'Join the line',confirmTo:w=>`Confirm I lost to ${w}`,voteNeeded:'Your vote is needed',trash:'Talk trash',
+  inCorner:(k,o)=>`You're in the ${k} corner vs ${o}.`,cornerName:k=>k==='red'?'red':'blue',inCornerWait:k=>`You're in the ${k} corner. Waiting for a challenger.`,
+  upNextYou:"You're up next. Get warm.",inLine:n=>`You're #${n} in line.`,notInLine:"You're not in tonight's line.",joinLine:'Join the line',trash:'Talk trash',
   contestLine:(who,claim,l)=>`<b>${who}</b> says ${claim==='void'?'this match should not count':l+' actually won'}.`,juryNote:(need,n)=>`The jury votes. ${need} of ${n} needed to overturn. The next match can't be recorded until this is settled.`,
   vYes:'Overturn',vNo:'Stands',sYes:'Overturn',sNo:'Stands',notVoted:'Not voted',withdraw:'Withdraw contest',contestStamp:'Contest',
-  firstFight:(a,b)=>`<b>First fight: ${a} vs ${b}.</b> When it ends, press and hold the winner's corner.`,waitingTwo:'Waiting for two players.',
+  waitingTwo:'Waiting for two players.',
   beat:(w,l)=>`${w} beat ${l}`,overturned:'overturned by the jury',reportedBy:p=>'reported by '+p,confirmedOk:l=>`✓ ${l} confirmed`,waitConfirm:l=>`Waiting for ${l} to confirm`,cRejected:s=>'contest rejected '+s,juryVote:s=>'jury vote '+s,
   perfFor:w=>'Perfect rounds for '+w,perfAria:'Perfect rounds',perfect:'Perfect',confirmMine:'Confirm I lost',confirmLocal:l=>`${l} confirms the loss`,contest:'Contest',ringside:'Ringside:',
   stPerf1:(w,l)=>[`PERFECT. ${l} never laid a finger on ${w}.`,`PERFECT. Somebody check on ${l}.`,`PERFECT. ${l} was only there for the walkout.`],stPerfN:(n,l)=>`${n} perfect rounds. ${l} may need a minute.`,
@@ -535,8 +586,8 @@ en:{
   tHasContest:'There is already a contest on this match.',tAlreadyFlipped:'The jury already overturned this one.',tContestOpen:'Contest opened. The jury votes now.',tVoteClosed:'Voting on that contest is closed.',tNotJury:"You're not on this jury.",
   tVoteIn:y=>y?'Vote in: overturn.':'Vote in: the result stands.',tClosed:'That contest is already closed.',tWithdrawn:'Contest withdrawn.',tSent:'Sent. Everyone saw that.',tViewOnly:'View only on this phone.',tDevice:p=>`This phone is ${p}.`,
   tWelcome:p=>`You're ${p}. Welcome to the ring.`,tSaved:'Saved.',tPhotoGone:'Photo removed.',tLooking:'Looking good.',tProfile:'Profile saved.',tPhotoBad:'That photo did not work. Try another.',tNeedName:'A fighter needs a name.',tNameTaken:'Someone already has that name.',tWrite:'Write something first.',
-  tKeepHolding:'Keep holding for a moment to declare the winner.',tLeft:p=>`${p} left the line`,tJoined:p=>`${p} joined the back of the line`,tInAlready:p=>`${p} is already in the line.`,tYouJoined:'You joined the back of the line',tYouIn:"You're already in the line.",
-  tRemovedAlready:'Already removed on another phone.',tSwapped:'Corners swapped',tMatchChanged:'The match changed on another phone.',tEnded:'Night ended. Results are in All time.',tStartFirst:'Start a night first.',tOwnVote:'You can only vote for yourself.',tOnlyLoser:l=>`Only ${l} can confirm this one.`,
+  tLeft:p=>`${p} left the line`,tJoined:p=>`${p} joined the back of the line`,tInAlready:p=>`${p} is already in the line.`,tYouJoined:'You joined the back of the line',tYouIn:"You're already in the line.",
+  tRemovedAlready:'Already removed on another phone.',tSwapped:'Corners swapped',tMatchChanged:'The match changed on another phone.',tStartFirst:'Start a night first.',tOwnVote:'You can only vote for yourself.',tOnlyLoser:l=>`Only ${l} can confirm this one.`,
   tCantSave:"This phone can't save changes.",tFull:'The crew is out of free storage for today.',tSaveFail:'Could not save. Try again in a moment.',
   sayWin:(w,st,nx)=>`${w} wins!`+(st>=3?` That's ${st} in a row.`:'')+(nx?` ${nx}, you're up.`:''),sayPerf:(w,l)=>`Perfect! ${w} perfected ${l}.`,sayTaunt:(f,to,x)=>`${f} says to ${to}: ${x}`,sayContest:(p,m)=>`${p} is contesting match ${m}. Jury, vote now.`,
   sayVerdict:(up,m,claim)=>up?`The jury has spoken. Match ${m} is ${claim==='void'?'voided':'overturned'}.`:'The jury has spoken. The result stands.',annOn:'Announcer on. Fighters, take your corners.',
@@ -561,8 +612,8 @@ en:{
   menuH:'Menu',mLang:'Language',mAnn:'Announcer',mAnnNote:'Reads results and taunts out loud',m3d:'3D fighters',m3dNote:'Fighters with a 3D model stand in their corners',on:'On',off:'Off',mInvite:'Invite the crew',mVersion:v=>`Version ${v}`,mCheck:'Check for an update',tChecking:'Checking…',tUpToDate:'You have the latest version.',
   updTitle:'A new version is ready.',updBtn:'Refresh',
   lineupBtn:'Line-up',tAutoEnded:'The last night was left open, so it was closed.',resume:'Reopen',tResumed:'Night reopened.',
-  beltH:'Title belt',beltVacant:'Vacant',beltVacantNote:'The first win of the first night takes it.',beltSince:(d,k)=>`Champion since ${d} · ${k===1?'1 defence':k+' defences'}`,beltTag:'Champion',beltHist:'Reigns',reignLine:(d,k)=>`${d} · ${k===1?'1 defence':k+' defences'}`,reignNow:'now',
-  nNewChamp:(w,l)=>`NEW CHAMPION. ${w} takes the belt from ${l}.`,nFirstChamp:w=>`${w} wins the vacant belt.`,nDefend:(w,k)=>`Belt defended. ${k===1?'First defence':k+' defences'} for ${w}.`,sayNewChamp:w=>`And new champion: ${w}!`,titleFight:'Title fight',grudge:'Grudge match',
+  beltH:'Title belt',beltVacant:'Vacant',beltVacantNote:'Whoever tops the first finished night takes it.',beltSince:(d,k)=>`Champion since ${d} · ${k===1?'1 defence':k+' defences'}`,beltTag:'Champion',beltHist:'Reigns',reignLine:(d,k)=>`${d} · ${k===1?'1 defence':k+' defences'}`,reignNow:'now',
+  nNewChamp:(w,l)=>`NEW CHAMPION. ${w} takes the belt from ${l}.`,nFirstChamp:w=>`${w} wins the vacant belt.`,nDefend:(w,k)=>`Belt defended. ${k===1?'First defence':k+' defences'} for ${w}.`,sayNewChamp:w=>`And new champion: ${w}!`,grudge:'Grudge match',
   ratingHelp:'Rating: everyone starts at 1000. Beating someone rated above you moves you more.',cRating:'Rating',cPeak:'Peak rating',cReigns:'Title reigns',cCalls:'Grudges won / lost',cPundit:'Pundit points',
   recordsH:'Records',recStreak:'Longest win streak',recLose:'Longest losing streak',recPerf:'Most perfects in a night',recLong:'Longest night',recReign:'Longest title reign',recUpset:'Biggest upset',recPeak:'Highest rating',recDef:k=>k===1?'1 defence':k+' defences',recUpsetLine:(w,l,p)=>`${w} over ${l} (${p}% chance)`,recNone:'Fills in as you play.',
   feedH:'Ringside',feedHelp:'Callouts, taunts, predictions and results. Open all week.',feedEmpty:'Quiet out here. Call someone out.',showMore:'Show more',
@@ -570,7 +621,7 @@ en:{
   dateH:'When is the next fight night?',dateNote:'Everyone sees it and can say if they are in.',dateLbl:'Date and time',clearDate:'Clear the date',tDateSaved:'Date saved.',tDateCleared:'Date cleared.',tBadDate:'Pick a date and time first.',
   nightOn:'Fight night is on right now.',goFight:'Go to the fight',
   fIn:p=>`<b>${p}</b> is in`,fOut:p=>`<b>${p}</b> can't make it`,fNext:(p,d)=>`<b>${p}</b> set the next fight night: ${d}`,fNextClear:p=>`<b>${p}</b> cleared the date`,
-  fNight:(m,c,s)=>`<b>Fight night.</b> ${m}. ${c} topped it, ${s}.`,fNightBelt:p=>` ${p} holds the belt.`,fLive:m=>`<b>Fight night in progress.</b> ${m} so far.`,recapBtn:'Recap',logBtn:'Log',
+  fNight:(m,c,s)=>`<b>Fight night.</b> ${m}. ${c} topped it, ${s}.`,fNightBelt:(p,nw)=>nw?` ${p} takes the belt.`:` ${p} keeps the belt.`,fNightCup:p=>` The all-time trophy goes to ${p}.`,fLive:m=>`<b>Fight night in progress.</b> ${m} so far.`,recapBtn:'Recap',logBtn:'Log',
   callBtn:'Call someone out',callH:'Call out',callNote:'A grudge match. If they accept, it is the first fight of the next night.',stakeLbl:'What is at stake? (optional)',stakePh:'Loser buys the pizza',callSend:'Send the callout',tCallSent:'Callout sent. Everyone can see it.',tCallDup:'You two already have a callout going.',
   cOpenLine:(a,b)=>`<b>${a}</b> called out <b>${b}</b>`,cStake:x=>`At stake: ${x}`,cWait:b=>`Waiting for ${b} to answer.`,cOn:'It is on. First fight of the next night.',accept:'Accept',duck:'Duck',cWithdraw:'Withdraw',
   fCall:(a,b)=>`<b>${a}</b> called out ${b}`,fAccept:(b,a)=>`<b>${b}</b> accepted ${a}'s callout. It is on.`,fDuck:(b,a)=>`<b>${b}</b> ducked ${a}'s callout`,fSettled:(w,l)=>`Grudge settled: ${w} beat ${l}`,tAccepted:'Accepted. It is on.',tDucked:'Ducked. That goes on the wall of shame.',tCallGone:'That callout is already closed.',
@@ -582,17 +633,36 @@ en:{
   gear:{skirt:'pink fluffy skirt',clown:'clown nose',chicken:'chicken hat',bow:'pink bow',baby:'baby bottle',poop:'poop hat',duck:'rubber duck'},
   recapH:'Night recap',shareImg:'Share',saveImg:'Save image',tRecapFail:'Could not make the picture.',recapText:d=>`Fight night, ${d}`,
   rcTitle:'FIGHT NIGHT',rcTop:'TOPPED THE NIGHT',rcFire:'ON FIRE',rcFireL:(p,k)=>`${p} · ${k} in a row`,rcPerf:'PERFECTIONIST',rcPerfL:(p,k)=>`${p} · ${k===1?'1 perfect':k+' perfects'}`,rcBag:'PUNCHING BAG',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'UPSET',rcUpsetL:(w,l)=>`${w} over ${l}`,rcBelt:'TITLE BELT',rcBeltNew:w=>`New champion: ${w}`,rcBeltKeep:w=>`Still with ${w}`,rcWorst:'WORST MOMENT',rcWorstPerf:(l,k)=>`${l} got perfected ${k===1?'once':k+' times'}`,rcWorstLose:(l,k)=>`${l} lost ${k} in a row`,rcClimb:'BIGGEST CLIMBER',rcClimbL:(p,k)=>`${p} · +${k} rating`,rcGrudge:'GRUDGE SETTLED',rcTaunt:'TRASH TALK',
-  nightLogH:d=>`Night of ${d}`,lReopen:'Night reopened',tCallWithdrawn:'Callout withdrawn.',tNightOnPred:'The night already started. Predictions are locked.'
+  nightLogH:d=>`Night of ${d}`,lReopen:'Night reopened',tCallWithdrawn:'Callout withdrawn.',tNightOnPred:'The night already started. Predictions are locked.',
+  cupTag:'All-time champion',cupH:'All-time trophy',cupNone:'Nobody yet',cupNoneNote:'Goes to whoever leads the all-time table.',cupLine:(w,p)=>`${w===1?'1 win':w+' wins'} all time · ${p}`,cupCard:'Holds the all-time trophy: top of the all-time table.',
+  cupHolds:p=>`The all-time trophy stays with ${p}.`,cupTakes:(p,o)=>`${p} takes the all-time trophy from ${o}.`,cupFirst:p=>`${p} takes the all-time trophy.`,rcCup:'ALL-TIME TROPHY',rcCupL:p=>`Now with ${p}`,
+  rollAsk:p=>p?`${p} started a fight night with you in it. Are you in?`:'A fight night started with you in it. Are you in?',rollAskSub:'Nothing of yours counts until you check in from this phone.',notTonight:'Not tonight',
+  rollWait:x=>`Waiting for ${x} to check in.`,rollWaitSub:"A fight can't be recorded until both fighters tapped I'm in on their own phones.",sitX:p=>`Sit ${p} out`,
+  rollLocal:'Roll call. Tap each fighter who is here.',rollLocalSub:'On a real night each fighter checks in from their own phone.',checkIn:'Check in',
+  notInYet:'Not checked in yet',qNotIn:'not in yet',tIn:p=>`${p} is in.`,tNotListed:"That fighter isn't on tonight's list.",tInDone:'Already checked in.',tNotIn:'Both fighters have to check in first.',
+  yourFightSub:'When it ends, the loser taps I lost.',iWon:'I won',iLost:'I lost',lostArm:o=>`Tap again: I lost to ${o}`,
+  whoWon:'Who won?',whoWonSub:'The loser then confirms on their own phone.',xWon:p=>`${p} won`,vsLine:(a,b)=>`${a} vs ${b}`,
+  pYou:w=>`Did ${w} beat you?`,pYouSub:by=>`${by?'Reported by '+by+'. ':''}The next fight waits for your answer.`,okLoss:'Yes, I lost',noLoss:"No, that's wrong",
+  pWait:(w,l)=>`${w} beat ${l}? Waiting for ${l} to confirm.`,pWaitSub:by=>`${by?'Reported by '+by+'. ':''}The line moves once it is confirmed.`,takeBack:'Take it back',witness:l=>`Confirm for ${l}`,witnessNote:l=>`${l} can't get to their phone? Anyone who wasn't in the fight can confirm.`,
+  tWaitOk:l=>`Reported. Waiting for ${l} to confirm.`,tPendFirst:'Settle the result that is waiting first.',sayPend:(w,l)=>`Reported: ${w} beat ${l}. ${l}, confirm on your phone.`,pendStamp:'Confirm?',bPend:(w,l)=>`${w} beat ${l}? ${l}, check your phone.`,
+  hSelf:l=>`✓ reported by ${l}`,hWit:p=>`✓ confirmed by ${p}`,lastRes:'Last result',details:'Details',less:'Less',nPending:l=>`waiting for ${l} to confirm`,nNeverConf:'never confirmed, not counted',lConfirmWit:(by,p,m)=>`${by} confirmed match ${m} for ${p}`,
+  endRule2:'Two fighters who checked in have to ask before the night ends.',endRule0:'This night was started on an older version of the app, so one tap ends it.',endRule1:'One tap ends it for now: nothing was played yet, or only one fighter is checked in.',
+  endAsked:(x,k,n)=>`${x} asked to end the night. ${k} of ${n}.`,endAskSub:'It ends when one more fighter agrees. A new result cancels the request.',endWaitRes:'Enough votes. It ends once the waiting result is settled.',
+  endNo:'Keep playing',endAs:p=>`End the night as ${p}`,tEndAsked:'Asked. One more fighter has to agree.',tEndVoted:'You already asked.',tEndNotIn:'Only fighters who checked in can end the night.',tStay:'Playing on.',tNoEnd:'Nobody is asking to end the night.',
+  endStamp:'End?',bEnd:p=>`${p} wants to end the night.`,lEnd:p=>`${p} asked to end the night`,lStay:'Request to end the night dropped',lIn:p=>`${p} checked in`,lBench:p=>`${p} sits out`,lBack:p=>`${p} is back in the line`,lMove:(p,up)=>`${p} moved ${up?'up':'down'} the line`,
+  sitOut:'Sit out',backIn:'Back in',stOut:'Sitting out',qOut:'out',mvUp:p=>`Move ${p} up`,mvDown:p=>`Move ${p} down`,youOut:"You're sitting out.",imBack:"I'm back",tBenched:p=>`${p} sits out. Back in puts them at the end of the line.`,tBack:p=>`${p} is back, at the end of the line`,tBenchNo:'Already back in the line.',
+  soOver:(d,m)=>`Fight night over · ${d} · ${m}`,soChamp:"Tonight's champion",soLast:(p,s)=>`Last place: ${p} (${s})`,soDone:'Done',saySignoff:w=>`Fight night is over. Tonight's champion: ${w}!`,
+  cardAria:p=>`${p}: open the card`,mReload:'Reload the app',mReloadNote:'If something looks stuck',reloadBtn:'Reload'
 },
 he:{
   h1:'שופט ערב הקרבות',connecting:'מתחברים…',annLabel:'כרוז',annTitle:'הכרוז מקריא תוצאות ועקיצות בקול',matchAria:'הקרב הנוכחי',langBtn:'English',inviteBtn:'הזמנה',
-  setupH:'מי משחק הערב?',setupHelp:'לחצו על השחקנים לפי סדר המשחק. השניים הראשונים פותחים, כל השאר מחכים בתור.',newPh:'הוספת שחקן חדש',newAria:'שם השחקן החדש',add:'הוספה',shuffle:'ערבוב הסדר',start:'מתחילים את הערב',
+  setupH:'מי משחק הערב?',setupHelp:'לחצו על השחקנים לפי סדר המשחק. השניים הראשונים פותחים, כל השאר מחכים בתור. אחר כך כל אחד מאשר הגעה מהטלפון שלו.',newPh:'הוספת שחקן חדש',newAria:'שם השחקן החדש',add:'הוספה',shuffle:'ערבוב הסדר',start:'מתחילים את הערב',
   crewH:'החבר׳ה',crewHelp:'לחצו על שחקן לכרטיס, תמונה ויריבויות.',tonight:'הערב',alltime:'כל הזמנים',periodAria:'תקופה',h2hH:'ראש בראש',h2hHelp:'ניצחונות–הפסדים של כל שורה מול כל עמודה.',noMatches:'אין עדיין קרבות.',
-  logH:'יומן קרבות',logHelp:'כל תוצאה, פרפקט, הצבעה, עקיצה וביטול, עם השעה. שום דבר לא נמחק.',lineupH:'סדר התור',lineupHelp:'מישהו הגיע מאוחר? מוסיפים לסוף התור. מישהו הולך? מסירים.',livePh:'הוספת שחקן לתור',playerAria:'שם שחקן',
-  swap:'החלפת פינות',end:'סיום הערב',endArm:'לחצו שוב לסיום הערב',undo:'ביטול',close:'סגירה',someone:'מישהו',
+  logH:'יומן קרבות',logHelp:'כל תוצאה, פרפקט, הצבעה, עקיצה וביטול, עם השעה. שום דבר לא נמחק.',lineupH:'סדר התור',lineupHelp:'החצים משנים את סדר הממתינים. אפשר לשלוח מישהו להפסקה לכמה סיבובים ולהחזיר לתור כשחוזרים. מישהו הגיע מאוחר? מוסיפים לסוף.',livePh:'הוספת שחקן לתור',playerAria:'שם שחקן',
+  swap:'החלפת פינות',end:'סיום הערב',endArm:'לחצו שוב לאישור',undo:'ביטול',close:'סגירה',someone:'מישהו',
   sync:{loading:'מתחברים…',live:'מסונכרן',syncing:'מסנכרן…',offline:'אופליין · נשמר ויסונכרן',slow:'אין עדיין חיבור',error:'בעיה בחיבור לקבוצה',local:'נשמר רק במכשיר הזה',practice:'אימון · רק בטלפון הזה'},viewOnlySfx:' · צפייה בלבד',
   practiceBtn:'ערב אימון לניסיון',practiceNote:'לא בטוחים איך זה עובד? בערב אימון יש הכול: תוצאות, פרפקטים, ערעורים ועקיצות. שום דבר לא נספר ואף אחד אחר לא רואה.',
-  pTitle:'ערב אימון',pBody:'שום דבר כאן לא נספר ואף אחד אחר לא רואה. כאן אפשר ללחוץ בשם כולם; בערב אמיתי כל אחד מאשר ומצביע מהטלפון שלו.',pExit:'יציאה מהאימון',pExitArm:'לחצו שוב ליציאה',pTag:'אימון',
+  pTitle:'ערב אימון',pBody:'שום דבר כאן לא נספר ואף אחד אחר לא רואה. כאן אפשר ללחוץ בשם כולם; בערב אמיתי כל אחד מאשר הגעה, מאשר הפסדים ומצביע מהטלפון שלו.',pExit:'יציאה מהאימון',pExitArm:'לחצו שוב ליציאה',pTag:'אימון',
   gateH:'הצטרפות לחבר׳ה',gateHelp:'הדביקו את קישור ההזמנה או הקלידו את קוד הקבוצה.',gatePh:'קוד קבוצה, למשל ABCD-2345',join:'הצטרפות',orTxt:'או',newCrew:'פתיחת קבוצה חדשה',newCrewNote:x=>`נפתחת קבוצה עם ${x}, ומקבלים קישור לשלוח לשאר.`,
   tBadCode:'זה לא נראה כמו קוד קבוצה.',tNoCrew:'אין קבוצה עם הקוד הזה. בדקו ונסו שוב.',tCrewMade:'הקבוצה נפתחה. עכשיו שולחים את קישור ההזמנה.',
   inviteH:'הזמנת החבר׳ה',inviteHelp:'שלחו את הקישור. פותחים, מוסיפים למסך הבית ובוחרים שחקן.',crewCode:'קוד קבוצה',shareBtn:'שיתוף הקישור',copyBtn:'העתקת הקישור',tCopied:'הקישור הועתק.',tCopyFail:'ההעתקה נכשלה. סמנו את הקישור והעתיקו.',switchCrew:'מעבר לקבוצה אחרת',switchArm:'לחצו שוב למעבר',
@@ -602,14 +672,14 @@ he:{
   nIgnored:'כפילות, לא נספר',tNoAccess:'אין גישה לקבוצה. בדקו את ההגדרות.',tLoadFail:'הטעינה נכשלה. בפעם הראשונה צריך אינטרנט.',tReleasedMe:'מעכשיו רק צופים.',
   whoChip:'של מי הטלפון?',matches:n=>n===1?'קרב אחד':n+' קרבות',played:(d,n)=>`${d} · ${n===1?'קרב אחד':n+' קרבות'}`,noNight:'אין ערב פעיל. בחרו את השחקנים של הערב.',
   blue:'פינה כחולה · 1P',red:'פינה אדומה · 2P',youTag:' · אני',waitingPlayer:'מחכים לשחקן',pickPlayer:'בחרו שחקן',
-  recTonight:s=>`${s} הערב`,streak:n=>`${n} ניצחונות ברצף`,viewOnly:'צפייה בלבד',settleFirst:'קודם מכריעים בערעור',holdHint:'לחיצה ארוכה כדי להכריז על ניצחון',holdAria:p=>`לחיצה ארוכה: ניצחון ${le(p)}`,
+  recTonight:s=>`${s} הערב`,streak:n=>`${n} ניצחונות ברצף`,viewOnly:'צפייה בלבד',
   match:n=>`קרב ${n}`,upNext:'הבאים בתור',then:'אחריהם',rule:'ניצחון = נשארים. הפסד = לסוף התור.',nobodyWaiting:'אין אף אחד בתור. מי שהפסיד משחק שוב.',nobodyElse:'אין עוד אף אחד',qPos:i=>'#'+(i+1),
   whoAsk:'של מי הטלפון הזה? בחרו שחקן, והטלפון ידע מתי התור שלך ויצביע ויעקוץ בשמך.',pickMine:'זה הטלפון שלי',hey:p=>`היי ${p}. אין עדיין ערב פעיל.`,
-  inCorner:(k,o)=>`הפינה ה${k} שלך, מול ${o}.`,cornerName:k=>k==='red'?'אדומה':'כחולה',quips:['לסיים מהר.','בלי תירוצים.','בהצלחה. זה יידרש.','ידיים מכפתור ההשהיה.'],inCornerWait:k=>`הפינה ה${k} שלך. מחכים למתמודד.`,
-  upNextYou:'התור שלך הבא. להתחמם.',inLine:n=>`המקום שלך בתור: ${n}.`,notInLine:'עדיין לא בתור של הערב.',joinLine:'להיכנס לתור',confirmTo:w=>`לאשר הפסד מול ${w}`,voteNeeded:'צריך את ההצבעה שלך',trash:'לעקוץ',
+  inCorner:(k,o)=>`הפינה ה${k} שלך, מול ${o}.`,cornerName:k=>k==='red'?'אדומה':'כחולה',inCornerWait:k=>`הפינה ה${k} שלך. מחכים למתמודד.`,
+  upNextYou:'התור שלך הבא. להתחמם.',inLine:n=>`המקום שלך בתור: ${n}.`,notInLine:'עדיין לא בתור של הערב.',joinLine:'להיכנס לתור',trash:'לעקוץ',
   contestLine:(who,claim,l)=>`ערעור של <b>${who}</b>: ${claim==='void'?'הקרב לא נחשב':'בעצם הניצחון '+le(l)}.`,juryNote:(need,n)=>`חבר המושבעים מצביע. צריך ${need} מתוך ${n} כדי להפוך. אי אפשר לרשום את הקרב הבא עד ההכרעה.`,
   vYes:'להפוך',vNo:'להשאיר',sYes:'בעד להפוך',sNo:'בעד להשאיר',notVoted:'טרם הצבעה',withdraw:'ביטול הערעור',contestStamp:'ערעור',
-  firstFight:(a,b)=>`<b>קרב ראשון: ${a} מול ${b}.</b> בסיום, לחיצה ארוכה על הפינה המנצחת.`,waitingTwo:'מחכים לשני שחקנים.',
+  waitingTwo:'מחכים לשני שחקנים.',
   beat:(w,l)=>`ניצחון ${le(w)} על ${l}`,overturned:'התהפך בהצבעה',reportedBy:p=>'דווח ע״י '+p,confirmedOk:()=>'✓ ההפסד אושר',waitConfirm:l=>`מחכים לאישור של ${l}`,cRejected:s=>'הערעור נדחה '+s,juryVote:s=>'הצבעה '+s,
   perfFor:w=>'סיבובי פרפקט '+le(w),perfAria:'סיבובי פרפקט',perfect:'פרפקט',confirmMine:'לאשר את ההפסד שלי',confirmLocal:l=>`אישור הפסד של ${l}`,contest:'ערעור',ringside:'מהיציע:',
   stPerf1:(w,l)=>[`פרפקט. אפס פגיעות של ${l}.`,`פרפקט. שמישהו יבדוק מה שלום ${l}.`,`פרפקט. ${le(l)} היה רק תפקיד של ניצב.`],stPerfN:(n,l)=>`${n} סיבובי פרפקט. תנו ${le(l)} רגע.`,
@@ -621,8 +691,8 @@ he:{
   tHasContest:'כבר יש ערעור על הקרב הזה.',tAlreadyFlipped:'חבר המושבעים כבר הפך את התוצאה הזו.',tContestOpen:'הערעור נפתח. חבר המושבעים מצביע.',tVoteClosed:'ההצבעה על הערעור הזה נסגרה.',tNotJury:'לא בחבר המושבעים הזה.',
   tVoteIn:y=>y?'ההצבעה נקלטה: להפוך.':'ההצבעה נקלטה: להשאיר.',tClosed:'הערעור הזה כבר נסגר.',tWithdrawn:'הערעור בוטל.',tSent:'נשלח. כולם ראו.',tViewOnly:'בטלפון הזה יש רק צפייה.',tDevice:p=>`הטלפון הזה של ${p}.`,
   tWelcome:p=>`${p}, ברוכים הבאים לזירה.`,tSaved:'נשמר.',tPhotoGone:'התמונה הוסרה.',tLooking:'נראה טוב.',tProfile:'הפרופיל נשמר.',tPhotoBad:'התמונה לא עבדה. נסו אחרת.',tNeedName:'צריך שם.',tNameTaken:'השם הזה כבר תפוס.',tWrite:'קודם כותבים משהו.',
-  tKeepHolding:'צריך להחזיק עוד רגע כדי להכריז על ניצחון.',tLeft:p=>`${p} מחוץ לתור`,tJoined:p=>`${p} בסוף התור`,tInAlready:p=>`${p} כבר בתור.`,tYouJoined:'בפנים, בסוף התור',tYouIn:'כבר בתור.',
-  tRemovedAlready:'כבר הוסר בטלפון אחר.',tSwapped:'הפינות הוחלפו',tMatchChanged:'הקרב השתנה בטלפון אחר.',tEnded:'הערב הסתיים. התוצאות בכל הזמנים.',tStartFirst:'קודם מתחילים ערב.',tOwnVote:'אפשר להצביע רק בשם עצמך.',tOnlyLoser:l=>`את זה מאשרים רק מהטלפון של ${l}.`,
+  tLeft:p=>`${p} מחוץ לתור`,tJoined:p=>`${p} בסוף התור`,tInAlready:p=>`${p} כבר בתור.`,tYouJoined:'בפנים, בסוף התור',tYouIn:'כבר בתור.',
+  tRemovedAlready:'כבר הוסר בטלפון אחר.',tSwapped:'הפינות הוחלפו',tMatchChanged:'הקרב השתנה בטלפון אחר.',tStartFirst:'קודם מתחילים ערב.',tOwnVote:'אפשר להצביע רק בשם עצמך.',tOnlyLoser:l=>`את זה מאשרים רק מהטלפון של ${l}.`,
   tCantSave:'אי אפשר לשמור מהטלפון הזה.',tFull:'נגמרה המכסה החינמית להיום.',tSaveFail:'השמירה נכשלה. נסו שוב עוד רגע.',
   sayWin:(w,st,nx)=>`ניצחון ${le(w)}!`+(st>=3?` ${st} ברצף.`:'')+(nx?` ${nx}, התור שלך.`:''),sayPerf:(w,l)=>`פרפקט! ${w} על ${l}.`,sayTaunt:(f,to,x)=>`${f} ${le(to)}: ${x}`,sayContest:(p,m)=>`ערעור של ${p} על קרב ${m}. חבר המושבעים, להצביע.`,
   sayVerdict:(up,m,claim)=>up?`חבר המושבעים הכריע. קרב ${m} ${claim==='void'?'בוטל':'התהפך'}.`:'חבר המושבעים הכריע. התוצאה נשארת.',annOn:'הכרוז כאן. לוחמים, לפינות.',
@@ -647,8 +717,8 @@ he:{
   menuH:'תפריט',mLang:'שפה',mAnn:'כרוז',mAnnNote:'מקריא תוצאות ועקיצות בקול',m3d:'לוחמים בתלת־ממד',m3dNote:'מי שיש לו דמות תלת־ממד עומד בפינה שלו',on:'פועל',off:'כבוי',mInvite:'הזמנת החבר׳ה',mVersion:v=>`גרסה ${v}`,mCheck:'בדיקת עדכון',tChecking:'בודקים…',tUpToDate:'זו הגרסה האחרונה.',
   updTitle:'יש גרסה חדשה.',updBtn:'רענון',
   lineupBtn:'התור',tAutoEnded:'הערב הקודם נשאר פתוח, אז הוא נסגר.',resume:'פתיחה מחדש',tResumed:'הערב נפתח מחדש.',
-  beltH:'חגורת האליפות',beltVacant:'פנויה',beltVacantNote:'הניצחון הראשון בערב הראשון זוכה בה.',beltSince:(d,k)=>`אלוף מאז ${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,beltTag:'אלוף',beltHist:'תקופות אליפות',reignLine:(d,k)=>`${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,reignNow:'עכשיו',
-  nNewChamp:(w,l)=>`אלוף חדש! החגורה של ${l} עוברת אל ${w}.`,nFirstChamp:w=>`החגורה הפנויה הולכת אל ${w}.`,nDefend:(w,k)=>`החגורה נשארת אצל ${w}. ${k===1?'הגנה ראשונה':k+' הגנות'}.`,sayNewChamp:w=>`ויש אלוף חדש: ${w}!`,titleFight:'קרב אליפות',grudge:'קרב כבוד',
+  beltH:'חגורת האליפות',beltVacant:'פנויה',beltVacantNote:'מי שמסיים במקום הראשון את הערב הראשון זוכה בה.',beltSince:(d,k)=>`אלוף מאז ${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,beltTag:'אלוף',beltHist:'תקופות אליפות',reignLine:(d,k)=>`${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,reignNow:'עכשיו',
+  nNewChamp:(w,l)=>`אלוף חדש! החגורה של ${l} עוברת אל ${w}.`,nFirstChamp:w=>`החגורה הפנויה הולכת אל ${w}.`,nDefend:(w,k)=>`החגורה נשארת אצל ${w}. ${k===1?'הגנה ראשונה':k+' הגנות'}.`,sayNewChamp:w=>`ויש אלוף חדש: ${w}!`,grudge:'קרב כבוד',
   ratingHelp:'דירוג: כולם מתחילים מ-1000. ניצחון על מי שמדורג מעליך שווה יותר.',cRating:'דירוג',cPeak:'שיא הדירוג',cReigns:'תקופות אליפות',cCalls:'קרבות כבוד: נ׳ / ה׳',cPundit:'נקודות ניחוש',
   recordsH:'שיאים',recStreak:'רצף הניצחונות הארוך',recLose:'רצף ההפסדים הארוך',recPerf:'הכי הרבה פרפקטים בערב',recLong:'הערב הארוך ביותר',recReign:'האליפות הארוכה ביותר',recUpset:'ההפתעה הגדולה',recPeak:'הדירוג הגבוה ביותר',recDef:k=>k===1?'הגנה אחת':k+' הגנות',recUpsetLine:(w,l,p)=>`${w} על ${l} (סיכוי של ${p}%)`,recNone:'יתמלא ככל שמשחקים.',
   feedH:'מהיציע',feedHelp:'אתגרים, עקיצות, ניחושים ותוצאות. פתוח כל השבוע.',feedEmpty:'שקט פה. אולי לאתגר מישהו?',showMore:'עוד',
@@ -656,7 +726,7 @@ he:{
   dateH:'מתי הערב הבא?',dateNote:'כולם רואים את התאריך ומסמנים אם הם בפנים.',dateLbl:'תאריך ושעה',clearDate:'מחיקת התאריך',tDateSaved:'התאריך נשמר.',tDateCleared:'התאריך נמחק.',tBadDate:'קודם בוחרים תאריך ושעה.',
   nightOn:'יש ערב קרבות עכשיו.',goFight:'לקרב',
   fIn:p=>`<b>${p}</b> בפנים`,fOut:p=>`<b>${p}</b> לא הפעם`,fNext:(p,d)=>`הערב הבא נקבע ע״י <b>${p}</b>: ${d}`,fNextClear:p=>`התאריך נמחק ע״י <b>${p}</b>`,
-  fNight:(m,c,s)=>`<b>ערב קרבות.</b> ${m}. במקום הראשון: ${c}, ${s}.`,fNightBelt:p=>` החגורה אצל ${p}.`,fLive:m=>`<b>ערב קרבות בעיצומו.</b> ${m} עד עכשיו.`,recapBtn:'סיכום',logBtn:'יומן',
+  fNight:(m,c,s)=>`<b>ערב קרבות.</b> ${m}. במקום הראשון: ${c}, ${s}.`,fNightBelt:(p,nw)=>nw?` החגורה עוברת אל ${p}.`:` החגורה נשארת אצל ${p}.`,fNightCup:p=>` גביע כל הזמנים עובר אל ${p}.`,fLive:m=>`<b>ערב קרבות בעיצומו.</b> ${m} עד עכשיו.`,recapBtn:'סיכום',logBtn:'יומן',
   callBtn:'לאתגר מישהו',callH:'אתגר',callNote:'קרב כבוד. אם האתגר מתקבל, זה הקרב הראשון בערב הבא.',stakeLbl:'על מה משחקים? (לא חובה)',stakePh:'מי שמפסיד מזמין פיצה',callSend:'שליחת האתגר',tCallSent:'האתגר נשלח. כולם רואים.',tCallDup:'כבר יש אתגר פתוח בין שניכם.',
   cOpenLine:(a,b)=>`אתגר: <b>${a}</b> מול <b>${b}</b>`,cStake:x=>`על הכף: ${x}`,cWait:b=>`מחכים לתשובה של ${b}.`,cOn:'סגור. זה הקרב הראשון בערב הבא.',accept:'לקבל',duck:'להתחמק',cWithdraw:'ביטול האתגר',
   fCall:(a,b)=>`אתגר של <b>${a}</b> ${le(b)}`,fAccept:(b,a)=>`האתגר של ${a} התקבל ע״י <b>${b}</b>. יש קרב.`,fDuck:(b,a)=>`התחמקות של <b>${b}</b> מהאתגר של ${a}`,fSettled:(w,l)=>`קרב הכבוד הוכרע: ניצחון ${le(w)} על ${l}`,tAccepted:'התקבל. יש קרב.',tDucked:'התחמקות. זה הולך לקיר הבושה.',tCallGone:'האתגר הזה כבר נסגר.',
@@ -668,7 +738,26 @@ he:{
   gear:{skirt:'חצאית ורודה ונפוחה',clown:'אף ליצן',chicken:'כובע תרנגולת',bow:'פפיון ורוד',baby:'בקבוק תינוק',poop:'כובע קקי',duck:'ברווז גומי'},
   recapH:'סיכום הערב',shareImg:'שיתוף',saveImg:'שמירת התמונה',tRecapFail:'לא הצלחנו ליצור את התמונה.',recapText:d=>`ערב קרבות, ${d}`,
   rcTitle:'ערב הקרבות',rcTop:'מקום ראשון',rcFire:'על הגל',rcFireL:(p,k)=>`${p} · ${k} ברצף`,rcPerf:'מכונת פרפקטים',rcPerfL:(p,k)=>`${p} · ${k===1?'פרפקט אחד':k+' פרפקטים'}`,rcBag:'שק חבטות',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'הפתעת הערב',rcUpsetL:(w,l)=>`${w} על ${l}`,rcBelt:'חגורת האליפות',rcBeltNew:w=>`אלוף חדש: ${w}`,rcBeltKeep:w=>`נשארת אצל ${w}`,rcWorst:'רגע השפל',rcWorstPerf:(l,k)=>k===1?`פרפקט על ${l}`:`${k} פרפקטים על ${l}`,rcWorstLose:(l,k)=>`${k} הפסדים ברצף ${le(l)}`,rcClimb:'הקפיצה בדירוג',rcClimbL:(p,k)=>`${p} · ‎+${k}`,rcGrudge:'קרב הכבוד',rcTaunt:'עקיצת הערב',
-  nightLogH:d=>`הערב של ${d}`,lReopen:'הערב נפתח מחדש',tCallWithdrawn:'האתגר בוטל.',tNightOnPred:'הערב כבר התחיל. הניחושים נעולים.'
+  nightLogH:d=>`הערב של ${d}`,lReopen:'הערב נפתח מחדש',tCallWithdrawn:'האתגר בוטל.',tNightOnPred:'הערב כבר התחיל. הניחושים נעולים.',
+  cupTag:'אלוף כל הזמנים',cupH:'גביע כל הזמנים',cupNone:'עוד אין',cupNoneNote:'הולך למקום הראשון בטבלת כל הזמנים.',cupLine:(w,p)=>`${w===1?'ניצחון אחד':w+' ניצחונות'} בסך הכול · ${p}`,cupCard:'גביע כל הזמנים כאן: מקום ראשון בטבלת כל הזמנים.',
+  cupHolds:p=>`גביע כל הזמנים נשאר אצל ${p}.`,cupTakes:(p,o)=>`גביע כל הזמנים עובר אל ${p}. עד עכשיו היה אצל ${o}.`,cupFirst:p=>`גביע כל הזמנים הולך אל ${p}.`,rcCup:'גביע כל הזמנים',rcCupL:p=>`עכשיו אצל ${p}`,
+  rollAsk:p=>p?`ערב קרבות נפתח ע״י ${p}, והשם שלך ברשימה. בפנים?`:'ערב קרבות נפתח והשם שלך ברשימה. בפנים?',rollAskSub:'שום דבר לא נספר לך עד אישור ההגעה מהטלפון הזה.',notTonight:'לא הערב',
+  rollWait:x=>`מחכים לאישור הגעה: ${x}.`,rollWaitSub:'אי אפשר לרשום קרב עד ששני הלוחמים לוחצים ״אני בפנים״, כל אחד בטלפון שלו.',sitX:p=>`הפסקה ${le(p)}`,
+  rollLocal:'מסדר נוכחות. לחצו על כל מי שכאן.',rollLocalSub:'בערב אמיתי כל אחד מאשר הגעה מהטלפון שלו.',checkIn:'אישור הגעה',
+  notInYet:'עוד בלי אישור הגעה',qNotIn:'טרם אישור',tIn:p=>`${p} בפנים.`,tNotListed:'השם הזה לא ברשימה של הערב.',tInDone:'ההגעה כבר אושרה.',tNotIn:'קודם שני הלוחמים מאשרים הגעה.',
+  yourFightSub:'בסיום, מי שהפסיד לוחץ ״הפסדתי״.',iWon:'ניצחתי',iLost:'הפסדתי',lostArm:o=>`לחיצה נוספת: הפסדתי מול ${o}`,
+  whoWon:'מי ניצח?',whoWonSub:'את ההפסד מאשרים אחר כך מהטלפון של מי שהפסיד.',xWon:p=>`ניצחון ${le(p)}`,vsLine:(a,b)=>`${a} מול ${b}`,
+  pYou:w=>`ניצחון ${le(w)} עליך?`,pYouSub:by=>`${by?'דווח ע״י '+by+'. ':''}הקרב הבא מחכה לתשובה שלך.`,okLoss:'כן, הפסדתי',noLoss:'לא, זה לא נכון',
+  pWait:(w,l)=>`ניצחון ${le(w)} על ${l}? מחכים לאישור של ${l}.`,pWaitSub:by=>`${by?'דווח ע״י '+by+'. ':''}התור ממשיך אחרי האישור.`,takeBack:'ביטול הדיווח',witness:l=>`אישור בשם ${l}`,witnessNote:l=>`${l} לא ליד הטלפון? כל מי שלא השתתף בקרב יכול לאשר.`,
+  tWaitOk:l=>`דווח. מחכים לאישור של ${l}.`,tPendFirst:'קודם סוגרים את התוצאה שמחכה לאישור.',sayPend:(w,l)=>`דווח ניצחון ${le(w)} על ${l}. ${l}, לאשר בטלפון.`,pendStamp:'לאשר?',bPend:(w,l)=>`ניצחון ${le(w)} על ${l}? ${l}, לטלפון.`,
+  hSelf:l=>`✓ דווח ע״י ${l}`,hWit:p=>`✓ אושר ע״י ${p}`,lastRes:'התוצאה האחרונה',details:'פרטים',less:'פחות',nPending:l=>`מחכה לאישור של ${l}`,nNeverConf:'לא אושר, לא נספר',lConfirmWit:(by,p,m)=>`אישור של ${by} בשם ${p} לקרב ${m}`,
+  endRule2:'כדי לסיים את הערב צריך בקשה של שני לוחמים שאישרו הגעה.',endRule0:'הערב הזה נפתח בגרסה ישנה של האפליקציה, ולכן לחיצה אחת מסיימת אותו.',endRule1:'כרגע לחיצה אחת מסיימת: עוד לא שוחק קרב, או שרק לוחם אחד אישר הגעה.',
+  endAsked:(x,k,n)=>`בקשה לסיים את הערב: ${x}. ${k} מתוך ${n}.`,endAskSub:'הערב מסתיים כשעוד לוחם מסכים. תוצאה חדשה מבטלת את הבקשה.',endWaitRes:'יש מספיק קולות. הערב יסתיים כשהתוצאה שמחכה תיסגר.',
+  endNo:'ממשיכים לשחק',endAs:p=>`סיום הערב בשם ${p}`,tEndAsked:'הבקשה נרשמה. צריך הסכמה של עוד לוחם.',tEndVoted:'הבקשה שלך כבר רשומה.',tEndNotIn:'רק מי שאישר הגעה יכול לסיים את הערב.',tStay:'ממשיכים.',tNoEnd:'אין בקשה פתוחה לסיום הערב.',
+  endStamp:'לסיים?',bEnd:p=>`בקשה של ${p} לסיים את הערב.`,lEnd:p=>`בקשה של ${p} לסיים את הערב`,lStay:'הבקשה לסיום הערב בוטלה',lIn:p=>`אישור הגעה: ${p}`,lBench:p=>`הפסקה: ${p}`,lBack:p=>`חזרה לתור: ${p}`,lMove:(p,up)=>`הזזה בתור: ${p} ${up?'למעלה':'למטה'}`,
+  sitOut:'הפסקה',backIn:'חזרה לתור',stOut:'בהפסקה',qOut:'בהפסקה',mvUp:p=>`להעלות את ${p} בתור`,mvDown:p=>`להוריד את ${p} בתור`,youOut:'בהפסקה כרגע.',imBack:'חזרתי',tBenched:p=>`${p} בהפסקה. בחזרה נכנסים לסוף התור.`,tBack:p=>`${p} שוב בתור, בסוף`,tBenchNo:'כבר בתור.',
+  soOver:(d,m)=>`הערב הסתיים · ${d} · ${m}`,soChamp:'מקום ראשון הערב',soLast:(p,s)=>`מקום אחרון: ${p} (${s})`,soDone:'סיימנו',saySignoff:w=>`ערב הקרבות הסתיים. במקום הראשון: ${w}!`,
+  cardAria:p=>`${p}: פתיחת הכרטיס`,mReload:'טעינה מחדש',mReloadNote:'אם משהו נתקע',reloadBtn:'טעינה'
 }};
 let lang=LS.get('fnr.lang');if(lang!=='he'&&lang!=='en')lang=(navigator.language||'').toLowerCase().startsWith('he')?'he':'en';
 function t(k,...a){const v=STR[lang][k]!==undefined?STR[lang][k]:STR.en[k];return typeof v==='function'?v(...a):v;}
@@ -679,7 +768,7 @@ const pct=r=>r.w+r.l?Math.round(100*r.w/(r.w+r.l))+'%':'–';
 
 let nights=[],players={},feed=[],store=null,mode='',G=null,nLoaded=false,pLoaded=false,fLoaded=false,readOnly=false;
 let view='tonight',setupSel=null,setupTouched=false,armKey='',armUntil=0,syncState='loading',toastUndo=null,toastT=0,bubbleT=0,seen={id:null,n:0};
-let tab='',DER=null,feedMax=30,fIds=null,hadNight=null,closing={},use3d=LS.get('fnr.3d')!=='0',swReg=null;
+let tab='',DER=null,feedMax=30,fIds=null,hadNight=null,closing={},ending={},hubOpen=false,witT=0,healT=[],use3d=LS.get('fnr.3d')!=='0',swReg=null;
 let annOn=LS.get('fnr.ann')==='1',localMe=LS.get(ME_KEY)||null,sheetCtx=null,installEvt=null;
 const hasSpeech='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -699,6 +788,7 @@ const picOf=pid=>(FIGHTERS[pid]&&FIGHTERS[pid].poster)||okPhoto((players[pid]||{
 const wears=(pid,LG)=>LG.gear&&LG.gear.item&&LG.gear.wearer===pid?LG.gear.item:null;
 function tags(pid,LG){
   let h='';
+  if(LG.trophy.holder===pid)h+=`<span role="img" aria-label="${esc(t('cupTag'))}" title="${esc(t('cupTag'))}">${CUP_SVG}</span>`;
   if(LG.belt.holder===pid)h+=`<span role="img" aria-label="${esc(t('beltTag'))}" title="${esc(t('beltTag'))}">${BELT_SVG}</span>`;
   const g=wears(pid,LG);if(g)h+=`<span role="img" aria-label="${esc(t('gear')[g])}" title="${esc(t('gear')[g])}">${GEAR[g]}</span>`;
   return h?`<span class="tg">${h}</span>`:'';
@@ -710,8 +800,19 @@ function arm(k){armKey=k;armUntil=Date.now()+4000;setTimeout(()=>{if(armKey===k&
 
 // Replays a night's event log. Events reference each other by id, so phones that wrote offline merge cleanly:
 // a second report of the same match, an undo of something no longer on top, or a stale swap is ignored, not applied twice.
+// On nights started by this version (v 4) two more rules hold. A fighter has to check in from their own phone
+// before a fight of theirs can be recorded, and a result only goes on the board once the loser has agreed to it:
+// by reporting it, by confirming it, through someone who was not in the fight confirming for them, or by a jury.
+// A result that could not count when it arrived (two phones acted at the same moment: the corners had just changed, or a
+// fighter was not checked in) is dropped for good, so it cannot keep its match number and block the real result.
+// One is found per pass, earliest first, and the log is replayed without it.
 function fold(n){
-  const ev=(n&&n.events)||[],ix={},ignored={};
+  const dead={};
+  for(let k=0;k<40;k++){const s=fold1(n,dead);if(s.dead<0||!s.strict)return s;dead[s.dead]=1;}
+  return fold1(n,dead);
+}
+function fold1(n,dead){
+  const ev=(n&&n.events)||[],ix={},ignored=Object.assign({},dead),strict=!!(n&&n.v>=4),V=verified(),free=!strict||mode==='local';
   ev.forEach((e,i)=>{if(e.id&&!(e.id in ix))ix[e.id]=i;});
   const contests={},contestOf={};
   const decide=(c,i)=>{const N=c.voters.length,v=Object.values(c.votes),y=v.filter(Boolean).length,no=v.length-y;if(y*2>N){c.status='upheld';c.at=i;}else if((N-no)*2<=N){c.status='rejected';c.at=i;}};
@@ -724,27 +825,28 @@ function fold(n){
   const voided={};for(const c of Object.values(contests))if(c.status==='upheld'&&c.claim==='void')voided[c.of]=c;
   const stack=[],undoneBy={},liveM={};
   ev.forEach((e,i)=>{
-    if(e.k==='win'){if(!(i in voided)){if(liveM[e.m]!==undefined){ignored[i]=1;return;}liveM[e.m]=i;}stack.push(i);}
+    if(e.k==='win'){if(i in dead)return;if(!(i in voided)){if(liveM[e.m]!==undefined){ignored[i]=1;return;}liveM[e.m]=i;}stack.push(i);}
     else if(UNDOABLE[e.k])stack.push(i);
     else if(e.k==='undo'){const top=stack[stack.length-1];if(top!==undefined&&ix[e.of]===top){stack.pop();undoneBy[top]=i;const x=ev[top];if(x.k==='win'&&liveM[x.m]===top)delete liveM[x.m];}else ignored[i]=1;}
   });
-  const verdict={},perf={},perfAt={},confirmed={};
-  for(const c of Object.values(contests)){if(c.of in undoneBy||c.of in ignored){if(c.status==='open')c.status='moot';continue;}if(c.status==='upheld'&&c.claim==='flip')verdict[c.of]=c;}
-  ev.forEach((e,i)=>{const tg=ix[e.of];if(e.k==='perf'&&tg!==undefined){perf[tg]=Math.max(0,Math.min(3,e.n|0));perfAt[tg]=i;}else if(e.k==='confirm'&&tg!==undefined)(confirmed[tg]||(confirmed[tg]={}))[e.p||'']=1;});
-  const s={p1:null,p2:null,queue:[],active:[],all:[],matches:[],voided:{},ignored,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,ix,started:false,last:null,open:null,meet:{},lastUndoable:-1,lastUndoableId:null};
+  // settle: the place in the log where a reported result was agreed to, and how
+  const verdict={},perf={},perfAt={},confirmed={},settle={};
+  for(const c of Object.values(contests)){if(c.of in undoneBy||c.of in ignored){if(c.status==='open')c.status='moot';continue;}if(c.status==='upheld'&&c.claim==='flip')verdict[c.of]=c;
+    if(c.at>=0&&(c.status==='upheld'||c.status==='rejected')&&!(settle[c.of]&&settle[c.of].at<=c.at))settle[c.of]={at:c.at,how:'jury',by:null};}
+  ev.forEach((e,i)=>{const tg=ix[e.of];
+    if(e.k==='perf'&&tg!==undefined){perf[tg]=Math.max(0,Math.min(3,e.n|0));perfAt[tg]=i;}
+    else if(e.k==='confirm'&&tg!==undefined){(confirmed[tg]||(confirmed[tg]={}))[e.p||'']=1;
+      const w=ev[tg];if(w.k==='win'&&(!V||(e.bp&&e.bp!==w.w))&&!(settle[tg]&&settle[tg].at<=i))settle[tg]={at:i,how:V&&e.bp!==w.l?'wit':'conf',by:e.bp||null};}
+    else if(e.k==='win'&&e.bp&&e.bp===e.l)settle[i]={at:i,how:'self',by:e.bp};
+  });
+  const s={p1:null,p2:null,queue:[],active:[],all:[],bench:[],here:{},matches:[],voided:{},ignored,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,ix,started:false,strict,dead:-1,startBy:null,last:null,pend:null,open:null,end:null,meet:{},lastUndoable:-1,lastUndoableId:null};
   const R=p=>s.rec[p]||(s.rec[p]={w:0,l:0,cur:0,best:0,lcur:0,lbest:0,form:[],pd:0,pt:0,ts:0,tr:0});
   const fill=()=>{if(!s.p1&&s.queue.length)s.p1=s.queue.shift();if(!s.p2&&s.queue.length)s.p2=s.queue.shift();};
   const enter=p=>{if(!s.all.includes(p))s.all.push(p);R(p);};
-  ev.forEach((e,i)=>{
-    if(e.k==='taunt'){if(e.from)R(e.from).ts++;if(e.to)R(e.to).tr++;return;}
-    if(i in undoneBy||i in ignored)return;
-    if(e.k==='start'){if(s.started)return;s.started=true;s.queue=e.order.slice();s.active=e.order.slice();e.order.forEach(enter);fill();}
-    else if(e.k==='win'){
-      if(i in voided){s.voided[i]=voided[i];return;}
-      if(e.p1&&(e.p1!==s.p1||e.p2!==s.p2)){ignored[i]=1;return;}
-      const v=verdict[i],side=v?3-e.side:e.side;
+  const inPend=p=>!!s.pend&&(p===s.pend.w||p===s.pend.l);
+  const applyWin=(e,i)=>{
+      const v=verdict[i],side=v?3-e.side:e.side,st=settle[i]||{};
       const w=side===1?s.p1:s.p2,l=side===1?s.p2:s.p1;
-      if(!w||!l){ignored[i]=1;return;}
       const pf=v&&perfAt[i]<v.at?0:(perf[i]||0);
       const m=s.matchNo++,rw=R(w),rl=R(l),W=nm(w),L=nm(l),notes=[];
       if(pf)notes.push(pf>1?t('stPerfN',pf,L):pick(t('stPerf1',W,L),m));
@@ -757,16 +859,42 @@ function fold(n){
       if(rl.lcur>=3)notes.push(pick(t('stLoss',L,rl.lcur),m));
       if(h[l]>=3&&!((s.h2h[l]||{})[w]))notes.push(t('stDom',W,L,sc(h[l],0)));
       else if(prev===l)notes.push(t('stRev',W,L));
-      s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,by:e.by||null,bp:e.bp||null,conf:!!(confirmed[i]&&confirmed[i][l]),flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
+      s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,by:e.by||null,bp:e.bp||null,conf:!!(confirmed[i]&&confirmed[i][l]),how:st.how||'',cb:st.by||null,at:strict&&st.at!==undefined?st.at:i,flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
       s.queue.push(l);const nx=s.queue.shift();if(side===1)s.p2=nx;else s.p1=nx;
+      s.end=null;                                  // a new result means the night is still going
+  };
+  const out=p=>{if(s.p1===p)s.p1=null;else if(s.p2===p)s.p2=null;else s.queue=s.queue.filter(x=>x!==p);};
+  ev.forEach((e,i)=>{
+    // the waiting result goes on the board at the moment it is agreed to, not before
+    if(s.pend&&settle[s.pend.i]&&settle[s.pend.i].at===i){const pi=s.pend.i;s.pend=null;applyWin(ev[pi],pi);}
+    if(e.k==='taunt'){if(e.from)R(e.from).ts++;if(e.to)R(e.to).tr++;return;}
+    if(i in undoneBy||i in ignored)return;
+    if(e.k==='start'){if(s.started)return;s.started=true;s.startBy=e.bp||null;s.queue=e.order.slice();s.active=e.order.slice();e.order.forEach(p=>{enter(p);if(free||p===e.bp)s.here[p]=1;});fill();}
+    else if(e.k==='win'){
+      if(i in voided){s.voided[i]=voided[i];return;}
+      if((e.p1&&(e.p1!==s.p1||e.p2!==s.p2))||!s.p1||!s.p2||(strict&&!(s.here[s.p1]&&s.here[s.p2]))){ignored[i]=1;if(s.dead<0)s.dead=i;return;}
+      const st=settle[i];
+      if(strict&&!(st&&st.at<=i)){s.pend={i,id:e.id,m:e.m,side:e.side,w:e.side===1?s.p1:s.p2,l:e.side===1?s.p2:s.p1,t:e.t,by:e.by||null,bp:e.bp||null};return;}
+      applyWin(e,i);
     }
-    else if(e.k==='join'){if(s.active.includes(e.p)){ignored[i]=1;return;}s.active.push(e.p);enter(e.p);s.queue.push(e.p);fill();}
-    else if(e.k==='leave'){if(!s.active.includes(e.p)){ignored[i]=1;return;}s.active=s.active.filter(x=>x!==e.p);if(s.p1===e.p)s.p1=null;else if(s.p2===e.p)s.p2=null;else s.queue=s.queue.filter(x=>x!==e.p);R(e.p).cur=0;fill();}
-    else if(e.k==='swap'){if(e.p1&&(e.p1!==s.p1||e.p2!==s.p2)){ignored[i]=1;return;}const x=s.p1;s.p1=s.p2;s.p2=x;}
+    else if(e.k==='in'){if(!s.active.includes(e.p)||s.here[e.p]||(V&&e.bp!==e.p)){ignored[i]=1;return;}s.here[e.p]=1;}
+    else if(e.k==='join'){if(s.active.includes(e.p)){ignored[i]=1;return;}s.active.push(e.p);enter(e.p);if(free||e.bp===e.p)s.here[e.p]=1;s.queue.push(e.p);fill();}
+    // nobody is taken out of a fight whose result is still waiting to be agreed
+    else if(e.k==='leave'){if(!s.active.includes(e.p)||inPend(e.p)){ignored[i]=1;return;}s.active=s.active.filter(x=>x!==e.p);s.bench=s.bench.filter(x=>x!==e.p);delete s.here[e.p];out(e.p);R(e.p).cur=0;fill();}
+    else if(e.k==='bench'){if(!s.active.includes(e.p)||s.bench.includes(e.p)||inPend(e.p)){ignored[i]=1;return;}s.bench.push(e.p);out(e.p);fill();}
+    else if(e.k==='back'){if(!s.bench.includes(e.p)){ignored[i]=1;return;}s.bench=s.bench.filter(x=>x!==e.p);if(strict&&e.bp===e.p)s.here[e.p]=1;s.queue.push(e.p);fill();}
+    else if(e.k==='move'){const a=s.queue.indexOf(e.p),b=a+(e.d<0?-1:1);if(a<0||b<0||b>=s.queue.length){ignored[i]=1;return;}s.queue[a]=s.queue[b];s.queue[b]=e.p;}
+    else if(e.k==='swap'){if(s.pend||(e.p1&&(e.p1!==s.p1||e.p2!==s.p2))){ignored[i]=1;return;}const x=s.p1;s.p1=s.p2;s.p2=x;}
+    // asking to end the night: it takes two fighters who checked in (one, while nothing has been played)
+    else if(e.k==='end'){if(!e.p||(V&&e.bp!==e.p)||(s.matches.length&&!(s.active.includes(e.p)&&s.here[e.p]))){ignored[i]=1;return;}(s.end||(s.end={by:{},t:0})).by[e.p]=e.t;s.end.t=Math.max(s.end.t,e.t);}
+    else if(e.k==='stay'||e.k==='reopen')s.end=null;
   });
   for(let k=stack.length-1;k>=0;k--){if(!(stack[k] in ignored)){s.lastUndoable=stack[k];s.lastUndoableId=ev[stack[k]].id||null;break;}}
   s.last=s.matches[s.matches.length-1]||null;
-  if(s.last)s.open=(contestOf[s.last.i]||[]).map(ci=>contests[ci]).find(c=>c.status==='open')||null;
+  const tg=s.pend||s.last;
+  if(tg)s.open=(contestOf[tg.i]||[]).map(ci=>contests[ci]).find(c=>c.status==='open')||null;
+  s.endNeed=strict&&s.matches.length?Math.max(1,Math.min(2,s.active.filter(p=>s.here[p]).length)):1;
+  s.endOk=!!s.end&&Object.keys(s.end.by).length>=s.endNeed;
   return s;
 }
 const contestById=(s,id)=>Object.values(s.contests).find(c=>c.id===id)||null;
@@ -786,7 +914,7 @@ function allTime(F){
   }
   return{rows:Object.values(A).filter(a=>a.w+a.l>0),A,H,past,bestPd};
 }
-// Everything worked out from the logs: one pass over all nights (oldest first) for ratings and the belt,
+// Everything worked out from the logs: one pass over all nights (oldest first) for ratings, the belt and the all-time trophy,
 // then the crew feed for callouts, predictions, who's in, the next date and shame gear. Nothing here is stored.
 function derive(){
   if(DER)return DER;
@@ -797,29 +925,34 @@ function derive(){
 function league(F){
   const order=nights.slice().sort((a,b)=>ms(a.created)-ms(b.created));
   const R={},rt=p=>R[p]||(R[p]={r:1000,peak:1000,d:0,n:0});
-  const belt={holder:null,reigns:[]},beltEv={},info={},allM=[];
+  const belt={holder:null,reigns:[]},info={},allM=[],tot={},T=p=>tot[p]||(tot[p]={id:p,w:0,l:0});
+  const lead=()=>{const r=Object.values(tot).filter(x=>x.w>0).sort(rank)[0];return r?r.id:null;};
   let up=null,lastNight=null,lastEnded=null;
   for(const n of order){
     const s=F.get(n.id);if(!s||!s.matches.length)continue;
-    const before={},b0=belt.holder;let nUp=null;
+    const before={},b0=belt.holder,c0=lead(),h=(a,b)=>(s.h2h[a]||{})[b]||0;let nUp=null,def=0;
     for(const m of s.matches){
       const a=rt(m.w),b=rt(m.l);if(!(m.w in before))before[m.w]=a.r;if(!(m.l in before))before[m.l]=b.r;
       const ex=1/(1+Math.pow(10,(b.r-a.r)/400)),d=ELO_K*(1-ex);
       if(ex<.5&&(!nUp||ex<nUp.ex))nUp={w:m.w,l:m.l,ex};
       a.r+=d;b.r-=d;a.n++;b.n++;if(a.r>a.peak)a.peak=a.r;
-      const key=n.id+'|'+m.id,cur=belt.reigns[belt.reigns.length-1];
-      if(!belt.holder||m.l===belt.holder){if(cur)cur.t1=m.t;beltEv[key]={to:m.w,from:belt.holder};belt.holder=m.w;belt.reigns.push({p:m.w,t0:m.t,def:0,t1:0});}
-      else if(m.w===belt.holder){cur.def++;beltEv[key]={to:m.w,def:cur.def};}
+      T(m.w).w++;T(m.l).l++;
       allM.push({t:m.t,w:m.w,l:m.l,n:n.id});
     }
-    const rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).filter(r=>r.w+r.l>0).sort(rank),delta={};
+    // A tie at the top or the bottom of a night goes to whoever won more of the fights between the two, then to the belt holder.
+    const rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).filter(r=>r.w+r.l>0).sort((a,b)=>(b.w-a.w)||(b.w/(b.w+b.l)-a.w/(a.w+a.l))||(a.l-b.l)||(h(b.id,a.id)-h(a.id,b.id))||((b.id===b0)-(a.id===b0))||nm(a.id).localeCompare(nm(b.id))),delta={};
     for(const p in before)delta[p]=R[p].r-before[p];
-    const i={id:n.id,n,s,rows,champ:rows[0].id,last:rows.length>1?rows[rows.length-1].id:null,delta,up:nUp,belt0:b0,belt1:belt.holder,ended:n.ended?ms(n.ended):0};
+    // The belt goes to whoever tops a finished night, and stays where it is while a night is still being played.
+    if(n.ended){const c=rows[0].id,cur=belt.reigns[belt.reigns.length-1],te=ms(n.ended);
+      if(belt.holder!==c){if(cur)cur.t1=te;belt.holder=c;belt.reigns.push({p:c,t0:te,def:0,t1:0});}else def=++cur.def;}
+    const i={id:n.id,n,s,rows,champ:rows[0].id,last:rows.length>1?rows[rows.length-1].id:null,delta,up:nUp,belt0:b0,belt1:belt.holder,def,cup0:c0,cup1:lead(),ended:n.ended?ms(n.ended):0};
     info[n.id]=i;lastNight=i;if(n.ended)lastEnded=i;
     if(nUp&&(!up||nUp.ex<up.ex))up=nUp;
   }
   if(lastNight)for(const p in lastNight.delta)R[p].d=lastNight.delta[p];
-  const lastCr=order.length?ms(order[order.length-1].created):0,starts=order.map(n=>[ms(n.created),n.id]);
+  // a night that was called off before anything was played leaves no trace on dates, predictions or who's in
+  const real=order.filter(n=>!n.ended||info[n.id]);
+  const lastCr=real.length?ms(real[real.length-1].created):0,starts=real.map(n=>[ms(n.created),n.id]);
   const target=x=>{for(const [c,id] of starts)if(c>x)return id;return 'next';};
   const pair=(c,a,b)=>(c.from===a&&c.to===b)||(c.from===b&&c.to===a);
   const settle=(c,until)=>{if(c.status!=='accepted')return;const m=allM.find(x=>x.t>c.at&&x.t<until&&pair(c,x.w,x.l));if(m){c.status='settled';c.win=m.w;c.lose=m.l;c.st=m.t;c.night=m.n;}};
@@ -856,7 +989,7 @@ function league(F){
   }
   const cs={},C=p=>cs[p]||(cs[p]={w:0,l:0,duck:0});
   calls.forEach(c=>{if(c.status==='settled'){C(c.win).w++;C(c.lose).l++;}else if(c.status==='declined')C(c.to).duck++;});
-  return{R,belt,beltEv,info,lastNight,lastEnded,up,calls,cs,predsBy,pund,rsvp,next,gear,lastCr,gearEv};
+  return{R,belt,trophy:{holder:lead()},info,lastNight,lastEnded,up,calls,cs,predsBy,pund,rsvp,next,gear,lastCr,gearEv};
 }
 const grudgeOf=(a,b,LG)=>LG.calls.find(c=>c.status==='accepted'&&((c.from===a&&c.to===b)||(c.from===b&&c.to===a)))||null;
 // An accepted callout is the first fight of the night when both fighters are there.
@@ -979,20 +1112,25 @@ function autoEnd(){
   store.patch('nights',n.id,{ended:new Date(last+60000).toISOString(),auto:true});
   toast(t('tAutoEnded'));
 }
-function endNight(){
-  const n=current();if(!n||readOnly)return;
-  closing[n.id]=1;
-  store.patch('nights',n.id,{ended:new Date().toISOString(),auto:false});
-  closeSheet();toast(t('tEnded'));
-  if(fold(n).matches.length)setTimeout(()=>openRecap(n.id),500);
+// The night ends once enough fighters have asked. Every phone that sees the votes writes the same closing time,
+// so it does not matter which one gets there first.
+function closeIfVoted(){
+  if(readOnly||!store)return;
+  const n=current();if(!n)return;
+  const s=fold(n);
+  if(!s.endOk||s.pend||s.open){delete ending[n.id];return;}
+  if(ending[n.id]===s.end.t)return;
+  ending[n.id]=s.end.t;
+  store.patch('nights',n.id,{ended:new Date(s.end.t).toISOString(),auto:false});
 }
 function resumeNight(id){
   if(readOnly||current())return;
   const n=nights.find(x=>x.id===id);if(!n)return;
-  closing[id]=1;
-  store.patch('nights',id,{ended:null,auto:false});
+  delete closing[id];delete ending[id];
+  // the reopening goes into the log first: it cancels the votes that closed the night
   store.append(id,{k:'reopen',id:rid(),t:Date.now(),by:DEV,bp:myPid()});
-  toast(t('tResumed'));setTab('fight');
+  store.patch('nights',id,{ended:null,auto:false});
+  closeSheet();toast(t('tResumed'));setTab('fight');
 }
 const canResume=n=>!readOnly&&!current()&&nights[0]===n&&n.ended&&Date.now()-ms(n.ended)<12*3600e3;
 function setRsvp(v){if(needMe())return;pushFeed({k:'rsvp',v:v?1:0});}
@@ -1007,16 +1145,17 @@ function answerCall(id,v){
 // ---- actions ----
 function reportWin(side,ex){
   if(!ex||!ex.p1||!ex.p2)return;
-  const w=side===1?ex.p1:ex.p2,l=side===1?ex.p2:ex.p1;
-  const st=((fold(current()).rec[w]||{}).cur||0)+1;
-  push(x=>x.open?t('tSettle'):x.matchNo!==ex.m||x.p1!==ex.p1||x.p2!==ex.p2?t('tAlready'):'',
-    {k:'win',side,m:ex.m,w,l,p1:ex.p1,p2:ex.p2,src:'tap'},t('beat',nm(w),nm(l))+(st>1?t('tInRow',st):''),true);
+  const w=side===1?ex.p1:ex.p2,l=side===1?ex.p2:ex.p1,s0=fold(current());
+  const st=((s0.rec[w]||{}).cur||0)+1,now=!s0.strict||myPid()===l;
+  push(x=>x.open?t('tSettle'):x.pend?t('tPendFirst'):x.matchNo!==ex.m||x.p1!==ex.p1||x.p2!==ex.p2?t('tAlready'):x.strict&&!(x.here[ex.p1]&&x.here[ex.p2])?t('tNotIn'):'',
+    {k:'win',side,m:ex.m,w,l,p1:ex.p1,p2:ex.p2,src:'tap'},now?t('beat',nm(w),nm(l))+(st>1?t('tInRow',st):''):t('tWaitOk',nm(l)),true);
 }
 function canUndo(s,n){
   const i=s.lastUndoable;if(i<0||readOnly)return false;
   const e=n.events[i];if(e.k!=='win')return true;
   if(!verified())return true;
-  return e.by===DEV&&Date.now()-e.t<UNDO_MS;
+  if(e.by!==DEV)return false;
+  return !!(s.pend&&s.pend.i===i)||Date.now()-e.t<UNDO_MS;      // a result nobody agreed to yet can be taken back any time
 }
 function undo(targetId){
   const n=current();if(!n)return;const s=fold(n);
@@ -1027,16 +1166,39 @@ function undo(targetId){
 }
 function setPerf(winId,k){push(x=>x.matches.some(m=>m.id===winId)?'':t('tGone'),{k:'perf',of:winId,n:k},t('tPerf',k),false);}
 function confirmLoss(winId){
-  const s=fold(current()),m=s.matches.find(x=>x.id===winId);if(!m)return;
-  push(x=>{const y=x.matches.find(z=>z.id===winId);return !y?t('tGone'):y.conf?t('tConfirmed'):'';},{k:'confirm',of:winId,p:m.l},t('tTakesL',nm(m.l)),false);
+  const s=fold(current()),m=s.pend&&s.pend.id===winId?s.pend:s.matches.find(x=>x.id===winId);if(!m)return;
+  push(x=>{if(x.pend&&x.pend.id===winId)return '';const y=x.matches.find(z=>z.id===winId);return !y?t('tGone'):y.conf||x.strict?t('tConfirmed'):'';},{k:'confirm',of:winId,p:m.l},t('tTakesL',nm(m.l)),false);
 }
+const inWaiting=(x,p)=>!!x.pend&&(p===x.pend.w||p===x.pend.l);
+function checkIn(p){if(p)push(x=>!x.active.includes(p)?t('tNotListed'):x.here[p]?t('tInDone'):'',{k:'in',p},t('tIn',nm(p)),false);}
+function leaveLine(p){if(p)push(x=>!x.active.includes(p)?t('tRemovedAlready'):inWaiting(x,p)?t('tPendFirst'):'',{k:'leave',p},t('tLeft',nm(p)),true);}
+function bench(p,on){
+  if(!p)return;
+  if(on)push(x=>!x.active.includes(p)||x.bench.includes(p)?t('tRemovedAlready'):inWaiting(x,p)?t('tPendFirst'):'',{k:'bench',p},t('tBenched',nm(p)),true);
+  else push(x=>x.bench.includes(p)?'':t('tBenchNo'),{k:'back',p},t('tBack',nm(p)),true);
+}
+function moveInLine(p,d){push(x=>{const a=x.queue.indexOf(p),b=a+d;return a<0||b<0||b>=x.queue.length?t('tMatchChanged'):'';},{k:'move',p,d},'',false);}
+// Who the next request to end the night would come from: this phone's fighter, or on a phone that taps for everyone, the next fighter who has not asked.
+function endVoter(s){
+  const mp=myPid(),by=s.end?s.end.by:{},can=p=>!by[p]&&(!s.matches.length||(s.active.includes(p)&&!!s.here[p]));
+  if(verified())return mp&&can(mp)?mp:null;
+  return (mp&&s.active.includes(mp)&&can(mp)?mp:s.active.find(can))||null;
+}
+function voteEnd(){
+  const n=current();if(!n||needIdentity())return;
+  const s=fold(n),p=endVoter(s);
+  if(!p){toast(t(s.end&&s.end.by[myPid()]?'tEndVoted':'tEndNotIn'));return;}
+  const done=Object.keys(s.end?s.end.by:{}).length+1>=s.endNeed;
+  push(x=>x.pend||x.open?t('tPendFirst'):x.matches.length&&!(x.active.includes(p)&&x.here[p])?t('tEndNotIn'):'',{k:'end',p},done?'':t('tEndAsked'),false);
+}
+function keepPlaying(){push(x=>x.end?'':t('tNoEnd'),{k:'stay'},t('tStay'),false);}
 function needIdentity(){if(verified()&&!myPid()){toast(t('tPickFirst'));openClaim();return true;}return false;}
 function openContestFor(claim,why){
-  const n=current(),s=fold(n),last=s.last;if(!last)return;
-  const p=myPid(),voters=s.active.filter(x=>x!==p);
+  const n=current(),s=fold(n),T=s.pend||s.last;if(!T)return;
+  const p=myPid(),voters=s.active.filter(x=>x!==p&&(!s.strict||s.here[x]));
   if(!voters.length){toast(t('tNoVoters'));return;}
-  const id=push(x=>!x.last||x.last.id!==last.id?t('tNewer'):x.open?t('tHasContest'):x.last.flipped?t('tAlreadyFlipped'):'',
-    {k:'contest',of:last.id,claim,p:p||null,voters,why:clean(why,80)},t('tContestOpen'),false);
+  const id=push(x=>{const y=x.pend||x.last;return !y||y.id!==T.id?t('tNewer'):x.open?t('tHasContest'):y.flipped?t('tAlreadyFlipped'):'';},
+    {k:'contest',of:T.id,claim,p:p||null,voters,why:clean(why,80)},t('tContestOpen'),false);
   if(id)closeSheet();
 }
 function vote(cid,voter,yes){
@@ -1051,7 +1213,7 @@ function sendTaunt(to,text){
 function startNight(){
   if(!store||readOnly||!setupSel||setupSel.length<2)return;
   const id='n'+Date.now().toString(36)+rid().slice(0,4),order=grudgeOrder(setupSel.slice(),derive().LG);
-  store.set('nights',id,{v:3,created:new Date().toISOString(),ended:null,events:[{k:'start',id:rid(),order,t:Date.now(),by:DEV,bp:myPid()}]});
+  store.set('nights',id,{v:4,created:new Date().toISOString(),ended:null,events:[{k:'start',id:rid(),order,t:Date.now(),by:DEV,bp:myPid()}]});
   setupSel=null;setupTouched=false;view='tonight';
 }
 function slug(name){let s=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24);if(!s)s='p'+Date.now().toString(36);let id=s,k=2;while(players[id])id=s+'-'+(k++);return id;}
@@ -1094,17 +1256,23 @@ function toast(msg,undoId){
 }
 function matchNum(s,ev,id){const i=s.ix[id];const m=s.matches.find(x=>x.i===i);return m?m.m:(ev[i]&&ev[i].m)||'?';}
 function react(n,fresh){
-  const s=fold(n),ev=n.events,say=[];let bub='';
+  const s=fold(n),ev=n.events,say=[],mp=myPid();let bub='',clr=false;
+  const buzz=a=>{if(navigator.vibrate)try{navigator.vibrate(a);}catch(e){}};
   for(const [e,i] of fresh){
     if(i in s.ignored)continue;
-    if(e.k==='win'){const m=s.matches.find(x=>x.i===i);if(m){const nx=m===s.last?(m.side===1?s.p2:s.p1):null;say.push(t('sayWin',nm(m.w),m.streak,nx?nm(nx):''));
-      const bev=derive().LG.beltEv[n.id+'|'+m.id];if(bev&&bev.from)say.push(t('sayNewChamp',nm(m.w)));if(m===s.last)winFx(m);}}
-    else if(e.k==='perf'&&e.n>0){const m=s.matches.find(x=>x.id===e.of);if(m){say.push(t('sayPerf',nm(m.w),nm(m.l)));bub=`<span class="stamp big">${esc(t('perfect'))}</span><span>${t('bPerf',esc(nm(m.w)),esc(nm(m.l)),e.n)}</span>`;}}
+    // a result is called out when it goes on the board: at once, or when the loser agrees to it
+    const m=s.matches.find(x=>x.at===i);
+    if(m){const nx=m===s.last?(m.side===1?s.p2:s.p1):null;say.push(t('sayWin',nm(m.w),m.streak,nx?nm(nx):''));if(m===s.last)winFx(m);if(e.k!=='win')clr=true;}
+    if(e.k==='undo')clr=true;
+    if(e.k==='win'){const P=s.pend;if(!m&&P&&P.i===i){say.push(t('sayPend',nm(P.w),nm(P.l)));bub=`<span class="stamp">${esc(t('pendStamp'))}</span><span>${esc(t('bPend',nm(P.w),nm(P.l)))}</span>`;if(mp===P.l)buzz([90,60,90]);}}
+    else if(e.k==='perf'&&e.n>0){const x=s.matches.find(y=>y.id===e.of);if(x){say.push(t('sayPerf',nm(x.w),nm(x.l)));bub=`<span class="stamp big">${esc(t('perfect'))}</span><span>${t('bPerf',esc(nm(x.w)),esc(nm(x.l)),e.n)}</span>`;}}
     else if(e.k==='taunt'){say.push(t('sayTaunt',nm(e.from),nm(e.to),e.text));bub=`${e.from?av(e.from,'sm'):''}<span>${t('bTaunt',esc(nm(e.from)),esc(nm(e.to)))}</span><q>${esc(e.text)}</q>`;}
     else if(e.k==='contest'){const mn=matchNum(s,ev,e.of);say.push(t('sayContest',nm(e.p),mn));bub=`<span class="stamp">${esc(t('contestStamp'))}</span><span>${t('bContest',esc(nm(e.p)),mn)}</span>`;}
     else if(e.k==='vote'){const c=contestById(s,e.of);if(c&&c.at===i){const mn=matchNum(s,ev,ev[c.of].id),up=c.status==='upheld';say.push(t('sayVerdict',up,mn,c.claim));bub=`<span class="stamp">${esc(t('bVerdictStamp',up))}</span><span>${t('bVerdict',mn)}</span>`;}}
+    else if(e.k==='end'&&s.end&&!s.endOk&&e.p!==mp){say.push(t('bEnd',nm(e.p)));bub=`<span class="stamp">${esc(t('endStamp'))}</span><span>${esc(t('bEnd',nm(e.p)))}</span>`;}
   }
-  if(bub)showBubble(bub);
+  // a question that was just answered (confirmed or taken back) leaves the screen
+  if(bub)showBubble(bub);else if(clr)$('#bubble').hidden=true;
   if(say.length)speak(say.slice(-2).join(' '));
 }
 function reactFeed(fresh){
@@ -1114,6 +1282,7 @@ function reactFeed(fresh){
     if(e.k==='taunt'){say.push(t('sayTaunt',nm(e.from),nm(e.to),e.text));bub=`${e.from?av(e.from,'sm'):''}<span>${t('bTaunt',esc(nm(e.from)),esc(nm(e.to)))}</span><q>${esc(e.text)}</q>`;}
     else if(e.k==='callout'){say.push(strip(t('fCall',nm(e.from),nm(e.to))));bub=`<span class="stamp">${esc(t('grudge'))}</span><span>${t('fCall',esc(nm(e.from)),esc(nm(e.to)))}</span>${e.stake?`<q>${esc(t('cStake',clean(e.stake,60)))}</q>`:''}`;}
     else if(e.k==='cresp'){const c=derive().LG.calls.find(x=>x.id===e.of);if(c)bub=`<span class="stamp">${esc(t('grudge'))}</span><span>${e.yes?t('fAccept',esc(nm(c.to)),esc(nm(c.from))):t('fDuck',esc(nm(c.to)),esc(nm(c.from)))}</span>`;}
+    else if(e.k==='gear'&&GEAR[e.item]){const g=derive().LG.gear;if(g&&g.night===e.night&&g.item===e.item){const x=t('fGear',esc(nm(g.by||g.champ)),esc(nm(g.wearer)),esc(t('gear')[e.item]));say.push(strip(x));bub=`<span style="font-size:30px;line-height:1">${GEAR[e.item]}</span><span>${x}</span>`;}}
   }
   if(bub)showBubble(bub);
   if(say.length)speak(say.slice(-2).join(' '));
@@ -1121,15 +1290,20 @@ function reactFeed(fresh){
 function onData(){
   DER=null;
   if(nLoaded&&pLoaded){
-    autoEnd();
+    autoEnd();closeIfVoted();
     const n=current();
-    if(n){const len=(n.events||[]).length;if(seen.id!==n.id)seen={id:n.id,n:len};else if(len>seen.n){const fresh=n.events.slice(seen.n).map((e,k)=>[e,seen.n+k]);seen.n=len;react(n,fresh);}else seen.n=len;}
+    if(n){const len=(n.events||[]).length;
+      if(seen.id!==n.id){seen={id:n.id,n:len};
+        // a night somebody else started with this phone's fighter on the list: a nudge to answer the roll call
+        if(hadNight===false){const s=fold(n),mp=myPid();if(mp&&s.strict&&s.active.includes(mp)&&!s.here[mp]&&navigator.vibrate)try{navigator.vibrate([120,80,120]);}catch(e){}}}
+      else if(len>seen.n){const fresh=n.events.slice(seen.n).map((e,k)=>[e,seen.n+k]);seen.n=len;react(n,fresh);}else seen.n=len;}
     else seen={id:null,n:0};
     if(fLoaded){if(!fIds)fIds=new Set(feed.map(e=>e.id));else{const fresh=feed.filter(e=>!fIds.has(e.id));fresh.forEach(e=>fIds.add(e.id));if(fresh.length)reactFeed(fresh);}}
     if(hadNight===false&&n&&tab&&tab!=='fight'){tab='fight';try{sessionStorage.setItem('fnr.tab',tab);}catch(e){}}
     hadNight=!!n;
   }
   render();
+  maybeSignoff();
 }
 
 // ---- rendering ----
@@ -1142,20 +1316,22 @@ function applyLang(){
   document.querySelectorAll('[data-tt]').forEach(el=>{el.title=t(el.dataset.tt);});
   $('#newCrewNote').textContent=t('newCrewNote',DEFAULT_CREW.join(', '));
 }
-function paintCorner(btn,p,s,empty,live,blocked,label,LG){
+function paintCorner(btn,p,s,empty,label,LG){
   btn.querySelector('.cav').innerHTML=p?av(p,'xl'):'';
   const nmEl=btn.querySelector('.name');nmEl.innerHTML=p?esc(nm(p))+tags(p,LG):esc(empty);nmEl.classList.toggle('empty',!p);
-  const r=p&&s?s.rec[p]:null;
+  const r=p&&s?s.rec[p]:null,away=!!(p&&s&&s.strict&&!s.here[p]);
   btn.querySelector('.side').textContent=label+(p&&p===myPid()?t('youTag'):'');
-  btn.querySelector('.rec').textContent=r&&(r.w+r.l)?t('recTonight',sc(r.w,r.l)):'';
+  btn.querySelector('.rec').textContent=away?t('notInYet'):r&&(r.w+r.l)?t('recTonight',sc(r.w,r.l)):'';
   const st=btn.querySelector('.streak');st.hidden=!(r&&r.cur>1);st.textContent=r?t('streak',r.cur):'';
-  btn.querySelector('.hint').textContent=live?(readOnly?t('viewOnly'):blocked?t('settleFirst'):t('holdHint')):'';
-  btn.disabled=!live||readOnly||blocked;
-  btn.setAttribute('aria-label',live&&!readOnly&&!blocked?t('holdAria',nm(p)):(p?nm(p):empty));
+  // a corner is only a way into the fighter's card: results are declared in the bar under the fight
+  btn.disabled=!p;btn.dataset.p=p||'';btn.classList.toggle('away',away);
+  btn.setAttribute('aria-label',p?t('cardAria',nm(p)):empty);
 }
-function paintQueue(list,label,live,LG){
+function paintQueue(list,label,live,LG,s){
   $('#lineLbl').textContent=label;
-  $('#queue').innerHTML=list.length?list.map((p,i)=>`<li>${av(p,'sm')}${esc(nm(p))}${tags(p,LG)}<b>${esc(t('qPos',i,live))}</b></li>`).join(''):`<li class="none">${esc(live?t('nobodyWaiting'):t('nobodyElse'))}</li>`;
+  const away=p=>!!(s&&s.strict&&!s.here[p]);
+  $('#queue').innerHTML=(list.length?list.map((p,i)=>`<li${away(p)?' class="q"':''}>${av(p,'sm')}${esc(nm(p))}${tags(p,LG)}<b>${esc(away(p)?t('qNotIn'):t('qPos',i,live))}</b></li>`).join(''):`<li class="none">${esc(live?t('nobodyWaiting'):t('nobodyElse'))}</li>`)
+    +(s?s.bench.map(p=>`<li class="off">${av(p,'sm')}${esc(nm(p))}<b>${esc(t('qOut'))}</b></li>`).join(''):'');
 }
 function renderHeader(){
   const ready=nLoaded&&pLoaded,chip=$('#meChip'),mp=ready?myPid():null;
@@ -1168,13 +1344,8 @@ function renderHeader(){
 }
 function renderTags(n,s,LG){
   let h='';
-  if(n&&s.p1&&s.p2){
-    const g=grudgeOf(s.p1,s.p2,LG),b=LG.belt.holder;
-    if(g)h=`<span class="stamp dark">${esc(t('grudge'))}${g.stake?' · '+esc(g.stake):''}</span>`;
-    else if(b&&(b===s.p1||b===s.p2))h=`<span class="stamp dark">${esc(t('titleFight'))}</span>`;
-  }
+  if(n&&s.p1&&s.p2){const g=grudgeOf(s.p1,s.p2,LG);if(g)h=`<span class="stamp dark">${esc(t('grudge'))}${g.stake?' · '+esc(g.stake):''}</span>`;}
   $('#ctags').innerHTML=h;
-  $('#ptag').innerHTML=PRACTICE?`<span class="stamp">${esc(t('pTag'))}</span>`:'';
 }
 function renderInstall(){
   const box=$('#install');
@@ -1182,61 +1353,108 @@ function renderInstall(){
   box.hidden=false;
   $('#installIn').innerHTML=`<span class="sp"><b>${esc(t('installTitle'))}</b>${esc(isIOS?t('installIos'):t('installAndroid'))}${mode==='fb'&&G?' '+esc(t('codeHint',fmtCode(G))):''}</span>${installEvt?`<button type="button" class="mini hot" data-act="install">${esc(t('installBtn'))}</button>`:''}<button type="button" class="mini" data-act="noinstall">${esc(t('notNow'))}</button>`;
 }
-function renderMine(n,s){
+function renderMine(n){
   const el=$('#mine'),box=$('#mineIn'),mp=myPid();
-  if(readOnly||!plist().length){el.hidden=true;return;}
+  if(n||readOnly||!plist().length){el.hidden=true;return;}
   el.hidden=false;
   if(!mp){el.dataset.k='who';const w=t('whoAsk'),cut=w.indexOf('?')+1||w.length;box.innerHTML=`<span class="sp">${esc(w.slice(0,cut))}<span class="more">${esc(w.slice(cut))}</span></span><button type="button" class="mini hot" data-act="claim">${esc(t('pickMine'))}</button>`;return;}
-  let k='out',msg='',extra='';
-  if(!n){msg=esc(t('hey',nm(mp)));}
-  else{
-    const q=s.queue.indexOf(mp);
-    if(mp===s.p1||mp===s.p2){const opp=mp===s.p1?s.p2:s.p1;k=mp===s.p1?'blue':'red';msg=esc(opp?t('inCorner',t('cornerName',k),nm(opp))+' '+pick(t('quips'),s.matchNo):t('inCornerWait',t('cornerName',k)));}
-    else if(q===0){k='next';msg=esc(t('upNextYou'));}
-    else if(q>0){k='wait';msg=esc(t('inLine',q+1));}
-    else{msg=esc(t('notInLine'));extra=`<button type="button" class="mini hot" data-act="join">${esc(t('joinLine'))}</button>`;}
-    const L=s.last;
-    if(L&&L.l===mp&&!L.conf&&!s.open)extra+=`<button type="button" class="mini hot" data-act="confirm">${esc(t('confirmTo',nm(L.w)))}</button>`;
-    if(s.open&&s.open.voters.includes(mp)&&!(mp in s.open.votes)){k='next';extra+=`<button type="button" class="mini hot" data-act="tohub">${esc(t('voteNeeded'))}</button>`;}
-    extra+=`<button type="button" class="mini" data-act="trash">${esc(t('trash'))}</button>`;
+  el.dataset.k='out';box.innerHTML=`${av(mp,'')}<span class="sp">${esc(t('hey',nm(mp)))}</span>`;
+}
+// The one place on the fight screen where something is asked of this phone: check in, say who won, agree to a
+// loss, vote. Everything around it is there to read. What it asks, in order: an open contest, a result waiting for
+// the loser, the roll call, the fight that is on.
+function renderCall(n,s,LG){
+  const el=$('#call'),box=$('#callIn'),mp=myPid(),V=verified(),ro=readOnly,N=x=>esc(nm(x));
+  clearTimeout(witT);
+  if(!n||!plist().length){el.hidden=true;box.innerHTML='';return;}
+  const big=(cls,act,label,extra)=>`<button type="button" class="big ${cls}" data-act="${act}"${extra||''}>${label}</button>`;
+  const mini=(act,label,hot,extra)=>`<button type="button" class="mini${hot?' hot':''}" data-act="${act}"${extra||''}>${esc(label)}</button>`;
+  const q=(a,b)=>`<p class="q">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</p>`;
+  const P=s.pend,away=p=>s.strict&&!s.here[p];
+  const absent=[s.p1,s.p2].filter(p=>p&&away(p)),roll=s.active.filter(p=>away(p)&&!s.bench.includes(p)),myRoll=V&&!!mp&&roll.includes(mp);
+  let k='',h='';
+  if(s.open){h=contestHtml(s.open,s);if(!ro&&(!V||(s.open.voters.includes(mp)&&!(mp in s.open.votes))))k='me';}
+  else if(P){
+    const by=P.bp&&P.bp!==P.l?nm(P.bp):'',take=!ro&&canUndo(s,n)&&s.lastUndoable===P.i?mini('undo',t('takeBack')):'';
+    if(V&&mp===P.l){k='me';
+      h=q(t('pYou',nm(P.w)),t('pYouSub',by))+`<div class="btns">${big('','okloss',esc(t('okLoss')))}${big('line','dispute',esc(t('noLoss')))}</div>`;}
+    else if(!V&&!ro){k='me';
+      h=q(t('pWait',nm(P.w),nm(P.l)),t('pWaitSub',by))+`<div class="btns">${big('','okloss',esc(t('confirmLocal',nm(P.l))))}${big('line','dispute',esc(t('noLoss')))}</div>`+(take?`<div class="row">${take}</div>`:'');}
+    else{
+      // the loser's phone is dead or far away: after half a minute somebody who was not in the fight can agree for them
+      const left=WIT_MS-(Date.now()-P.t),canWit=!ro&&!!mp&&mp!==P.w&&s.active.includes(mp)&&!away(mp);
+      if(canWit&&left>0)witT=setTimeout(render,left+60);
+      const wit=canWit&&left<=0?mini('witness',t('witness',nm(P.l)),1):'';
+      h=q(t('pWait',nm(P.w),nm(P.l)),wit?t('witnessNote',nm(P.l)):t('pWaitSub',by))+(ro?'':`<div class="row">${wit}${take}${mini('dispute',t('contest'))}</div>`);}
   }
-  el.dataset.k=k;box.innerHTML=`${av(mp,'')}<span class="sp">${msg}</span>${extra}`;
+  else if(myRoll){k='me';
+    h=q(t('rollAsk',s.startBy&&s.startBy!==mp?nm(s.startBy):''),t('rollAskSub'))+`<div class="btns">${big(mp===s.p1?'blue':mp===s.p2?'red':'','in',esc(t('imIn')))}${big('line','out',esc(t('notTonight')))}</div>`;}
+  else if(!V&&!ro&&roll.length){k='me';
+    h=q(t('rollLocal'),t('rollLocalSub'))+`<div class="row">${roll.map(p=>`<button type="button" class="mini hot" data-act="in" data-p="${esc(p)}">${av(p,'sm')}${N(p)}</button>`).join('')}</div>`;}
+  else if(absent.length){
+    h=q(t('rollWait',absent.map(nm).join(', ')),t('rollWaitSub'))+(ro?'':`<div class="row">${absent.map(p=>mini('bench',t('sitX',nm(p)),0,` data-p="${esc(p)}"`)).join('')}</div>`);}
+  else if(s.p1&&s.p2){
+    if(ro)h=q(t('vsLine',nm(s.p1),nm(s.p2)),t('viewOnly'));
+    else if(mp===s.p1||mp===s.p2){const me1=mp===s.p1,opp=me1?s.p2:s.p1,side=me1?1:2,hot=armed('lost');
+      h=q(t('inCorner',t('cornerName',me1?'blue':'red'),nm(opp)),t('yourFightSub'))+`<div class="btns">${big(me1?'blue':'red','won',esc(t('iWon')),` data-side="${side}"`)}${big(hot?'armed':'line','lost',esc(hot?t('lostArm',nm(opp)):t('iLost')),` data-side="${3-side}"`)}</div>`;}
+    else h=q(t('whoWon'),t('whoWonSub'))+`<div class="btns lr">${big('blue','won',`<span dir="auto">${esc(t('xWon',nm(s.p1)))}</span>`,' data-side="1"')}${big('red','won',`<span dir="auto">${esc(t('xWon',nm(s.p2)))}</span>`,' data-side="2"')}</div>`;
+  }
+  else h=q(mp&&(mp===s.p1||mp===s.p2)?t('inCornerWait',t('cornerName',mp===s.p1?'blue':'red')):t('waitingTwo'));
+  if(!s.open&&!ro&&!myRoll){
+    const qi=mp?s.queue.indexOf(mp):-1;let st='';
+    if(!mp)st=`<span>${esc(t('whoChip'))}</span>${mini('claim',t('pickMine'),1)}`;
+    else if(s.bench.includes(mp))st=`<span>${esc(t('youOut'))}</span>${mini('back',t('imBack'),1)}`;
+    else if(qi>=0)st=`<span>${esc(qi===0?t('upNextYou'):t('inLine',qi+1))}</span>${mini('bench',t('sitOut'))}`;
+    else if(!s.active.includes(mp))st=`<span>${esc(t('notInLine'))}</span>${mini('join',t('joinLine'),1)}`;
+    if(mp)st+=`<button type="button" class="mini end" data-act="trash">${esc(t('trash'))}</button>`;
+    h+=`<p class="strip">${st}</p>`;
+  }
+  if(s.end){
+    const names=Object.keys(s.end.by),v=ro?null:endVoter(s),hold=s.endOk&&(s.pend||s.open);
+    h+=`<div class="endbox"><p>${esc(t('endAsked',names.map(nm).join(', '),names.length,s.endNeed))}<small>${esc(hold?t('endWaitRes'):t('endAskSub'))}</small></p>${ro?'':`<div class="row">${v?mini('endyes',V?t('end'):t('endAs',nm(v)),1):''}${mini('endno',t('endNo'))}</div>`}</div>`;
+    if(v&&V&&!k)k='me';
+  }
+  el.hidden=false;el.dataset.k=k;box.innerHTML=h;
 }
 function contestHtml(c,s){
-  const mp=myPid(),need=Math.floor(c.voters.length/2)+1,L=s.last;
+  const mp=myPid(),need=Math.floor(c.voters.length/2)+1,L=s.pend&&s.pend.i===c.of?s.pend:s.last;
   return `<div class="contest"><div><span class="stamp">${esc(t('contestStamp'))}</span> ${t('contestLine',esc(nm(c.p)),c.claim,esc(nm(L.l)))}${c.why?` <q>${esc(c.why)}</q>`:''}</div>
   <p class="note" style="margin:0">${esc(t('juryNote',need,c.voters.length))}</p>
   <ul class="jury">${c.voters.map(v=>{const val=c.votes[v],canV=!readOnly&&(!verified()||v===mp);
     return `<li>${av(v,'sm')}<b>${esc(nm(v))}</b>${val===true?`<span class="yes">${esc(t('sYes'))}</span>`:val===false?`<span>${esc(t('sNo'))}</span>`:`<span class="muted">${esc(t('notVoted'))}</span>`}${canV?`<span class="vb"><button type="button" class="mini" data-vote="1" data-v="${esc(v)}">${esc(t('vYes'))}</button><button type="button" class="mini" data-vote="0" data-v="${esc(v)}">${esc(t('vNo'))}</button></span>`:''}</li>`;}).join('')}</ul>
   ${!readOnly&&(!verified()||(c.p&&c.p===mp))?`<div><button type="button" class="mini" data-act="withdraw">${esc(t('withdraw'))}</button></div>`:''}</div>`;
 }
+// The last result in one line. Ringside notes, perfect rounds, contest and undo open under it.
 function renderHub(n,s,LG){
-  const hub=$('#hub'),mp=myPid(),L=s.last,ro=readOnly;
-  if(!L){hub.innerHTML=`<div class="res"><div class="res-t">${s.p1&&s.p2?t('firstFight',esc(nm(s.p1)),esc(nm(s.p2))):esc(t('waitingTwo'))}</div></div>`;return;}
-  const bev=LG.beltEv[n.id+'|'+L.id],gs=LG.calls.find(c=>c.status==='settled'&&c.night===n.id&&c.st===L.t),notes=[];
-  if(bev&&!bev.def)notes.push([bev.from?t('nNewChamp',nm(L.w),nm(bev.from)):t('nFirstChamp',nm(L.w)),1]);
+  const hub=$('#hub'),mp=myPid(),L=s.last,ro=readOnly,V=verified();
+  $('#hubWrap').hidden=!L;
+  if(!L){hub.innerHTML='';return;}
+  const gs=LG.calls.find(c=>c.status==='settled'&&c.night===n.id&&c.st===L.t),notes=[];
   if(gs)notes.push([t('fSettled',nm(gs.win),nm(gs.lose))+(gs.stake?' · '+gs.stake:''),1]);
   L.notes.forEach(x=>notes.push([x,0]));
-  if(bev&&bev.def)notes.push([t('nDefend',nm(L.w),bev.def),0]);
-  const by=L.bp?nm(L.bp):'';
+  const by=L.bp?nm(L.bp):'',ok=x=>`<span class="ok">${esc(x)}</span>`,bits=[hhmm(L.t)];
   const decided=(s.contestOf[L.i]||[]).map(ci=>s.contests[ci]).filter(c=>c.status==='rejected'||c.status==='upheld').pop();
   const tally=c=>{const v=Object.values(c.votes);return sc(v.filter(Boolean).length,v.filter(x=>!x).length);};
-  const conf=L.conf?`<span class="ok">${esc(t('confirmedOk',nm(L.l)))}</span>`:`<span class="muted">${esc(t('waitConfirm',nm(L.l)))}</span>`;
-  const canConfirm=!ro&&!L.conf&&!s.open&&(!verified()||mp===L.l);
-  const canContest=!ro&&!s.open&&!L.flipped;
-  const meta=[hhmm(L.t),by?esc(t('reportedBy',by)):'',conf,decided&&!L.flipped?esc(t('cRejected',tally(decided))):'',decided&&L.flipped?esc(t('juryVote',tally(decided))):''].filter(Boolean).join(' · ');
-  const acts=(canConfirm?`<button type="button" class="primary" data-act="confirm">${esc(verified()?t('confirmMine'):t('confirmLocal',nm(L.l)))}</button>`:'')+(canContest?`<button type="button" class="ghost" data-act="contest">${esc(t('contest'))}</button>`:'')+(canUndo(s,n)&&s.lastUndoable===L.i?`<button type="button" class="ghost" data-act="undo">${esc(t('undo'))}</button>`:'');
-  hub.innerHTML=`<div class="res">${av(L.w,'md')}<div class="res-t"><span class="m">${esc(t('match',L.m))}</span>${t('beat','<b>'+esc(nm(L.w))+'</b>',esc(nm(L.l)))}${L.flipped?` <span class="tag">${esc(t('overturned'))}</span>`:''}
-    <small>${meta}</small></div>${L.pf?`<span class="stamp">${esc(t('perfect'))}${L.pf>1?' ×'+L.pf:''}</span>`:''}</div>
-    ${notes.length?`<ul class="notes">${notes.slice(0,3).map(([x,g])=>`<li${g?' class="gold"':''}>${g?'':`<i>${esc(t('ringside'))}</i> `}${esc(x)}</li>`).join('')}</ul>`:''}
+  if(s.strict&&L.how==='self')bits.push(ok(t('hSelf',nm(L.l))));
+  else{
+    if(by)bits.push(esc(t('reportedBy',by)));
+    if(!s.strict)bits.push(L.conf?ok(t('confirmedOk',nm(L.l))):`<span class="muted">${esc(t('waitConfirm',nm(L.l)))}</span>`);
+    else if(L.how==='wit')bits.push(ok(t('hWit',nm(L.cb))));
+    else if(L.how==='conf')bits.push(ok(t('confirmedOk',nm(L.l))));
+  }
+  if(decided)bits.push(esc(L.flipped?t('juryVote',tally(decided)):t('cRejected',tally(decided))));
+  const canConfirm=!s.strict&&!ro&&!L.conf&&!s.open&&(!V||mp===L.l),canContest=!ro&&!s.open&&!s.pend&&!L.flipped,canUn=!ro&&!s.pend&&canUndo(s,n)&&s.lastUndoable===L.i;
+  const acts=(canConfirm?`<button type="button" class="primary" data-act="confirm">${esc(V?t('confirmMine'):t('confirmLocal',nm(L.l)))}</button>`:'')+(canContest?`<button type="button" class="ghost" data-act="contest">${esc(t('contest'))}</button>`:'')+(canUn?`<button type="button" class="ghost" data-act="undo">${esc(t('undo'))}</button>`:'');
+  hub.innerHTML=`<div class="res">${av(L.w,'')}<div class="res-t"><span class="m">${esc(t('lastRes'))} · ${esc(t('match',L.m))}</span>${t('beat','<b>'+esc(nm(L.w))+'</b>',esc(nm(L.l)))}${L.flipped?` <span class="tag">${esc(t('overturned'))}</span>`:''}${L.pf?` <span class="tag">${esc(t('perfect'))}${L.pf>1?' ×'+L.pf:''}</span>`:''}
+    <small>${bits.join(' · ')}</small></div><button type="button" class="mini" data-act="more" aria-expanded="${hubOpen}">${esc(hubOpen?t('less'):t('details'))}</button></div>
+    ${hubOpen?`<div class="more">${notes.length?`<ul class="notes">${notes.slice(0,3).map(([x,g])=>`<li${g?' class="gold"':''}>${g?'':`<i>${esc(t('ringside'))}</i> `}${esc(x)}</li>`).join('')}</ul>`:''}
     <div class="hub-row"><span class="lbl2">${esc(t('perfFor',nm(L.w)))}</span><div class="seg" role="group" aria-label="${esc(t('perfAria'))}">${[0,1,2,3].map(k=>`<button type="button" data-perf="${k}" aria-pressed="${L.pf===k}" ${ro?'disabled':''}>${k}</button>`).join('')}</div></div>
-    ${s.open?contestHtml(s.open,s):''}
-    ${acts?`<div class="actions">${acts}</div>`:''}`;
+    ${acts?`<div class="actions">${acts}</div>`:''}</div>`:''}`;
 }
 function renderCrew(s,B,LG){
   const mp=myPid();
   $('#crew').innerHTML=plist().map(p=>{const r=s&&s.rec[p.id],ph=picOf(p.id),b=(B[p.id]||[])[0],R=LG.R[p.id],g=wears(p.id,LG);
-    return `<button type="button" class="fcard" data-card="${esc(p.id)}" style="--c:${okColor(p.color)}"><span class="ph">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="big">${esc(String(p.name||'?').slice(0,1).toUpperCase())}</span>`}${p.id===mp?`<span class="you">${esc(t('youBadge'))}</span>`:''}${LG.belt.holder===p.id?`<span class="bl" role="img" aria-label="${esc(t('beltTag'))}">${BELT_SVG}</span>`:''}${g?`<span class="gr" role="img" aria-label="${esc(t('gear')[g])}">${GEAR[g]}</span>`:''}</span><span class="nm">${esc(p.name)}</span><span class="tl">${esc(p.tagline||(p.main?t('mainLbl')+': '+p.main:t('noTagline')))}</span>${R&&R.n?`<span class="rt">${esc(t('cRating'))} ${Math.round(R.r)} ${arrow(R.d)}</span>`:''}<span class="rc">${r&&(r.w+r.l)?esc(t('recTonight',sc(r.w,r.l))):''}${b?`<span class="badge">${esc(b)}</span>`:''}</span></button>`;}).join('')||`<p class="note">${esc(t('noPlayers'))}</p>`;
+    return `<button type="button" class="fcard" data-card="${esc(p.id)}" style="--c:${okColor(p.color)}"><span class="ph">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="big">${esc(String(p.name||'?').slice(0,1).toUpperCase())}</span>`}${p.id===mp?`<span class="you">${esc(t('youBadge'))}</span>`:''}${LG.belt.holder===p.id?`<span class="bl" role="img" aria-label="${esc(t('beltTag'))}">${BELT_SVG}</span>`:''}${LG.trophy.holder===p.id?`<span class="tr" role="img" aria-label="${esc(t('cupTag'))}">${CUP_SVG}</span>`:''}${g?`<span class="gr" role="img" aria-label="${esc(t('gear')[g])}">${GEAR[g]}</span>`:''}</span><span class="nm">${esc(p.name)}</span><span class="tl">${esc(p.tagline||(p.main?t('mainLbl')+': '+p.main:t('noTagline')))}</span>${R&&R.n?`<span class="rt">${esc(t('cRating'))} ${Math.round(R.r)} ${arrow(R.d)}</span>`:''}<span class="rc">${r&&(r.w+r.l)?esc(t('recTonight',sc(r.w,r.l))):''}${b?`<span class="badge">${esc(b)}</span>`:''}</span></button>`;}).join('')||`<p class="note">${esc(t('noPlayers'))}</p>`;
 }
 function formHtml(f){const last=f.slice(-10);return `<span class="form" aria-label="${esc(t('formAria'))}: ${last.map(x=>x?'W':'L').join(' ')}">${last.map(x=>`<i class="${x?'w':'l'}"></i>`).join('')}</span>`;}
 function shameHtml(rows,cs){
@@ -1248,9 +1466,11 @@ function shameHtml(rows,cs){
   if(cs){const d=Object.keys(cs).filter(p=>cs[p].duck>0).sort((a,b)=>cs[b].duck-cs[a].duck)[0];if(d)items.push([d,t('shDuck',cs[d].duck)]);}
   return items.length?`<h2 class="mt">${esc(t('shameH'))}</h2><ul class="shame">${items.map(([p,x])=>`<li>${av(p,'sm')}<b>${esc(nm(p))}</b><span>${esc(x)}</span></li>`).join('')}</ul>`:'';
 }
-function renderBelt(LG){
-  const b=LG.belt,cur=b.reigns[b.reigns.length-1];
-  $('#beltBox').innerHTML=`<div class="beltbox"><span class="bi">${BELT_SVG}</span>${cur?av(cur.p,'md'):''}<div><span>${esc(t('beltH'))}</span><b>${esc(cur?nm(cur.p):t('beltVacant'))}</b>${(cur?t('beltSince',day(cur.t0),cur.def):t('beltVacantNote')).split(' · ').map(x=>`<span>${esc(x)}</span>`).join('')}</div>${b.reigns.length>1?`<button type="button" class="mini" data-act="reigns">${esc(t('beltHist'))}</button>`:''}</div>`;
+// Two prizes. The belt belongs to whoever topped the last finished night. The trophy belongs to whoever leads the all-time table.
+function renderBelt(LG,AT){
+  const b=LG.belt,cur=b.reigns[b.reigns.length-1],c=LG.trophy.holder,a=c&&AT.A[c];
+  $('#beltBox').innerHTML=`<div class="beltbox"><span class="bi">${BELT_SVG}</span>${cur?av(cur.p,'md'):''}<div><span>${esc(t('beltH'))}</span><b>${esc(cur?nm(cur.p):t('beltVacant'))}</b>${(cur?t('beltSince',day(cur.t0),cur.def):t('beltVacantNote')).split(' · ').map(x=>`<span>${esc(x)}</span>`).join('')}</div>${b.reigns.length>1?`<button type="button" class="mini" data-act="reigns">${esc(t('beltHist'))}</button>`:''}</div>
+  <div class="beltbox cup"><span class="bi">${CUP_SVG}</span>${c?av(c,'md'):''}<div><span>${esc(t('cupH'))}</span><b>${esc(c?nm(c):t('cupNone'))}</b><span>${esc(a?t('cupLine',a.w,pct(a)):t('cupNoneNote'))}</span></div></div>`;
 }
 function renderRecords(AT,LG){
   const rows=AT.rows,items=[],top=(k,min)=>rows.filter(r=>r[k]>=min).sort((a,b)=>b[k]-a[k])[0];
@@ -1271,9 +1491,11 @@ function renderStats(n,s,AT,LG){
   document.querySelectorAll('#period button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===view));b.disabled=b.dataset.v==='tonight'&&!hasT;});
   const th=a=>'<tr>'+a.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr>';
   let rows,H,head,body;
-  renderBelt(LG);renderRecords(AT,LG);
+  renderBelt(LG,AT);renderRecords(AT,LG);
   if(view==='tonight'){
-    rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort(rank);H=s.h2h;
+    // the same order the night will be closed in: ties go to the fights between the two, then to the belt holder
+    const io=LG.info[n.id],pos=io?io.rows.map(r=>r.id):[];
+    rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort((a,b)=>{const x=pos.indexOf(a.id),y=pos.indexOf(b.id);return x>=0&&y>=0?x-y:rank(a,b);});H=s.h2h;
     $('#standTitle').textContent=t('tonight');head=th(t('thT'));
     body=rows.map((r,i)=>`<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(r.id,'sm')}${esc(nm(r.id))}${tags(r.id,LG)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${formHtml(r.form)}</td></tr>`).join('');
   }else{
@@ -1295,9 +1517,9 @@ function describe(e,i,ev,s){
   const N=x=>esc(nm(x)),tgt=id=>ev[s.ix[id]];
   switch(e.k){
     case 'start':return esc(t('lStart',e.order.map(nm).join(', ')));
-    case 'win':{const m=s.matches.find(x=>x.i===i),w=m?m.w:e.w,l=m?m.l:e.l;let r=`<span class="m">${esc(t('match',m?m.m:e.m))}</span>${t('beat','<b>'+N(w)+'</b>',N(l))}`;if(m&&m.pf)r+=`<span class="stamp">${esc(t('perfect'))}${m.pf>1?' ×'+m.pf:''}</span>`;if(m&&m.conf)r+=' <span class="ok">✓</span>';return r;}
+    case 'win':{const m=s.matches.find(x=>x.i===i),w=m?m.w:e.w,l=m?m.l:e.l;let r=`<span class="m">${esc(t('match',m?m.m:e.m))}</span>${t('beat','<b>'+N(w)+'</b>',N(l))}`;if(m&&m.pf)r+=`<span class="stamp">${esc(t('perfect'))}${m.pf>1?' ×'+m.pf:''}</span>`;if(m&&(m.conf||m.how))r+=' <span class="ok">✓</span>';return r;}
     case 'perf':return esc(t('lPerf',matchNum(s,ev,e.of),e.n|0));
-    case 'confirm':return esc(t('lConfirm',nm(e.p),matchNum(s,ev,e.of)));
+    case 'confirm':{const x=tgt(e.of),mn=matchNum(s,ev,e.of);return esc(verified()&&e.bp&&x&&e.bp!==x.l?t('lConfirmWit',nm(e.bp),nm(e.p),mn):t('lConfirm',nm(e.p),mn));}
     case 'contest':{const x=tgt(e.of);return t('lContest',N(e.p),matchNum(s,ev,e.of),e.claim!=='void',N(x&&x.l))+(e.why?` <q>${esc(e.why)}</q>`:'');}
     case 'vote':return esc(t('lVote',nm(e.p),e.yes));
     case 'cancel':return esc(t('lCancel'));
@@ -1305,20 +1527,29 @@ function describe(e,i,ev,s){
     case 'join':return esc(t('lJoin',nm(e.p)));
     case 'leave':return esc(t('lLeave',nm(e.p)));
     case 'swap':return esc(t('lSwap'));
+    case 'in':return esc(t('lIn',nm(e.p)));
+    case 'bench':return esc(t('lBench',nm(e.p)));
+    case 'back':return esc(t('lBack',nm(e.p)));
+    case 'move':return esc(t('lMove',nm(e.p),e.d<0));
+    case 'end':return esc(t('lEnd',nm(e.p)));
+    case 'stay':return esc(t('lStay'));
     case 'reopen':return esc(t('lReopen'));
     case 'undo':{const x=tgt(e.of);return esc(t('lUndo'))+(x?(x.k==='win'?`${esc(t('match',x.m))} (${t('beat',N(x.w),N(x.l))})`:describe(x,s.ix[e.of],ev,s).replace(/<[^>]+>/g,'')):esc(t('lastChange')));}
   }
   return '';
 }
 function logHtml(n,s,live){
-  const ev=n.events||[];
+  const ev=n.events||[],own={in:1,end:1,bench:1,back:1,join:1,leave:1,move:1};
   return ev.map((e,i)=>{
-    const undone=i in s.undoneBy||i in s.voided||i in s.ignored,notes=[];
+    // a reported result that is not on the board: still waiting for the loser, or the night closed before anyone agreed
+    const off=e.k==='win'&&s.strict&&!(i in s.undoneBy||i in s.voided||i in s.ignored)&&!s.matches.some(x=>x.i===i),wait=off&&!!s.pend&&s.pend.i===i;
+    const undone=i in s.undoneBy||i in s.voided||i in s.ignored||(off&&!wait),notes=[];
     const by=e.bp?nm(e.bp):'';
-    if(by&&!['taunt','vote','contest','confirm'].includes(e.k))notes.push(esc(t('nBy',by)));
+    if(by&&!['taunt','vote','contest','confirm'].includes(e.k)&&!(own[e.k]&&e.p===e.bp))notes.push(esc(t('nBy',by)));
     if(i in s.ignored)notes.push(esc(t('nIgnored')));
     if(i in s.undoneBy)notes.push(esc(t('nUndoneAt',hhmm(ev[s.undoneBy[i]].t))));
     if(i in s.voided)notes.push(esc(t('nVoided')));
+    if(off)notes.push(esc(wait?t('nPending',nm(s.pend.l)):t('nNeverConf')));
     if(e.k==='win'){const m=s.matches.find(x=>x.i===i);if(m&&m.flipped)notes.push(esc(t('nReportedAs',nm(e.w))));}
     if(e.k==='contest'){const c=s.contests[i];if(c){const v=Object.values(c.votes),y=v.filter(Boolean).length,no=v.length-y;notes.push(esc(c.status==='open'?t('cOpen',v.length,c.voters.length):c.status==='upheld'?t('cUpheld',sc(y,no)):c.status==='rejected'?t('cRej',sc(y,no)):c.status==='withdrawn'?t('cWithdrawn'):t('cMoot')));}}
     const btn=live&&!readOnly&&i===s.lastUndoable&&canUndo(s,n)?`<button type="button" class="mini" data-undo="${esc(e.id)}">${esc(t('undo'))}</button>`:'<span></span>';
@@ -1346,7 +1577,7 @@ function feedItems(D){
     const i=LG.info[n.id];if(!i)continue;
     const r0=i.rows[0],id=esc(n.id);
     if(n.ended){
-      it.push({t:i.ended,big:1,p:i.champ,h:t('fNight',esc(t('matches',i.s.matches.length)),N(i.champ),sc(r0.w,r0.l))+(i.belt1?esc(t('fNightBelt',nm(i.belt1))):''),
+      it.push({t:i.ended,big:1,p:i.champ,h:t('fNight',esc(t('matches',i.s.matches.length)),N(i.champ),sc(r0.w,r0.l))+(i.belt1?esc(t('fNightBelt',nm(i.belt1),i.belt1!==i.belt0)):'')+(i.cup1&&i.cup1!==i.cup0?esc(t('fNightCup',nm(i.cup1))):''),
         btn:`<button type="button" class="mini" data-recap="${id}">${esc(t('recapBtn'))}</button><button type="button" class="mini" data-nlog="${id}">${esc(t('logBtn'))}</button>`+(canResume(n)?`<button type="button" class="mini" data-resume="${id}">${esc(t('resume'))}</button>`:'')});
       const pk=i.preds?Object.keys(i.preds):[];
       if(pk.length)it.push({t:i.ended+1,ic:'🔮',h:t('fPredRes',pk.sort((a,b)=>i.preds[b].pts-i.preds[a].pts).map(p=>`${N(p)} ${esc(t('pts',i.preds[p].pts))}`).join(' · '))});
@@ -1428,28 +1659,29 @@ function render(){
   $('#tabFight').classList.toggle('live',!!n);
   document.body.classList.toggle('fightlive',!!n&&tab==='fight');
   $('#nightLabel').textContent=(PRACTICE?t('pTag')+' · ':'')+(n?t('played',day(n.created),s.matches.length):t('noNight'));
-  $('#setup').hidden=!!n;$('#hubWrap').hidden=!n;$('#lineupBtn').hidden=!n;
+  $('#setup').hidden=!!n;$('#lineupBtn').hidden=!n;
   if(n){
-    const live=!!(s.p1&&s.p2),blocked=!!s.open;
-    paintCorner($('#c1'),s.p1,s,t('waitingPlayer'),live,blocked,t('blue'),LG);
-    paintCorner($('#c2'),s.p2,s,t('waitingPlayer'),live,blocked,t('red'),LG);
+    paintCorner($('#c1'),s.p1,s,t('waitingPlayer'),t('blue'),LG);
+    paintCorner($('#c2'),s.p2,s,t('waitingPlayer'),t('red'),LG);
     $('#vsSmall').textContent=t('match',s.matchNo);
-    paintQueue(s.queue,t('upNext'),true,LG);
+    paintQueue(s.queue,t('upNext'),true,LG,s);
     renderHub(n,s,LG);renderLog(n,s);setupTouched=false;
     if(sheetCtx&&sheetCtx.type==='lineup'&&!$('#sheet').hidden)openLineup();
   }else{
+    $('#hubWrap').hidden=true;
     if(sheetCtx&&sheetCtx.type==='lineup')closeSheet();
     if(!setupTouched||setupSel===null)setupSel=defaultSetup(LG);
     setupSel=setupSel.filter(id=>players[id]);
     const ord=grudgeOrder(setupSel,LG);
-    paintCorner($('#c1'),ord[0],null,t('pickPlayer'),false,false,t('blue'),LG);
-    paintCorner($('#c2'),ord[1],null,t('pickPlayer'),false,false,t('red'),LG);
+    paintCorner($('#c1'),ord[0],null,t('pickPlayer'),t('blue'),LG);
+    paintCorner($('#c2'),ord[1],null,t('pickPlayer'),t('red'),LG);
     $('#vsSmall').textContent=t('match',1);
-    paintQueue(ord.slice(2),t('then'),false,LG);
+    paintQueue(ord.slice(2),t('then'),false,LG,null);
     renderSetup(ord,LG);
   }
-  renderTags(n,s,LG);renderMine(n,s);renderCrew(s,B,LG);renderStats(n,s,AT,LG);renderRing(n,s,D);
+  renderTags(n,s,LG);renderCall(n,s,LG);renderMine(n);renderCrew(s,B,LG);renderStats(n,s,AT,LG);renderRing(n,s,D);
   $('#ringDot').hidden=tab==='ring'||!hasUnread(D);
+  if(sheetCtx&&sheetCtx.type==='signoff'&&!$('#sheet').hidden)refreshSignoff();
   sync3d(n,s,LG);
 }
 
@@ -1464,8 +1696,8 @@ function openSheet(ctx,html){
   lastType=ctx.type;
   const f=$('#panel').querySelector('input,button:not(.x)');if(f&&['pin','claim','contest'].includes(ctx.type))f.focus();
 }
-function closeSheet(){dropSheet();$('#sheet').hidden=true;sheetCtx=null;lastType='';}
-function refreshSheet(){if(!sheetCtx||$('#sheet').hidden)return;const k=sheetCtx.type;if(k==='card')openCard(sheetCtx.pid);else if(k==='invite')openInvite();else if(k==='menu')openMenu();else if(k==='lineup')openLineup();}
+function closeSheet(){dropSheet();$('#sheet').hidden=true;sheetCtx=null;lastType='';setTimeout(maybeSignoff,300);}
+function refreshSheet(){if(!sheetCtx||$('#sheet').hidden)return;const k=sheetCtx.type;if(k==='card')openCard(sheetCtx.pid);else if(k==='invite')openInvite();else if(k==='menu')openMenu();else if(k==='lineup')openLineup();else if(k==='signoff')refreshSignoff();}
 function openClaim(){
   const mp=myPid();
   openSheet({type:'claim'},`<h3>${esc(t('claimH'))}</h3><p class="note">${esc(t('claimNote'))}</p>
@@ -1498,7 +1730,7 @@ function openCard(pid){
   const R=LG.R[pid]||{r:1000,peak:1000,n:0},cs=LG.cs[pid]||{w:0,l:0},pu=LG.pund[pid],reigns=LG.belt.reigns.filter(x=>x.p===pid).length,g=wears(pid,LG),hero=use3d&&has3d(pid);
   openSheet({type:'card',pid},`${hero?`<canvas class="hero3d" id="hero" style="--c:${okColor(p.color)}"></canvas>`:''}<div class="pc-top">${hero?'':`<span class="avw">${av(pid,'lg')}${g?`<span class="gr">${GEAR[g]}</span>`:''}</span>`}<div><h3>${esc(p.name)}${tags(pid,LG)}</h3>${p.tagline?`<p>${esc(p.tagline)}</p>`:''}${p.main?`<p class="muted">${esc(t('mainLbl'))}: ${esc(p.main)}</p>`:''}${p.id===mp?`<p class="muted">${esc(t('cardThis'))}</p>`:''}</div></div>
   ${B.length?`<div class="notes" style="gap:6px">${B.map(b=>`<span class="badge">${esc(b)}</span>`).join('')}</div>`:''}
-  ${g?`<p class="note" style="margin:10px 0 0">${esc(t('gearLine',nm(pid),t('gear')[g],nm(LG.gear.by||LG.gear.champ)))}</p>`:''}
+  ${LG.trophy.holder===pid?`<p class="note" style="margin:10px 0 0">${esc(t('cupCard'))}</p>`:''}${g?`<p class="note" style="margin:10px 0 0">${esc(t('gearLine',nm(pid),t('gear')[g],nm(LG.gear.by||LG.gear.champ)))}</p>`:''}
   <div class="pstats">${stat('cTonight',r&&(r.w+r.l)?sc(r.w,r.l):'–')}${stat('cAll',sc(a.w,a.l))}${stat('cWin',pct(a))}${R.n?stat('cRating',Math.round(R.r))+stat('cPeak',Math.round(R.peak)):''}${stat('cBest',a.best)}${stat('cPd',a.pd)}${stat('cPt',a.pt)}${stat('cNights',a.top)}${stat('cReigns',reigns)}${stat('cCalls',`${cs.w} / ${cs.l}`)}${pu?stat('cPundit',pu.pts):''}${stat('cTaunts',`${a.ts} / ${a.tr}`)}</div>
   <p>${nem?`${esc(t('nemesis'))}: <b>${esc(nm(nem.id))}</b> (${sc(nem.w,nem.l)})`:esc(t('noNemesis'))}${vic?` · ${esc(t('victim'))}: <b>${esc(nm(vic.id))}</b> (${sc(vic.w,vic.l)})`:''}</p>
   ${p.pinResetAt?`<p class="note">${esc(t('pinResetNote',nm(p.pinResetBy),day(new Date(p.pinResetAt).toISOString())+' '+hhmm(p.pinResetAt)))}</p>`:''}
@@ -1532,8 +1764,8 @@ function openTrash(to){
 }
 function openContestSheet(){
   if(needIdentity())return;
-  const s=fold(current()),L=s.last;if(!L)return;
-  const mp=myPid(),voters=s.active.filter(x=>x!==mp),need=Math.floor(voters.length/2)+1;
+  const s=fold(current()),L=s.pend||s.last;if(!L)return;
+  const mp=myPid(),voters=s.active.filter(x=>x!==mp&&(!s.strict||s.here[x])),need=Math.floor(voters.length/2)+1;
   openSheet({type:'contest',claim:'flip'},`<h3>${esc(t('contestH',L.m))}</h3><p>${esc(t('whatsWrong',nm(L.w),nm(L.l)))}</p>
   <div class="opts"><button type="button" class="opt" data-act="claim" data-c="flip" aria-pressed="true">${esc(t('optFlip',nm(L.l)))}</button><button type="button" class="opt" data-act="claim" data-c="void" aria-pressed="false">${esc(t('optVoid'))}</button></div>
   <label class="fld">${esc(t('whyLbl'))}<input id="cWhy" maxlength="80" placeholder="${esc(t('whyPh'))}"></label>
@@ -1560,19 +1792,77 @@ function openMenu(){
   ${hasSpeech?row(t('mAnn'),t('mAnnNote'),tog('ann',annOn)):''}
   ${Object.keys(FIGHTERS).length?row(t('m3d'),t('m3dNote'),tog('3d',use3d)):''}
   ${row(t('sync')[syncState]+(readOnly?t('viewOnlySfx'):''),t('mVersion',APP_V),'serviceWorker' in navigator?`<button type="button" class="mini" data-act="checkupd">${esc(t('mCheck'))}</button>`:'')}
+  ${row(t('mReload'),t('mReloadNote'),`<button type="button" class="mini" data-act="reload">${esc(t('reloadBtn'))}</button>`)}
   ${PRACTICE||readOnly||!(nLoaded&&pLoaded)?'':`<div class="pbox"><p class="note">${esc(t('practiceNote'))}</p><button type="button" class="ghost" data-act="practice">${esc(t('practiceBtn'))}</button></div>`}`);
 }
 function openLineup(){
   const n=current(),re=!!(sheetCtx&&sheetCtx.type==='lineup');
   if(!n){if(re)closeSheet();return;}
-  const s=fold(n),order=[s.p1,s.p2,...s.queue].filter(Boolean),ro=readOnly,old=re?$('#liveName'):null,keep=old?old.value:'',foc=!!old&&document.activeElement===old,top=re?$('#panel').scrollTop:0;
+  const s=fold(n),ro=readOnly,V=verified(),mp=myPid(),old=re?$('#liveName'):null,keep=old?old.value:'',foc=!!old&&document.activeElement===old,top=re?$('#panel').scrollTop:0;
+  const order=[s.p1,s.p2,...s.queue].filter(Boolean),qn=s.queue.length,busy=p=>inWaiting(s,p);
+  const mb=(attr,label,cls,dis)=>`<button type="button" class="mini${cls||''}" ${attr}${dis?' disabled':''}>${label}</button>`;
+  const row=(p,st,btns,cls)=>`<li${cls?` class="${cls}"`:''}>${av(p,'sm')}<span><b>${esc(nm(p))}</b><small>${esc(st)}</small></span>${ro?'':`<span class="rb">${btns}</span>`}</li>`;
+  const rows=order.map(p=>{
+    const q=s.queue.indexOf(p),away=s.strict&&!s.here[p],id=esc(p);let b='';
+    if(q>=0&&qn>1)b+=mb(`data-move="${id}" data-d="-1" aria-label="${esc(t('mvUp',nm(p)))}"`,'▲',' ic',q===0)+mb(`data-move="${id}" data-d="1" aria-label="${esc(t('mvDown',nm(p)))}"`,'▼',' ic',q===qn-1);
+    if(away&&(!V||p===mp))b+=mb(`data-in="${id}"`,esc(V?t('imIn'):t('checkIn')),' hot');
+    b+=mb(`data-bench="${id}"`,esc(t('sitOut')),'',busy(p))+mb(`data-leave="${id}"`,esc(t('removeBtn')),'',busy(p));
+    return row(p,(p===s.p1?t('stBlue'):p===s.p2?t('stRed'):t('stLine',q+1))+(away?' · '+t('qNotIn'):''),b);
+  }).join('')+s.bench.map(p=>row(p,t('stOut'),mb(`data-back="${esc(p)}"`,esc(t('backIn')),' hot')+mb(`data-leave="${esc(p)}"`,esc(t('removeBtn'))),'off')).join('');
+  const votes=s.end?Object.keys(s.end.by):[],v=ro?null:endVoter(s);
   openSheet(re?sheetCtx:{type:'lineup'},`<h3>${esc(t('lineupH'))}</h3><p class="note">${esc(t('lineupHelp'))} ${esc(t('rule'))}</p>
   ${ro?'':`<form class="add" id="addLive"><input id="liveName" list="known" maxlength="16" autocomplete="off" placeholder="${esc(t('livePh'))}" aria-label="${esc(t('playerAria'))}"><button type="submit">${esc(t('add'))}</button></form><datalist id="known">${plist().filter(p=>!s.active.includes(p.id)).map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`}
-  <ul class="roster">${order.map(p=>{const q=s.queue.indexOf(p)+1,st=p===s.p1?t('stBlue'):p===s.p2?t('stRed'):t('stLine',q);
-    return `<li>${av(p,'sm')}<span><b>${esc(nm(p))}</b><small>${esc(st)}</small></span>${ro?'':`<button type="button" class="mini" data-leave="${esc(p)}">${esc(t('removeBtn'))}</button>`}</li>`;}).join('')}</ul>
-  ${ro?'':`<div class="actions"><button type="button" class="ghost" data-act="swap" ${s.p1&&s.p2?'':'disabled'}>${esc(t('swap'))}</button><button type="button" class="ghost danger" data-act="end">${esc(armed('end')?t('endArm'):t('end'))}</button></div>`}
+  <ul class="roster">${rows}</ul>
+  ${ro?'':`<div class="actions"><button type="button" class="ghost" data-act="swap" ${s.p1&&s.p2&&!s.pend?'':'disabled'}>${esc(t('swap'))}</button></div>`}
+  <h4>${esc(t('end'))}</h4><p class="note">${esc(t(!s.strict?'endRule0':s.endNeed>1?'endRule2':'endRule1'))}${votes.length?' '+esc(t('endAsked',votes.map(nm).join(', '),votes.length,s.endNeed)):''}</p>
+  ${ro?'':`<div class="actions">${v||(V&&!mp)?`<button type="button" class="ghost danger" data-act="end">${esc(armed('end')?t('endArm'):V||!s.end?t('end'):t('endAs',nm(v)))}</button>`:''}${s.end?`<button type="button" class="ghost" data-act="endno">${esc(t('endNo'))}</button>`:''}</div>`}
   ${PRACTICE||ro?'':`<div class="pbox"><p class="note">${esc(t('practiceNote'))}</p><button type="button" class="ghost" data-act="practice">${esc(t('practiceBtn'))}</button></div>`}`);
   if(re){$('#panel').scrollTop=top;const i=$('#liveName');if(i){i.value=keep;if(foc)i.focus();}}
+}
+// ---- the sign-off: when a night ends, every phone gets the final score, and once more when the champion has dressed last place ----
+const soKey=()=>'fnr.so.'+(PRACTICE?'practice':(G||'local'));
+function signoffBody(i,LG){
+  const N=x=>esc(nm(x)),r0=i.rows[0],g=LG.gear&&LG.gear.night===i.id?LG.gear:null,notes=[],lr=i.last?i.rows[i.rows.length-1]:null;
+  if(i.belt1)notes.push([BELT_SVG,i.belt1!==i.belt0?(i.belt0?t('nNewChamp',nm(i.belt1),nm(i.belt0)):t('nFirstChamp',nm(i.belt1))):t('nDefend',nm(i.belt1),i.def),1]);
+  if(i.cup1)notes.push([CUP_SVG,i.cup1!==i.cup0?(i.cup0?t('cupTakes',nm(i.cup1),nm(i.cup0)):t('cupFirst',nm(i.cup1))):t('cupHolds',nm(i.cup1)),0]);
+  let gear='';
+  if(g){
+    if(g.item)gear=`<div class="so-gear"><i>${GEAR[g.item]}</i><p>${esc(t('gearLine',nm(g.wearer),t('gear')[g.item],nm(g.by||g.champ)))}</p></div>`;
+    if(canGear(g))gear+=`<h4>${esc(t('gearPickH',nm(g.wearer)))}</h4><div class="gearg">${Object.keys(GEAR).map(k=>`<button type="button" data-act="gearset" data-k="${k}" aria-pressed="${g.item===k}"><i>${GEAR[k]}</i>${esc(t('gear')[k])}</button>`).join('')}</div>`;
+    else if(!g.item)gear=`<p class="note">${esc(t('gearWait',nm(g.champ),nm(g.wearer)))}</p>`;
+  }
+  return `<div class="pc-top">${av(i.champ,'md')}<div><p class="so-kick">${esc(t('soChamp'))}</p><h3>${N(i.champ)}${tags(i.champ,LG)}</h3><p>${esc(t('recTonight',sc(r0.w,r0.l)))}</p></div></div>
+  ${notes.length?`<ul class="notes so-notes">${notes.map(([ic,x,gold])=>`<li${gold?' class="gold"':''}>${ic}<span>${esc(x)}</span></li>`).join('')}</ul>`:''}
+  <div class="scroll"><table class="st"><tr>${t('thT').slice(0,6).map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${i.rows.map((r,k)=>`<tr${k===0?' class="lead"':''}><td>${k+1}</td><td class="pl">${av(r.id,'sm')}${N(r.id)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td></tr>`).join('')}</table></div>
+  ${lr?`<p class="so-last">${esc(t('soLast',nm(lr.id),sc(lr.w,lr.l)))}</p>`:''}${gear}
+  <div class="actions" style="margin-top:16px"><button type="button" class="primary" data-act="close">${esc(t('soDone'))}</button><button type="button" class="ghost" data-recap="${esc(i.id)}">${esc(t('recapBtn'))}</button><button type="button" class="ghost" data-nlog="${esc(i.id)}">${esc(t('logBtn'))}</button></div>`;
+}
+function openSignoff(id){
+  const LG=derive().LG,i=LG.info[id];if(!i||!i.ended)return;
+  const hero=use3d&&(has3d(i.champ)||has3d(i.last));
+  openSheet({type:'signoff',id,night:id,key:id+':'+i.ended},`<p class="so-kick">${esc(t('soOver',day(i.n.created),t('matches',i.s.matches.length)))}</p>${hero?`<canvas class="hero3d duo" id="hero"></canvas>`:''}<div id="soBody">${signoffBody(i,LG)}</div>`);
+  if(hero)mountPodium(i,LG);
+  $('#toast').hidden=true;$('#bubble').hidden=true;   // nothing from the fight screen talks over the sign-off
+}
+function refreshSignoff(){
+  const ctx=sheetCtx;if(!ctx||ctx.type!=='signoff')return;
+  const LG=derive().LG,i=LG.info[ctx.id],b=$('#soBody');
+  if(!i||!i.ended||ctx.key!==i.id+':'+i.ended){closeSheet();return;}     // the night was reopened
+  if(b)b.innerHTML=signoffBody(i,LG);
+  if(heroSt){heroSt.set('l',spec3d(i.champ,LG,null));if(i.last)heroSt.set('r',spec3d(i.last,LG,null));}
+}
+// Each phone remembers which night's final score it has shown, and whether that was before or after the shame gear was picked.
+function maybeSignoff(){
+  if(!(nLoaded&&pLoaded)||current())return;
+  const LG=derive().LG,i=LG.lastEnded;if(!i||Date.now()-i.ended>12*3600e3)return;
+  const g=LG.gear&&LG.gear.night===i.id?LG.gear:null,stage=g&&g.item?2:1,key=i.id+':'+i.ended;
+  const was=(LS.get(soKey())||'').split('|'),had=was[0]===key?+was[1]||0:0;
+  if(had>=stage)return;
+  const open=!!sheetCtx&&!$('#sheet').hidden,mine=open&&sheetCtx.type==='signoff'&&sheetCtx.key===key;
+  if(open&&!mine)return;                     // never over something else that is open: closing that sheet asks again
+  LS.set(soKey(),key+'|'+stage);
+  if(mine)refreshSignoff();else openSignoff(i.id);
+  if(!had&&Date.now()-i.ended<120000)speak(t('saySignoff',nm(i.champ))+(i.belt1&&i.belt1!==i.belt0?' '+t('sayNewChamp',nm(i.belt1)):''));
 }
 function openReigns(){
   const rg=derive().LG.belt.reigns.slice().reverse().slice(0,40);
@@ -1630,7 +1920,8 @@ function openNightLog(id){
 function recapData(id){
   const LG=derive().LG,i=LG.info[id];if(!i)return null;
   const rows=i.rows,N=nm,aw=[],by=k=>rows.slice().sort((a,b)=>b[k]-a[k])[0];
-  if(i.belt1)aw.push([t('rcBelt'),i.belt1!==i.belt0?t('rcBeltNew',N(i.belt1)):t('rcBeltKeep',N(i.belt1))]);
+  if(i.ended&&i.belt1)aw.push([t('rcBelt'),i.belt1!==i.belt0?t('rcBeltNew',N(i.belt1)):t('rcBeltKeep',N(i.belt1))]);
+  if(i.cup1&&i.cup1!==i.cup0)aw.push([t('rcCup'),t('rcCupL',N(i.cup1))]);
   const fire=by('best');if(fire.best>=3)aw.push([t('rcFire'),t('rcFireL',N(fire.id),fire.best)]);
   const pf=by('pd');if(pf.pd>0)aw.push([t('rcPerf'),t('rcPerfL',N(pf.id),pf.pd)]);
   LG.calls.filter(c=>c.status==='settled'&&c.night===id).forEach(c=>aw.push([t('rcGrudge'),t('rcUpsetL',N(c.win),N(c.lose))+(c.stake?' · '+c.stake:'')]));
@@ -1668,7 +1959,26 @@ const has3d=p=>!!(p&&FIGHTERS[p]&&FIGHTERS[p].glb);
 function spec3d(p,LG,s){
   if(!p)return null;
   const f=FIGHTERS[p]||{},pl=players[p]||{},g=wears(p,LG),r=s&&s.rec[p];
-  return{id:p,glb:f.glb||'',clips:f.clips||null,turn:f.turn||0,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,gear:g?GEAR[g]:'',gearKey:g||'',fire:!!(r&&r.cur>=3)};
+  return{id:p,glb:f.glb||'',clips:f.clips||null,turn:f.turn||0,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,cup:LG.trophy.holder===p,gear:g?GEAR[g]:'',gearKey:g||'',fire:!!(r&&r.cur>=3)};
+}
+// A phone that slept can come back with the 3D picture gone for good (blank boxes where the fighters stood).
+// The stage reports that, and it is thrown away and built again on a fresh canvas. If it keeps happening, the photos take over.
+function drop3d(){
+  if(st3d){try{st3d.dispose();}catch(e){}st3d=null;}
+  st3dP=null;
+  const old=$('#stage'),cv=old.cloneNode(false);cv.hidden=true;old.replaceWith(cv);
+  $('#card').classList.remove('has3d');
+}
+function lostOften(){const now=Date.now();healT=healT.filter(x=>x>now-60000);healT.push(now);return healT.length>3;}
+function lost3d(){drop3d();if(lostOften())use3d=false;render();}
+function lostHero(){
+  const c=sheetCtx;if(!c||$('#sheet').hidden)return;
+  if(lostOften()){const cv=$('#hero');if(cv)cv.remove();return;}
+  if(c.type==='card')openCard(c.pid);else if(c.type==='signoff')openSignoff(c.id);
+}
+function heal3d(){
+  if(st3d){if(st3d.lost())lost3d();else st3d.refresh();}
+  if(heroSt){if(heroSt.lost())lostHero();else heroSt.refresh();}
 }
 function sync3d(n,s,LG){
   const card=$('#card'),cv=$('#stage'),ord=n?null:grudgeOrder(setupSel||[],LG),a=n?s.p1:ord[0],b=n?s.p2:ord[1];
@@ -1676,7 +1986,7 @@ function sync3d(n,s,LG){
   card.classList.toggle('has3d',on&&!!st3d);
   if(!on){cv.hidden=true;if(st3d)st3d.pause(true);return;}
   if(!st3d){
-    if(!st3dP)st3dP=import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'duel'})).then(x=>{st3d=x;render();}).catch(()=>{use3d=false;render();});
+    if(!st3dP)st3dP=import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'duel',onLost:lost3d})).then(x=>{if(!cv.isConnected){x.dispose();return;}st3d=x;render();}).catch(()=>{use3d=false;render();});
     return;
   }
   cv.hidden=false;st3d.pause(false);
@@ -1685,31 +1995,23 @@ function sync3d(n,s,LG){
 function winFx(m){if(st3d&&!$('#stage').hidden){st3d.react(m.side===1?'l':'r','win');st3d.react(m.side===1?'r':'l','lose');}}
 function mountHero(pid,LG){
   const cv=$('#hero');if(!cv)return;
-  import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'solo'})).then(x=>{
+  import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'solo',onLost:lostHero})).then(x=>{
     if(!cv.isConnected){x.dispose();return;}
     heroSt=x;x.set('c',spec3d(pid,LG,null));
   }).catch(()=>{cv.remove();});
 }
-
-// ---- hold-to-confirm corners ----
-function bindHold(btn,side){
-  let timer=null,ex=null;
-  const start=()=>{
-    if(btn.disabled||timer)return;const n=current();if(!n)return;
-    const s=fold(n);ex={m:s.matchNo,p1:s.p1,p2:s.p2};
-    btn.classList.add('holding');
-    timer=setTimeout(()=>{timer=null;btn.classList.remove('holding');btn.classList.add('won');setTimeout(()=>btn.classList.remove('won'),350);reportWin(side,ex);},HOLD);
-  };
-  const stop=()=>{if(!timer)return;clearTimeout(timer);timer=null;btn.classList.remove('holding');toast(t('tKeepHolding'));};
-  btn.addEventListener('pointerdown',e=>{if(e.button===0)start();});
-  for(const x of ['pointerup','pointerleave','pointercancel'])btn.addEventListener(x,stop);
-  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)start();}});
-  btn.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')stop();});
-  btn.addEventListener('contextmenu',e=>e.preventDefault());
+// The sign-off's podium: the night's champion on the left, last place on the right.
+function mountPodium(i,LG){
+  const cv=$('#hero');if(!cv)return;
+  import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'duel',onLost:lostHero})).then(x=>{
+    if(!cv.isConnected){x.dispose();return;}
+    heroSt=x;x.set('l',spec3d(i.champ,LG,null));if(i.last)x.set('r',spec3d(i.last,LG,null));
+    setTimeout(()=>{if(heroSt===x){x.react('l','win');if(i.last)x.react('r','lose');}},1200);
+  }).catch(()=>{cv.remove();});
 }
 
 // ---- wiring ----
-bindHold($('#c1'),1);bindHold($('#c2'),2);
+$('#card').addEventListener('click',e=>{const b=e.target.closest('.corner');if(b&&b.dataset.p)openCard(b.dataset.p);});
 function setLang(){lang=lang==='he'?'en':'he';LS.set('fnr.lang',lang);DER=null;applyLang();render();}
 function toggleAnn(){annOn=!annOn;LS.set('fnr.ann',annOn?'1':'0');if(annOn)speak(t('annOn'));else if(hasSpeech)speechSynthesis.cancel();}
 function checkUpdate(){
@@ -1732,7 +2034,7 @@ $('#install').addEventListener('click',async e=>{const b=e.target.closest('butto
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall();});
 addEventListener('appinstalled',()=>{installEvt=null;renderInstall();});
 addEventListener('online',()=>render());addEventListener('offline',()=>{if(mode==='fb'){syncState='offline';render();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nLoaded&&pLoaded){autoEnd();render();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nLoaded&&pLoaded){autoEnd();heal3d();render();maybeSignoff();}});
 $('#log').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');if(b)undo(b.dataset.undo);});
 $('#crew').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)openCard(b.dataset.card);});
 $('#period').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;view=b.dataset.v;render();});
@@ -1744,19 +2046,43 @@ function hubAct(e){
   const b=e.target.closest('button');if(!b)return;
   const n=current(),a=b.dataset.act;
   if(a==='claim'){openClaim();return;}
-  if(a==='trash'){openTrash();return;}
+  if(a==='more'){hubOpen=!hubOpen;render();return;}
   if(!n)return;const s=fold(n),mp=myPid();
   if(b.dataset.perf!=null&&s.last){setPerf(s.last.id,+b.dataset.perf);return;}
-  if(b.dataset.vote!=null&&s.open){const v=b.dataset.v;if(verified()&&v!==mp){toast(t('tOwnVote'));return;}vote(s.open.id,v,b.dataset.vote==='1');return;}
   if(a==='confirm'&&s.last){if(verified()&&mp!==s.last.l){toast(t('tOnlyLoser',nm(s.last.l)));return;}confirmLoss(s.last.id);}
   else if(a==='contest')openContestSheet();
   else if(a==='undo')undo();
-  else if(a==='withdraw'&&s.open)withdraw(s.open.id);
+}
+// Everything the bar under the fight can ask for.
+function callAct(e){
+  const b=e.target.closest('button');if(!b)return;
+  const n=current(),a=b.dataset.act;
+  if(a==='claim'){openClaim();return;}
+  if(a==='trash'){openTrash();return;}
+  if(!n)return;const s=fold(n),mp=myPid(),V=verified(),P=s.pend;
+  if(b.dataset.vote!=null&&s.open){const v=b.dataset.v;if(V&&v!==mp){toast(t('tOwnVote'));return;}vote(s.open.id,v,b.dataset.vote==='1');return;}
+  if(a==='withdraw'&&s.open)withdraw(s.open.id);
+  else if(a==='won'||a==='lost'){
+    if(needIdentity())return;
+    // giving up a fight settles it on the spot, so it takes a second tap
+    if(a==='lost'){if(!armed('lost')){arm('lost');render();return;}armKey='';}
+    reportWin(+b.dataset.side,{m:s.matchNo,p1:s.p1,p2:s.p2});
+  }
+  else if(a==='okloss'&&P){if(V&&mp!==P.l){toast(t('tOnlyLoser',nm(P.l)));return;}confirmLoss(P.id);}
+  else if(a==='witness'&&P){if(!needIdentity())confirmLoss(P.id);}
+  else if(a==='dispute'&&P)openContestSheet();
+  else if(a==='undo')undo();
+  else if(a==='in'){if(V&&needIdentity())return;checkIn(V?mp:(b.dataset.p||mp));}
+  else if(a==='out')leaveLine(mp);
+  else if(a==='bench')bench(b.dataset.p||mp,true);
+  else if(a==='back')bench(b.dataset.p||mp,false);
   else if(a==='join'&&mp)push(x=>x.active.includes(mp)?t('tYouIn'):'',{k:'join',p:mp},t('tYouJoined'),true);
-  else if(a==='tohub')setTab('fight');
+  else if(a==='endyes')voteEnd();
+  else if(a==='endno')keepPlaying();
 }
 $('#hub').addEventListener('click',hubAct);
 $('#mineIn').addEventListener('click',hubAct);
+$('#callIn').addEventListener('click',callAct);
 $('#ring').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.dataset.undo)return;const a=b.dataset.act;
   if(b.dataset.call)answerCall(b.dataset.call,b.dataset.yes);
@@ -1788,17 +2114,24 @@ $('#sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)closeShee
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){e.preventDefault();closeSheet();}if(e.key==='Enter'&&sheetCtx&&sheetCtx.type==='pin'&&e.target.id==='pinIn'){e.preventDefault();submitPin();}});
 $('#panel').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!sheetCtx)return;const a=b.dataset.act,ctx=sheetCtx;
-  if(b.dataset.leave){const p=b.dataset.leave;push(x=>x.active.includes(p)?'':t('tRemovedAlready'),{k:'leave',p},t('tLeft',nm(p)),true);return;}
+  if(b.dataset.leave){leaveLine(b.dataset.leave);return;}
+  if(b.dataset.move){moveInLine(b.dataset.move,+b.dataset.d);return;}
+  if(b.dataset.bench){bench(b.dataset.bench,true);return;}
+  if(b.dataset.back){bench(b.dataset.back,false);return;}
+  if(b.dataset.in){const p=b.dataset.in;if(verified()&&p!==myPid()){toast(t('tOwnVote'));return;}checkIn(p);return;}
   if(b.dataset.recap){openRecap(b.dataset.recap);return;}
+  if(b.dataset.nlog){openNightLog(b.dataset.nlog);return;}
   if(a==='close')closeSheet();
   else if(a==='lang'){setLang();openMenu();}
   else if(a==='ann'){toggleAnn();openMenu();}
-  else if(a==='3d'){use3d=!use3d;LS.set('fnr.3d',use3d?'1':'0');render();openMenu();}
+  else if(a==='3d'){use3d=!use3d;LS.set('fnr.3d',use3d?'1':'0');healT=[];if(!use3d)drop3d();render();openMenu();}
+  else if(a==='reload')location.reload();
   else if(a==='invite')openInvite();
   else if(a==='practice')enterPractice();
   else if(a==='checkupd')checkUpdate();
   else if(a==='swap'){const s=fold(current());push(x=>x.p1!==s.p1||x.p2!==s.p2?t('tMatchChanged'):'',{k:'swap',p1:s.p1,p2:s.p2},t('tSwapped'),true);}
-  else if(a==='end'){if(!armed('end')){arm('end');openLineup();return;}armKey='';endNight();}
+  else if(a==='end'){if(needIdentity())return;if(!armed('end')){arm('end');openLineup();return;}armKey='';voteEnd();}
+  else if(a==='endno')keepPlaying();
   else if(a==='datesave'){const v=$('#dWhen').value,d=v?new Date(v):null;if(!d||isNaN(d)){toast(t('tBadDate'));return;}if(pushFeed({k:'next',when:d.toISOString()},t('tDateSaved')))closeSheet();}
   else if(a==='dateclear'){if(pushFeed({k:'next',when:''},t('tDateCleared')))closeSheet();}
   else if(a==='callout')openCall(b.dataset.to);
@@ -1807,7 +2140,7 @@ $('#panel').addEventListener('click',async e=>{
     if(pushFeed({k:'callout',from:mp,to,stake:clean($('#cStake').value,60)},t('tCallSent'))){closeSheet();setTab('ring');}}
   else if(a==='pchamp'||a==='pperf'){ctx[a==='pchamp'?'champ':'perf']=b.dataset.p;$('#panel').innerHTML=closeBtn()+predBody();}
   else if(a==='predsave'){if(!ctx.champ){toast(t('tPredPick'));return;}if(current()){toast(t('tNightOnPred'));closeSheet();return;}if(pushFeed({k:'pred',champ:ctx.champ,perf:ctx.perf||''},t('tPredSaved')))closeSheet();}
-  else if(a==='gearset'){if(pushFeed({k:'gear',night:ctx.night,item:b.dataset.k},t('tGearSet')))closeSheet();}
+  else if(a==='gearset'){if(pushFeed({k:'gear',night:ctx.night,item:b.dataset.k},t('tGearSet'))){if(ctx.type==='signoff'){LS.set(soKey(),ctx.key+'|2');if(sheetCtx===ctx)refreshSignoff();}else closeSheet();}}
   else if(a==='rshare')shareRecap(true);
   else if(a==='rsave')shareRecap(false);
   else if(a==='claimp')claim(b.dataset.p||null);

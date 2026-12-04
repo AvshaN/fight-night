@@ -2,7 +2,7 @@
 
     blender --background --python worn_prop.py -- <model.glb> <out.glb>
         [--faces=6000] [--tex=1024] [--wrap=thin|shell] [--spread=1] [--axis=z|x|y|thin] [--flip]
-        [--turn=0] [--shots=<prefix>]
+        [--turn=0] [--shots=<prefix>] [--stand]
 
 <model.glb> is the prop as a model with a hole through it where the body goes: what Meshy
 returns for "a belt buckled into a closed loop" or "a tutu worn by nobody". What it does:
@@ -22,6 +22,9 @@ returns for "a belt buckled into a closed loop" or "a tutu worn by nobody". What
      hole gets the shell. --spread=k keeps a share k of how far the prop stands out from
      its hole and of how low it hangs: Meshy's tutu at full size is 1.4 m across on a broad
      fighter.
+--stand is for a prop that is not worn but stands on the floor (the all-time trophy): steps 2
+and 3 are skipped; the prop is put with the middle of its foot at the origin and made one unit
+tall, and the app sizes it from there.
 tools/build-fighter.mjs then packs it: node build-fighter.mjs <out.glb> ../fighters/gear/belt.glb tmp --tex=512
 """
 import math
@@ -84,59 +87,69 @@ R = Matrix.Rotation(math.radians(float(opts.get("turn", "0"))), 4, "Z") @ R
 me.transform(R)
 me.update()
 
-# ------------------------------------------------------------------ 2. the hole
-bm = bmesh.new()
-bm.from_mesh(me)
-bmesh.ops.triangulate(bm, faces=bm.faces)
-bvh = BVHTree.FromBMesh(bm)
-P = points()
-lo, hi = P.min(axis=0), P.max(axis=0)
-tall = hi[2] - lo[2]
-# where a line straight down touches nothing; the hole is the free place farthest from any wall
-N = 48
-free = np.zeros((N, N), dtype=bool)
-xs = lo[0] + (np.arange(N) + 0.5) / N * (hi[0] - lo[0])
-ys = lo[1] + (np.arange(N) + 0.5) / N * (hi[1] - lo[1])
-for i in range(N):
-    for j in range(N):
-        free[i, j] = bvh.ray_cast(Vector((xs[i], ys[j], hi[2] + 1.0)), Vector((0, 0, -1)), tall + 2.0)[0] is None
-if not free.any():
-    raise SystemExit("NO HOLE: nothing passes through this model from top to bottom")
-wall = np.argwhere(~free)
-best, c = -1.0, None
-for i, j in np.argwhere(free):
-    d = min(i + 0.5, j + 0.5, N - i - 0.5, N - j - 0.5)   # the edge of the picture counts as a wall
-    if len(wall):
-        d = min(d, float(np.sqrt(((wall - (i, j)) ** 2).sum(axis=1)).min()))
-    if d > best:
-        best, c = d, Vector((xs[i], ys[j], 0.0))
-if best < 3.0:
-    raise SystemExit("NO HOLE: the widest way through is only %.0f%% of the prop's width" % (best / N * 200))
-ANG, LEV = 72, 28
-for _ in range(3):
-    rim, tight = [], []
-    for k in range(ANG):
-        d = Vector((math.cos(2 * math.pi * k / ANG), math.sin(2 * math.pi * k / ANG), 0.0))
-        hits = []
-        for l in range(LEV):
-            z = lo[2] + (l + 0.5) / LEV * tall
-            h = bvh.ray_cast(Vector((c.x, c.y, z)), d, 10.0)
-            if h[0] is not None:
-                hits.append((h[3], z))
-        if hits:
-            r = min(h[0] for h in hits)
-            rim.append(c + d * r)
-            tight += [z for q, z in hits if q <= r * 1.06]
-    x0, x1 = min(p.x for p in rim), max(p.x for p in rim)
-    y0, y1 = min(p.y for p in rim), max(p.y for p in rim)
-    c = Vector(((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0.0))
-a, b, z0 = (x1 - x0) / 2.0, (y1 - y0) / 2.0, sum(tight) / len(tight)
-print("HOLE %.3f across, %.3f deep, tightest %.3f above the prop's foot; prop %.3f x %.3f x %.3f" % (
-    2 * a, 2 * b, z0 - lo[2], hi[0] - lo[0], hi[1] - lo[1], tall))
+STAND = "stand" in opts
+if STAND:
+    # ---------------------------------------------------------------- 2-3. a prop that stands on the floor
+    P = points()
+    lo, hi = P.min(axis=0), P.max(axis=0)
+    k = 1.0 / (hi[2] - lo[2])
+    me.transform(Matrix.Diagonal((k, k, k, 1.0)) @ Matrix.Translation((-(lo[0] + hi[0]) / 2.0, -(lo[1] + hi[1]) / 2.0, -lo[2])))
+    me.update()
+    print("STANDS %.3f x %.3f x %.3f, made one unit tall" % (hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]))
+else:
+    # ------------------------------------------------------------------ 2. the hole
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bvh = BVHTree.FromBMesh(bm)
+    P = points()
+    lo, hi = P.min(axis=0), P.max(axis=0)
+    tall = hi[2] - lo[2]
+    # where a line straight down touches nothing; the hole is the free place farthest from any wall
+    N = 48
+    free = np.zeros((N, N), dtype=bool)
+    xs = lo[0] + (np.arange(N) + 0.5) / N * (hi[0] - lo[0])
+    ys = lo[1] + (np.arange(N) + 0.5) / N * (hi[1] - lo[1])
+    for i in range(N):
+        for j in range(N):
+            free[i, j] = bvh.ray_cast(Vector((xs[i], ys[j], hi[2] + 1.0)), Vector((0, 0, -1)), tall + 2.0)[0] is None
+    if not free.any():
+        raise SystemExit("NO HOLE: nothing passes through this model from top to bottom")
+    wall = np.argwhere(~free)
+    best, c = -1.0, None
+    for i, j in np.argwhere(free):
+        d = min(i + 0.5, j + 0.5, N - i - 0.5, N - j - 0.5)   # the edge of the picture counts as a wall
+        if len(wall):
+            d = min(d, float(np.sqrt(((wall - (i, j)) ** 2).sum(axis=1)).min()))
+        if d > best:
+            best, c = d, Vector((xs[i], ys[j], 0.0))
+    if best < 3.0:
+        raise SystemExit("NO HOLE: the widest way through is only %.0f%% of the prop's width" % (best / N * 200))
+    ANG, LEV = 72, 28
+    for _ in range(3):
+        rim, tight = [], []
+        for k in range(ANG):
+            d = Vector((math.cos(2 * math.pi * k / ANG), math.sin(2 * math.pi * k / ANG), 0.0))
+            hits = []
+            for l in range(LEV):
+                z = lo[2] + (l + 0.5) / LEV * tall
+                h = bvh.ray_cast(Vector((c.x, c.y, z)), d, 10.0)
+                if h[0] is not None:
+                    hits.append((h[3], z))
+            if hits:
+                r = min(h[0] for h in hits)
+                rim.append(c + d * r)
+                tight += [z for q, z in hits if q <= r * 1.06]
+        x0, x1 = min(p.x for p in rim), max(p.x for p in rim)
+        y0, y1 = min(p.y for p in rim), max(p.y for p in rim)
+        c = Vector(((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0.0))
+    a, b, z0 = (x1 - x0) / 2.0, (y1 - y0) / 2.0, sum(tight) / len(tight)
+    print("HOLE %.3f across, %.3f deep, tightest %.3f above the prop's foot; prop %.3f x %.3f x %.3f" % (
+        2 * a, 2 * b, z0 - lo[2], hi[0] - lo[0], hi[1] - lo[1], tall))
 
-# ------------------------------------------------------------------ 3. the pattern
-me.transform(Matrix.Diagonal((1.0 / a, 1.0 / b, 2.0 / (a + b), 1.0)) @ Matrix.Translation((-c.x, -c.y, -z0)))
-me.update()
+    # ------------------------------------------------------------------ 3. the pattern
+    me.transform(Matrix.Diagonal((1.0 / a, 1.0 / b, 2.0 / (a + b), 1.0)) @ Matrix.Translation((-c.x, -c.y, -z0)))
+    me.update()
 
 # ------------------------------------------------------------------ 4. thin it and write it
 # Thinning a Meshy model in place tears its texture to shreds: its picture is cut into thousands
@@ -278,7 +291,7 @@ def shell(nth, nr):
 tri = sum(len(p.vertices) - 2 for p in me.polygons)
 P = points()
 wide = float(np.hypot(P[:, 0], P[:, 1]).max())
-wrap = opts.get("wrap", "shell" if wide > 1.8 else "thin")
+wrap = "thin" if STAND else opts.get("wrap", "shell" if wide > 1.8 else "thin")
 if wrap == "shell" or tri > faces:
     H = M
     if wrap == "shell":
@@ -313,7 +326,7 @@ if wrap == "shell" or tri > faces:
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.006)
         bpy.ops.object.mode_set(mode="OBJECT")
-        lift, reach = 0.04, 0.08
+        lift, reach = (0.02, 0.05) if STAND else (0.04, 0.08)
     size = int(opts.get("tex", "1024"))
     mat = bpy.data.materials.new("prop")
     mat.use_nodes = True
@@ -348,7 +361,7 @@ else:
     for p in me.polygons:
         p.use_smooth = True
 spread = float(opts.get("spread", "1"))
-if spread != 1.0:                            # a skirt that stands out less far, and hangs less low
+if spread != 1.0 and not STAND:                            # a skirt that stands out less far, and hangs less low
     P = points()
     r = np.hypot(P[:, 0], P[:, 1])
     f = np.where(r > 1.0, (1.0 + (r - 1.0) * spread) / np.maximum(r, 1e-9), 1.0)

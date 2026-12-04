@@ -49,21 +49,46 @@ sent to Firebase and nothing counts. You can tap for everyone there. **Exit prac
 
 Four tabs at the bottom:
 
-- **Fight**: the match card. During a night it fits the screen without scrolling; press and hold a corner
-  to declare the winner. **Line-up** adds late arrivals, removes players, swaps corners and ends the night.
+- **Fight**: the match card with one action bar under it. The bar always shows the one thing this phone can do
+  now: check in, **I won** / **I lost** when it is your fight, **Who won?** when you are watching, confirm a loss,
+  vote. Tap a corner for that fighter's card. **Line-up** adds late arrivals, reorders the waiting line, sits a
+  player out and brings them back, removes players, swaps corners and ends the night.
 - **Crew**: everyone's fighter card, rating and rivalries.
-- **Table**: the title belt, standings with ratings, head to head, records and past nights (with their recap picture).
+- **Table**: the title belt, the all-time trophy, standings with ratings, head to head, records and past nights (with their recap picture).
 - **Ringside**: open all week. Set the next date and say who's in, talk trash, call someone out for a grudge
   match (if accepted, it is the first fight of the next night), and predict the next night.
 
 Everything on Table and Ringside is worked out from the match log, so nothing can be edited by hand:
 
-- **Title belt**: the first win ever takes it; after that, whoever beats the holder takes it.
+- **Title belt**: it belongs to the champion of the last finished night and changes hands only when a night
+  ends. A tie at the top goes to whoever won between the tied fighters that night, then to the current holder.
+- **All-time trophy**: whoever leads the all-time table holds it. It stands at their feet in 3D and shows as a
+  small cup next to their name and on their crew photo.
 - **Rating**: everyone starts at 1000; beating someone rated above you moves you more.
 - **Shame gear**: whoever tops a night picks what last place wears until the next night ends.
 - **Predictions**: 3 points for calling who tops the night, 2 for who gets perfected.
 
 A night nobody ended closes itself after five quiet hours (it can be reopened from Ringside for 12 hours).
+
+### How a night runs (from version 4.2)
+
+- **Roll call.** Whoever starts the night is in. Every other fighter taps **I'm in** on their own phone (or
+  **Not tonight**, which takes them off the line-up). No result can be recorded for a fighter who has not checked
+  in. If someone in a corner is not there, anyone can sit them out.
+- **Results need the loser.** **I lost** from the loser's own phone counts at once. Any other report waits, and the
+  two fighters stay on screen, until the loser taps **Yes, I lost** or **No, that's wrong** (which opens a jury
+  vote). Whoever reported it can take it back. If the loser's phone is dead, another checked-in fighter (not the
+  winner) can confirm after 30 seconds.
+- **Ending takes two.** Two checked-in fighters have to ask (one is enough while nothing was played, or when only
+  one fighter is checked in). A new result or **Keep playing** cancels the request.
+- **Sign-off.** When the night ends, every phone shows the final score: champion, belt, trophy, table and last
+  place. The champion picks the shame gear there, and the sign-off comes up once more on every phone when they do.
+- **Sitting out.** A fighter who sits out keeps their place in the night and is skipped; **Back in** puts them at
+  the end of the line.
+- A night keeps the rules of the app version that started it, so everyone should be on the same version before a
+  night starts. Practice mode and a phone without Firebase check everyone in and let one phone tap for all.
+- If the 3D fighters turn into white boxes after the phone slept, the app rebuilds the picture by itself. The menu
+  also has **Reload the app**, and turning 3D off and on does the same.
 Ringside activity is stored next to the nights, under `groups/<crew code>/feed/<year>`; the rules above already cover it.
 
 ## 3D fighters (optional)
@@ -163,8 +188,25 @@ node build-fighter.mjs ../skirt-raw.glb ../fighters/gear/skirt.glb tmp --tex=512
 To add a new worn item, give it a name and a picture in `GEAR` and a label in both languages in `index.html`, and
 a line in `WORN`.
 
+### The all-time trophy
+
+`fighters/gear/trophy.glb` is a gold cup with a fist bursting out of it and an "ALL TIME CHAMPION" plaque. It is
+not worn: the stage stands it on the floor next to whoever leads the all-time table (`CUP` in `fighter3d.js` holds
+its height, 0.8 of a fighter's body). It came from Meshy the same way as the belt: a picture first (9 credits),
+then a textured model from the picture (30 credits), 39 credits a try.
+
+`worn_prop.py --stand` prepares a standing prop: it stands the model up on its foot, makes it one unit tall, turns
+its front forward and thins it. Blender cannot open a file whose full path is longer than 260 characters, and
+Meshy's download folders are long: copy the model to a short path first.
+
+```
+blender --background --python tools/blender/worn_prop.py -- trophy-model.glb trophy-raw.glb --stand --faces=7000 --tex=2048 --shots=check
+cd tools
+node build-fighter.mjs ../trophy-raw.glb ../fighters/gear/trophy.glb tmp --tex=1024
+```
+
 ## Updating the app later
 
-Change the files, bump `VERSION` in `sw.js` (e.g. `fnr-v6`), and upload again.
+Change the files, bump `VERSION` in `sw.js` (now `fnr-v6`, so the next one is `fnr-v7`) and `APP_V` in `index.html`, and upload again.
 Open phones show "A new version is ready" with a **Refresh** button; closed ones pick it up at the next launch.
 The menu shows the version and has **Check for an update**.
