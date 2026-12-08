@@ -524,7 +524,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.2.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.3',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -1646,7 +1646,31 @@ function setTab(x){
   if(x==='ring')markSeen();
   render();$('#main').scrollTop=0;
 }
+// The screen stays on while the Fight tab is open: during a night the phone lies on the table and has to be
+// ready when a fight ends. With no night running it may sleep again after ten minutes without a touch.
+// The phone drops the lock by itself when the app goes to the background, so it is asked for again on return.
+const WAKE_IDLE=10*60e3;
+let wakeLock=null,wakeBusy=false,lastTouch=Date.now();
+function wantAwake(){
+  if(document.hidden||tab!=='fight'||!(nLoaded&&pLoaded))return false;
+  return !!current()||Date.now()-lastTouch<WAKE_IDLE;
+}
+async function syncWake(){
+  if(!('wakeLock' in navigator)||wakeBusy)return;
+  if(wantAwake()){
+    if(wakeLock&&!wakeLock.released)return;
+    wakeBusy=true;
+    try{const w=await navigator.wakeLock.request('screen');wakeLock=w;w.addEventListener('release',()=>{if(wakeLock===w)wakeLock=null;});}
+    catch(e){wakeLock=null;}
+    finally{wakeBusy=false;}
+    if(!wantAwake())syncWake();
+  }else if(wakeLock){const w=wakeLock;wakeLock=null;try{await w.release();}catch(e){}}
+}
+document.addEventListener('pointerdown',()=>{lastTouch=Date.now();syncWake();},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastTouch=Date.now();syncWake();});
+setInterval(syncWake,60000);
 function render(){
+  queueMicrotask(syncWake);
   const gated=mode==='fb'&&!G,ready=nLoaded&&pLoaded;
   document.body.classList.toggle('gated',gated);
   document.body.classList.toggle('loading',!ready&&!gated);

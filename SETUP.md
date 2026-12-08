@@ -51,7 +51,8 @@ Four tabs at the bottom:
 
 - **Fight**: the match card with one action bar under it. The bar always shows the one thing this phone can do
   now: check in, **I won** / **I lost** when it is your fight, **Who won?** when you are watching, confirm a loss,
-  vote. Tap a corner for that fighter's card. **Line-up** adds late arrivals, reorders the waiting line, sits a
+  vote. Tap a corner for that fighter's card. The screen stays on while this tab is open (with no night running,
+  it may sleep again after ten minutes without a touch). **Line-up** adds late arrivals, reorders the waiting line, sits a
   player out and brings them back, removes players, swaps corners and ends the night.
 - **Crew**: everyone's fighter card, rating and rivalries.
 - **Table**: the title belt, the all-time trophy, standings with ratings, head to head, records and past nights (with their recap picture).
@@ -207,6 +208,6 @@ node build-fighter.mjs ../trophy-raw.glb ../fighters/gear/trophy.glb tmp --tex=1
 
 ## Updating the app later
 
-Change the files, bump `VERSION` in `sw.js` (now `fnr-v7`, so the next one is `fnr-v8`) and `APP_V` in `index.html`, and upload again.
+Change the files, bump `VERSION` in `sw.js` (now `fnr-v8`, so the next one is `fnr-v9`) and `APP_V` in `index.html`, and upload again.
 Open phones show "A new version is ready" with a **Refresh** button; closed ones pick it up at the next launch.
 The menu shows the version and has **Check for an update**.
