@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-11, version 4.3 live, version 4.4 ready and waiting for the owner's go-ahead. Keep this file current: see "Keeping this file current" at the end.
+Last updated: 2026-12-11, version 4.4 live. Keep this file current: see "Keeping this file current" at the end.
 
 Fight Night Referee is a winner-stays scoreboard for a weekly Tekken night with four friends: Avsha (the owner),
 Kiko, Idan and Tal. It is an installable web app in English and Hebrew. The point is a count nobody can dispute
@@ -49,13 +49,11 @@ The app files:
 
 ## Current state
 
-Version 4.3 (`fnr-v8`) is live. Version 4.4 (`fnr-v9` in `sw.js`, `APP_V='4.4'` in `index.html`) is on the branch
-`v4.4-first-night-feedback` and is not on `main` yet: it goes out when the owner says so. When it does, put the
-date in the table and change this paragraph.
+Version 4.4 (`fnr-v9` in `sw.js`, `APP_V='4.4'` in `index.html`) is live.
 
 | Version | Date | What changed |
 |---|---|---|
-| 4.4 | not out yet | After the first real night. The winner throws a punch or a kick, the loser goes down as it lands, then the winner celebrates. Fighting stances for Kiko and Idan. "This is me" is gone from other fighters' cards; the menu says whose phone it is, with a Change button. |
+| 4.4 | 2026-12-11 | After the first real night. The winner throws a punch or a kick, the loser goes down as it lands, then the winner celebrates. Fighting stances for Kiko and Idan. "This is me" is gone from other fighters' cards; the menu says whose phone it is, with a Change button. |
 | 4.3 | 2026-12-08 | The screen stays on while the Fight tab is open. With no night running it sleeps after ten idle minutes. |
 | 4.2.1 | 2026-12-05 | The tab bar stays on screen when a phone reports a taller page than it shows (`fitApp()`). |
 | 4.2 | 2026-12-05 | Roll call. The loser confirms results. Two fighters must ask to end a night. Sign-off on every phone. One action bar on the Fight tab. Line-up reorder and sit-out. Belt passes only when a night ends. All-time trophy. 3D recovers after the phone sleeps. |
