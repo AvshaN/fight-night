@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-10, version 4.3 live. Keep this file current: see "Keeping this file current" at the end.
+Last updated: 2026-12-11, version 4.3 live, version 4.4 ready and waiting for the owner's go-ahead. Keep this file current: see "Keeping this file current" at the end.
 
 Fight Night Referee is a winner-stays scoreboard for a weekly Tekken night with four friends: Avsha (the owner),
 Kiko, Idan and Tal. It is an installable web app in English and Hebrew. The point is a count nobody can dispute
@@ -49,10 +49,13 @@ The app files:
 
 ## Current state
 
-Version 4.3 (`fnr-v8` in `sw.js`, `APP_V='4.3'` in `index.html`) is live.
+Version 4.3 (`fnr-v8`) is live. Version 4.4 (`fnr-v9` in `sw.js`, `APP_V='4.4'` in `index.html`) is on the branch
+`v4.4-first-night-feedback` and is not on `main` yet: it goes out when the owner says so. When it does, put the
+date in the table and change this paragraph.
 
 | Version | Date | What changed |
 |---|---|---|
+| 4.4 | not out yet | After the first real night. The winner throws a punch or a kick, the loser goes down as it lands, then the winner celebrates. Fighting stances for Kiko and Idan. "This is me" is gone from other fighters' cards; the menu says whose phone it is, with a Change button. |
 | 4.3 | 2026-12-08 | The screen stays on while the Fight tab is open. With no night running it sleeps after ten idle minutes. |
 | 4.2.1 | 2026-12-05 | The tab bar stays on screen when a phone reports a taller page than it shows (`fitApp()`). |
 | 4.2 | 2026-12-05 | Roll call. The loser confirms results. Two fighters must ask to end a night. Sign-off on every phone. One action bar on the Fight tab. Line-up reorder and sit-out. Belt passes only when a night ends. All-time trophy. 3D recovers after the phone sleeps. |
@@ -62,8 +65,13 @@ Version 4.3 (`fnr-v8` in `sw.js`, `APP_V='4.3'` in `index.html`) is live.
 
 ## Not confirmed yet
 
+The first real night has been played. The owner, on 2026-12-11: "the app was a success (at least for most)".
+Which of the items below held on the night has not been said yet, so they stay here until it is.
+
 These were checked in the preview and with `tools/check-rules.mjs`, but not yet on real phones:
 
+- The 4.4 strikes on a real phone: that the punch or kick, the knockdown and the win move run smoothly one after
+  the other, also on the older phones. In the preview each strike was checked from both corners.
 - A real night under the 4.2 rules: own-phone check-in, loser-only confirmation, a witness confirming after
   30 seconds, two-phone end votes, the sign-off appearing on every phone.
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
@@ -93,6 +101,18 @@ Do not change these without asking the owner:
   - Moves come from Mixamo, not Meshy's animation library. The Meshy moves bent the back and left open, flat hands
     that looked like six fingers.
   - Before showing a fighter, check the hands (about 12% of body height) and the fingers.
+  - Stances are fighting stances. The crew rejected the two football stances of 4.3: Kiko's "feet crooked
+    inwards" (he asked for "a more fighter oriented one"), and Idan's, which he called "a hunchback".
+  - A result is a strike: "punch/kick animations that trigger when clicking the 'I win/lose' buttons, in sync with
+    the knocked to the ground animation". The owner chose the moves: Avsha a hook, Kiko a roundhouse kick, Idan a
+    side kick, Tal a capoeira kick.
+- **Whose phone.** Once every fighter has their own profile, the cards of the other fighters do not offer "This is
+  me" any more ("which isn't necessary now that each have his correct profile"). Changing whose phone it is lives
+  in the menu.
+- **Asked for, not decided yet** (first night): Tal wants the Tekken character each fighter played to be logged
+  (they play on random). The owner fears one more thing to tap: "they needed many reminders after each match to
+  click win/lose". The owner would also like something that shows off the new, powerful PC. Proposals were made
+  on 2026-12-11; nothing is agreed.
 - **Props.** Worn and standing props (belt, shame gear, trophy) are real Meshy models fitted to the body, not shapes
   drawn in code. The owner likes showpiece props big and dramatic.
 - **Paid work.** Every paid Meshy run needs the owner's explicit yes in chat, after being told the price:

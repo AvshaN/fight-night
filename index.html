@@ -524,7 +524,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.3',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.4',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -599,7 +599,7 @@ en:{
   thT:['#','Player','W','L','Win %','Perf','Form'],thA:['#','Player','Rating','Nights','W','L','Win %','Perf','Top'],pastH:'Nights',tonightTag:' (tonight)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p} perfect${p>1?'s':''}`:''} · top: ${top} (${n})`,
   h2hEmpty:'Fills in after the first match.',formAria:'Last results',noTagline:'No tagline yet',mainLbl:'Main',youBadge:'You',
   cardThis:'This is you',cTonight:'Tonight',cAll:'All time',cWin:'Win %',cBest:'Best run',cPd:'Perfects dealt',cPt:'Times perfected',cNights:'Nights won',cTaunts:'Taunts sent / got',
-  nemesis:'Nemesis',noNemesis:'No nemesis yet.',victim:'Favourite victim',tauntX:p=>`Taunt ${p}`,thisIsMe:'This is me',editProfile:'Edit profile',
+  nemesis:'Nemesis',noNemesis:'No nemesis yet.',victim:'Favourite victim',tauntX:p=>`Taunt ${p}`,editProfile:'Edit profile',
   editH:p=>`Edit ${p}`,changePhoto:'Change photo',addPhoto:'Add photo',remove:'Remove',nameLbl:'Name',tagLbl:'Tagline',tagPh:'Never blocks. Never apologises.',mainCharLbl:'Main character',mainPh:'Who you always pick',colourLbl:'Colour',save:'Save',
   trashH:'Talk trash',trashFrom:p=>`From ${p}. `,trashNote:'Shows up on every screen and stays in the log forever.',yourLine:'Your line',linePh:'Say it with your chest',send:'Send',
   presets:['Sit down, {to}.','Pass the controller, {to}. Gently.','{to}, that was a tutorial-level performance.','Is your controller even plugged in, {to}?','Next time try pressing buttons, {to}.',"I'd say GG, {to}, but it wasn't.",'{to}, the back of the line is that way.','Somebody check on {to}.','{to}, practice mode is free, you know.','Was that a strategy, {to}, or a cry for help?'],
@@ -611,7 +611,7 @@ en:{
   stRed:'Red corner',stBlue:'Blue corner',stLine:q=>q===1?'Next up':`#${q} in line`,removeBtn:'Remove',
   setupViewOnly:'View only on this phone.',setupPick2:'Pick at least two players.',setupM1:(a,b)=>`Match 1: ${a} vs ${b}.`,setupThen:x=>` Then ${x}.`,noPlayers:'No players yet. Add everyone who is here tonight.',
   tabFight:'Fight',tabCrew:'Crew',tabTable:'Table',tabRing:'Ringside',tabsAria:'Sections',
-  menuH:'Menu',mLang:'Language',mAnn:'Announcer',mAnnNote:'Reads results and taunts out loud',m3d:'3D fighters',m3dNote:'Fighters with a 3D model stand in their corners',on:'On',off:'Off',mInvite:'Invite the crew',mVersion:v=>`Version ${v}`,mCheck:'Check for an update',tChecking:'Checking…',tUpToDate:'You have the latest version.',
+  menuH:'Menu',mLang:'Language',mWho:p=>`This phone is ${p}`,changeBtn:'Change',mAnn:'Announcer',mAnnNote:'Reads results and taunts out loud',m3d:'3D fighters',m3dNote:'Fighters with a 3D model stand in their corners',on:'On',off:'Off',mInvite:'Invite the crew',mVersion:v=>`Version ${v}`,mCheck:'Check for an update',tChecking:'Checking…',tUpToDate:'You have the latest version.',
   updTitle:'A new version is ready.',updBtn:'Refresh',
   lineupBtn:'Line-up',tAutoEnded:'The last night was left open, so it was closed.',resume:'Reopen',tResumed:'Night reopened.',
   beltH:'Title belt',beltVacant:'Vacant',beltVacantNote:'Whoever tops the first finished night takes it.',beltSince:(d,k)=>`Champion since ${d} · ${k===1?'1 defence':k+' defences'}`,beltTag:'Champion',beltHist:'Reigns',reignLine:(d,k)=>`${d} · ${k===1?'1 defence':k+' defences'}`,reignNow:'now',
@@ -704,7 +704,7 @@ he:{
   thT:['#','שחקן','נ׳','ה׳','% ניצחון','פרפקט','כושר'],thA:['#','שחקן','דירוג','ערבים','נ׳','ה׳','% ניצחון','פרפקט','מקום 1'],pastH:'ערבים',tonightTag:' (הערב)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p===1?'פרפקט אחד':p+' פרפקטים'}`:''} · בראש: ${top} (${n})`,
   h2hEmpty:'יתמלא אחרי הקרב הראשון.',formAria:'תוצאות אחרונות',noTagline:'אין עדיין סלוגן',mainLbl:'דמות קבועה',youBadge:'אני',
   cardThis:'זה אני',cTonight:'הערב',cAll:'כל הזמנים',cWin:'% ניצחון',cBest:'הרצף הטוב',cPd:'פרפקטים בעד',cPt:'פרפקטים נגד',cNights:'ערבים במקום 1',cTaunts:'עקיצות: נשלחו / התקבלו',
-  nemesis:'האויב המושבע',noNemesis:'אין עדיין אויב מושבע.',victim:'הקורבן האהוב',tauntX:p=>`לעקוץ את ${p}`,thisIsMe:'זה אני',editProfile:'עריכת פרופיל',
+  nemesis:'האויב המושבע',noNemesis:'אין עדיין אויב מושבע.',victim:'הקורבן האהוב',tauntX:p=>`לעקוץ את ${p}`,editProfile:'עריכת פרופיל',
   editH:p=>`עריכת ${p}`,changePhoto:'החלפת תמונה',addPhoto:'הוספת תמונה',remove:'הסרה',nameLbl:'שם',tagLbl:'סלוגן',tagPh:'בלי הגנה. בלי התנצלויות.',mainCharLbl:'דמות קבועה',mainPh:'הדמות שתמיד נבחרת',colourLbl:'צבע',save:'שמירה',
   trashH:'עקיצה',trashFrom:p=>`מאת ${p}. `,trashNote:'מופיע בכל המסכים ונשאר ביומן לתמיד.',yourLine:'המשפט שלך',linePh:'בלי לגמגם',send:'שליחה',
   presets:['{to}, השלט עובר הלאה. בעדינות.','{to}, זה היה ברמת מדריך למתחילים.','{to}, השלט בכלל מחובר?','{to}, טיפ: יש כפתורים. מותר ללחוץ.','GG, {to}? לא ממש.','{to}, סוף התור משם.','שמישהו יבדוק מה שלום {to}.','{to}, אולי ננסה מצב אימון?','{to}, זו הייתה אסטרטגיה או קריאה לעזרה?','{to}, מצב אימון זה בחינם.'],
@@ -716,7 +716,7 @@ he:{
   stRed:'פינה אדומה',stBlue:'פינה כחולה',stLine:q=>`מקום ${q} בתור`,removeBtn:'הסרה',
   setupViewOnly:'בטלפון הזה יש רק צפייה.',setupPick2:'בחרו לפחות שני שחקנים.',setupM1:(a,b)=>`קרב 1: ${a} מול ${b}.`,setupThen:x=>` אחריהם: ${x}.`,noPlayers:'אין עדיין שחקנים. הוסיפו את כל מי שכאן הערב.',
   tabFight:'קרב',tabCrew:'החבר׳ה',tabTable:'טבלה',tabRing:'היציע',tabsAria:'מסכים',
-  menuH:'תפריט',mLang:'שפה',mAnn:'כרוז',mAnnNote:'מקריא תוצאות ועקיצות בקול',m3d:'לוחמים בתלת־ממד',m3dNote:'מי שיש לו דמות תלת־ממד עומד בפינה שלו',on:'פועל',off:'כבוי',mInvite:'הזמנת החבר׳ה',mVersion:v=>`גרסה ${v}`,mCheck:'בדיקת עדכון',tChecking:'בודקים…',tUpToDate:'זו הגרסה האחרונה.',
+  menuH:'תפריט',mLang:'שפה',mWho:p=>`הטלפון הזה של ${p}`,changeBtn:'החלפה',mAnn:'כרוז',mAnnNote:'מקריא תוצאות ועקיצות בקול',m3d:'לוחמים בתלת־ממד',m3dNote:'מי שיש לו דמות תלת־ממד עומד בפינה שלו',on:'פועל',off:'כבוי',mInvite:'הזמנת החבר׳ה',mVersion:v=>`גרסה ${v}`,mCheck:'בדיקת עדכון',tChecking:'בודקים…',tUpToDate:'זו הגרסה האחרונה.',
   updTitle:'יש גרסה חדשה.',updBtn:'רענון',
   lineupBtn:'התור',tAutoEnded:'הערב הקודם נשאר פתוח, אז הוא נסגר.',resume:'פתיחה מחדש',tResumed:'הערב נפתח מחדש.',
   beltH:'חגורת האליפות',beltVacant:'פנויה',beltVacantNote:'מי שמסיים במקום הראשון את הערב הראשון זוכה בה.',beltSince:(d,k)=>`אלוף מאז ${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,beltTag:'אלוף',beltHist:'תקופות אליפות',reignLine:(d,k)=>`${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,reignNow:'עכשיו',
@@ -1760,7 +1760,7 @@ function openCard(pid){
   <div class="pstats">${stat('cTonight',r&&(r.w+r.l)?sc(r.w,r.l):'–')}${stat('cAll',sc(a.w,a.l))}${stat('cWin',pct(a))}${R.n?stat('cRating',Math.round(R.r))+stat('cPeak',Math.round(R.peak)):''}${stat('cBest',a.best)}${stat('cPd',a.pd)}${stat('cPt',a.pt)}${stat('cNights',a.top)}${stat('cReigns',reigns)}${stat('cCalls',`${cs.w} / ${cs.l}`)}${pu?stat('cPundit',pu.pts):''}${stat('cTaunts',`${a.ts} / ${a.tr}`)}</div>
   <p>${nem?`${esc(t('nemesis'))}: <b>${esc(nm(nem.id))}</b> (${sc(nem.w,nem.l)})`:esc(t('noNemesis'))}${vic?` · ${esc(t('victim'))}: <b>${esc(nm(vic.id))}</b> (${sc(vic.w,vic.l)})`:''}</p>
   ${p.pinResetAt?`<p class="note">${esc(t('pinResetNote',nm(p.pinResetBy),day(new Date(p.pinResetAt).toISOString())+' '+hhmm(p.pinResetAt)))}</p>`:''}
-  <div class="actions">${!readOnly&&pid!==mp?`<button type="button" class="primary" data-act="trash" data-to="${esc(pid)}">${esc(t('tauntX',p.name))}</button><button type="button" class="ghost" data-act="callout" data-to="${esc(pid)}">${esc(t('calloutX',p.name))}</button>`:''}${!readOnly&&pid!==mp?`<button type="button" class="ghost" data-act="claimp" data-p="${esc(pid)}">${esc(t('thisIsMe'))}</button>`:''}${canEditProfile(p)?`<button type="button" class="ghost" data-act="edit" data-p="${esc(pid)}">${esc(t('editProfile'))}</button>`:''}${canReset?`<button type="button" class="ghost danger" data-act="resetpin" data-p="${esc(pid)}">${esc(armed('reset:'+pid)?t('resetArm'):t('resetPin'))}</button>`:''}</div>`);
+  <div class="actions">${!readOnly&&pid!==mp?`<button type="button" class="primary" data-act="trash" data-to="${esc(pid)}">${esc(t('tauntX',p.name))}</button><button type="button" class="ghost" data-act="callout" data-to="${esc(pid)}">${esc(t('calloutX',p.name))}</button>`:''}${canEditProfile(p)?`<button type="button" class="ghost" data-act="edit" data-p="${esc(pid)}">${esc(t('editProfile'))}</button>`:''}${canReset?`<button type="button" class="ghost danger" data-act="resetpin" data-p="${esc(pid)}">${esc(armed('reset:'+pid)?t('resetArm'):t('resetPin'))}</button>`:''}</div>`);
   if(hero)mountHero(pid,LG);
 }
 function openEdit(pid){
@@ -1812,8 +1812,10 @@ function openInvite(){
 function openMenu(){
   const row=(a,b,ctl)=>`<div class="mrow"><div><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</div>${ctl}</div>`;
   const tog=(act,on)=>`<button type="button" class="mini${on?' hot':''}" data-act="${act}" aria-pressed="${on}">${esc(on?t('on'):t('off'))}</button>`;
+  const mp=myPid();
   openSheet({type:'menu'},`<h3>${esc(t('menuH'))}</h3>
   ${mode==='fb'&&G?row(t('mInvite'),t('crewCode')+' '+fmtCode(G),`<button type="button" class="mini hot" data-act="invite">${esc(t('inviteBtn'))}</button>`):''}
+  ${mp&&!readOnly?row(t('mWho',nm(mp)),'',`<button type="button" class="mini" data-act="who">${esc(t('changeBtn'))}</button>`):''}
   ${row(t('mLang'),'',`<button type="button" class="mini" data-act="lang" lang="${lang==='he'?'en':'he'}">${esc(t('langBtn'))}</button>`)}
   ${hasSpeech?row(t('mAnn'),t('mAnnNote'),tog('ann',annOn)):''}
   ${Object.keys(FIGHTERS).length?row(t('m3d'),t('m3dNote'),tog('3d',use3d)):''}
@@ -1985,7 +1987,7 @@ const has3d=p=>!!(p&&FIGHTERS[p]&&FIGHTERS[p].glb);
 function spec3d(p,LG,s){
   if(!p)return null;
   const f=FIGHTERS[p]||{},pl=players[p]||{},g=wears(p,LG),r=s&&s.rec[p];
-  return{id:p,glb:f.glb||'',clips:f.clips||null,turn:f.turn||0,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,cup:LG.trophy.holder===p,gear:g?GEAR[g]:'',gearKey:g||'',fire:!!(r&&r.cur>=3)};
+  return{id:p,glb:f.glb||'',clips:f.clips||null,turn:f.turn||0,hit:f.hit||0,reach:f.reach||0,side:f.side||0,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,cup:LG.trophy.holder===p,gear:g?GEAR[g]:'',gearKey:g||'',fire:!!(r&&r.cur>=3)};
 }
 // A phone that slept can come back with the 3D picture gone for good (blank boxes where the fighters stood).
 // The stage reports that, and it is thrown away and built again on a fresh canvas. If it keeps happening, the photos take over.
@@ -2018,7 +2020,7 @@ function sync3d(n,s,LG){
   cv.hidden=false;st3d.pause(false);
   st3d.set('l',spec3d(a,LG,s));st3d.set('r',spec3d(b,LG,s));
 }
-function winFx(m){if(st3d&&!$('#stage').hidden){st3d.react(m.side===1?'l':'r','win');st3d.react(m.side===1?'r':'l','lose');}}
+function winFx(m){if(st3d&&!$('#stage').hidden)st3d.ko(m.side===1?'l':'r',m.side===1?'r':'l');}
 function mountHero(pid,LG){
   const cv=$('#hero');if(!cv)return;
   import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'solo',onLost:lostHero})).then(x=>{
@@ -2153,6 +2155,7 @@ $('#panel').addEventListener('click',async e=>{
   else if(a==='3d'){use3d=!use3d;LS.set('fnr.3d',use3d?'1':'0');healT=[];if(!use3d)drop3d();render();openMenu();}
   else if(a==='reload')location.reload();
   else if(a==='invite')openInvite();
+  else if(a==='who')openClaim();
   else if(a==='practice')enterPractice();
   else if(a==='checkupd')checkUpdate();
   else if(a==='swap'){const s=fold(current());push(x=>x.p1!==s.p1||x.p2!==s.p2?t('tMatchChanged'):'',{k:'swap',p1:s.p1,p2:s.p2},t('tSwapped'),true);}

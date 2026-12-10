@@ -9,6 +9,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const H = 1.7;                      // every fighter is scaled to this height
 const DISC = .36, DISC_Y = 1.3;      // the round photo shown for a fighter without a model
 const HOLD = 3.2;                   // seconds a win / lose reaction stays on screen
+const TURN = .8;                    // how far a fighter in a corner is turned towards the other one
+// A strike is aimed: the winner steps and turns so that the fist or foot is seen on the loser as it lands.
+const FACE = .32, AWAY = .3;        // the most a striker turns further towards the loser, and away (a long kick in a narrow picture)
+const FWD = .5, BACK = .15;         // the most a striker steps towards the loser, and back, in metres
+const GAP = .15;                    // the strike lands this far short of the middle of the loser
+const LEAD = .1;                    // the knockdown starts this long before the strike is at its furthest
 const loader = new GLTFLoader(), files = new Map();
 const load = url => {
   let p = files.get(url);
@@ -19,7 +25,8 @@ const load = url => {
 const CLIP = {
   idle: /idle|stand|breath|stance/i,
   win: /win|victory|cheer|celebrat|dance|thumb|flex/i,
-  lose: /lose|defeat|death|dying|die|knock|fall|sad/i
+  lose: /lose|defeat|death|dying|die|knock|fall|sad/i,
+  strike: /strike|attack|punch|kick/i
 };
 const isFile = v => typeof v === 'string' && /\.glb($|\?)/i.test(v);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,16 +118,32 @@ export function createStage(canvas, opt = {}) {
 
   const slots = {}, v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
   let raf = 0, lastMs = 0, clock = 0, paused = false, dead = false, gone = false, need = 0, yaw = 0, auto = true, drag = null, W = 2.4;
+  let camY = 1, camZ = 5, shake = 0;
+  const home = s => s.name === 'l' ? -W * .25 : s.name === 'r' ? W * .25 : 0;   // where a fighter stands
+  // How far to step (towards the loser) and how far to turn, for a strike that lands reach metres in front of the
+  // fighter and side metres to their left: seen from the camera, it is then on the loser. dir: 1 from the left corner.
+  function aim(s, dir) {
+    const sp = s.spec, r = sp.reach > 0 ? sp.reach : .9, sd = sp.side || 0, x0 = home(s), goal = -x0 - dir * GAP;
+    let best = null;
+    for (let th = TURN + FACE; th >= TURN - AWAY - 1e-6; th -= .03) {
+      const f = dir * th, z = r * Math.cos(f) - sd * Math.sin(f);
+      const need = dir * (goal * (camZ - z) / camZ - x0 - sd * Math.cos(f) - r * Math.sin(f));
+      const step = Math.max(-BACK, Math.min(FWD, need)), off = Math.abs(need - step);
+      if (!best || off < best.off - 1e-4) best = { step, turn: th - TURN, off };
+      if (off < 1e-4) break;
+    }
+    return best;
+  }
   const kick = (n = 4) => { need = Math.max(need, n); if (!raf && !paused && !dead && !gone) raf = requestAnimationFrame(frame); };
 
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     R.setSize(w, h, false); cam.aspect = w / h;
     const view = solo ? 2.25 : 2.35, mid = solo ? .93 : 1.0, d = view / 2 / Math.tan(cam.fov * Math.PI / 360);
+    camY = mid; camZ = d;
     cam.position.set(0, mid, d); cam.lookAt(0, mid, 0); cam.updateProjectionMatrix();
     W = view * cam.aspect;
-    if (slots.l) slots.l.g.position.x = -W * .25;
-    if (slots.r) slots.r.g.position.x = W * .25;
+    for (const k in slots) slots[k].g.position.x = home(slots[k]);
     kick();
   }
   const ro = new ResizeObserver(layout); ro.observe(canvas);
@@ -130,7 +153,7 @@ export function createStage(canvas, opt = {}) {
     const g = new THREE.Group(), pose = new THREE.Group(); g.add(pose); scene.add(g);
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = .004; shadow.visible = false; g.add(shadow);
-    s = slots[name] = { name, g, pose, shadow, spec: null, key: '', ticket: 0, body: null, model: null, disc: null, mixer: null, acts: {}, cur: null, hips: null, head: null, girth: null, belt: null, worn: null, gear: null, gearCh: '', fire: null, cup: null, react: '', t0: 0, until: 0, next: undefined, born: 0 };
+    s = slots[name] = { name, g, pose, shadow, spec: null, key: '', ticket: 0, body: null, model: null, disc: null, mixer: null, acts: {}, cur: null, hips: null, head: null, girth: null, belt: null, worn: null, gear: null, gearCh: '', fire: null, cup: null, react: '', t0: 0, until: 0, wait: 0, strike: null, next: undefined, born: 0 };
     layout(); return s;
   }
 
@@ -162,14 +185,14 @@ export function createStage(canvas, opt = {}) {
       }
     });
     s.body = turn; s.model = model; s.pose.add(turn);
-    s.g.rotation.y = solo ? yaw : s.name === 'l' ? .8 : -.8;
+    s.g.rotation.y = solo ? yaw : s.name === 'l' ? TURN : -TURN;
     // how the hips sit at rest, so the belt can turn and tip with them later
     s.hips0 = null;
     if (s.hips) { s.g.updateMatrixWorld(true); s.g.getWorldQuaternion(q2).invert(); s.hips0 = s.hips.getWorldQuaternion(new THREE.Quaternion()).premultiply(q2).invert(); }
     s.girth = s.hips ? girth(s) : null;
     s.mixer = new THREE.AnimationMixer(model);
     const clips = gltf.animations || [], want = spec.clips || {}, my = s.ticket;
-    for (const key of ['idle', 'win', 'lose']) {
+    for (const key of ['idle', 'win', 'lose', 'strike']) {
       const w = want[key];
       if (isFile(w)) { load(w).then(x => { if (s.ticket === my && !dead && x.animations[0]) { act(s, key, x.animations[0]); if (key === 'idle' && !s.react) play(s, 'idle'); kick(); } }).catch(() => {}); continue; }
       const clip = (w && clips.find(a => a.name === w)) || clips.find(a => CLIP[key].test(a.name)) || (key === 'idle' && clips.length === 1 && !isFile(want.idle) ? clips[0] : null);
@@ -216,7 +239,7 @@ export function createStage(canvas, opt = {}) {
   }
   function act(s, key, clip) {
     const a = s.mixer.clipAction(clip); s.acts[key] = a;
-    if (key === 'lose') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (key === 'lose' || key === 'strike') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
     // a win move is not cut off half way through a repeat: it plays as many whole times as fit, then holds its last pose
     else if (key === 'win') { a.setLoop(THREE.LoopRepeat, Math.max(1, Math.floor(HOLD / clip.duration))); a.clampWhenFinished = true; }
     return a;
@@ -275,14 +298,27 @@ export function createStage(canvas, opt = {}) {
   function pose(s, now) {
     const t = clock - s.born, p = s.pose; let y = 0, rx = 0, rz = 0, sc = 1;
     const clip = k => !!(s.model && s.acts[k]);
-    if (s.react === 'win' && !clip('win')) { const u = now - s.t0; y = Math.abs(Math.sin(u * 7)) * (s.model ? .2 : .16); rz = Math.sin(u * 14) * .07; }
-    else if (s.react === 'lose' && !clip('lose')) {
+    const live = s.react && now >= s.t0;   // a loser waits for the strike to land, a winner celebrates once the strike is over
+    if (live && s.react === 'win' && !clip('win')) { const u = now - s.t0; y = Math.abs(Math.sin(u * 7)) * (s.model ? .2 : .16); rz = Math.sin(u * 14) * .07; }
+    else if (live && s.react === 'lose' && !clip('lose')) {
       const u = Math.min(1, (now - s.t0) / .65), e = u * u * (3 - 2 * u);
       if (s.model) { rx = -e * 1.5; y = e * .06; } else { rz = (s.name === 'r' ? -1 : 1) * e * .7; y = -e * .32; sc = 1 - e * .12; }
     }
-    else if (!s.react && !clip('idle')) { y = Math.sin(t * 2.2) * .012; sc = 1 + Math.sin(t * 2.2) * .01; rz = Math.sin(t * 1.1) * .012; }
+    else if (!live && !clip('idle')) { y = Math.sin(t * 2.2) * .012; sc = 1 + Math.sin(t * 2.2) * .01; rz = Math.sin(t * 1.1) * .012; }
     sc *= .82 + .18 * easeBack(Math.min(1, t / .32));
     p.position.y = y; p.rotation.x = rx; p.rotation.z = rz; p.scale.setScalar(sc);
+    if (!solo) {
+      // a striker steps towards the other corner and turns to face it, and is back in place when the strike is over
+      let step = 0, face = 0;
+      const k = s.strike;
+      if (k) {
+        const u = (now - k.t) / k.len;
+        if (u >= 1 || !s.model) s.strike = null;
+        else { const e = Math.max(0, u < k.at ? u / k.at : (1 - u) / (1 - k.at)), m = e * e * (3 - 2 * e); step = k.step * m; face = k.turn * m; }
+      }
+      s.g.position.x = home(s) + step;
+      if (s.model) s.g.rotation.y = (s.name === 'l' ? TURN : -TURN) + face;
+    }
     if (s.model && (s.belt || s.worn || s.gear)) {
       s.g.updateMatrixWorld(true);
       if ((s.belt || s.worn) && s.hips && s.hips0) {
@@ -301,8 +337,8 @@ export function createStage(canvas, opt = {}) {
       // on the floor, on the side of the fighter that faces the middle of the picture; under the round photo when there is no model
       const side = s.name === 'l' ? 1 : s.name === 'r' ? -1 : 0, o = s.cup;
       if (solo) { o.position.set(Math.min(.7, W / 2 - .26), 0, .15); o.rotation.y = -.3; o.scale.setScalar(CUP.h); }
-      else if (s.model) { o.position.set(s.g.position.x + side * .47, 0, .34); o.rotation.y = -side * .22; o.scale.setScalar(CUP.h); }
-      else { o.position.set(s.g.position.x, 0, .1); o.rotation.y = 0; o.scale.setScalar(CUP.h * .86); }
+      else if (s.model) { o.position.set(home(s) + side * .47, 0, .34); o.rotation.y = -side * .22; o.scale.setScalar(CUP.h); }
+      else { o.position.set(home(s), 0, .1); o.rotation.y = 0; o.scale.setScalar(CUP.h * .86); }
     }
   }
 
@@ -316,6 +352,7 @@ export function createStage(canvas, opt = {}) {
     need--; clock += dt;
     for (const k in slots) {
       const s = slots[k];
+      if (s.wait && now >= s.wait) { s.wait = 0; play(s, s.react, .1); }   // the strike lands (the loser), or is over (the winner)
       if (s.react && now > s.until) {
         s.react = '';
         if (s.next !== undefined) { const n = s.next; s.next = undefined; apply(s, n); }
@@ -325,6 +362,12 @@ export function createStage(canvas, opt = {}) {
       pose(s, now);
     }
     if (solo && slots.c) { if (auto && !calm) yaw += dt * .45; if (slots.c.model) slots.c.g.rotation.y = yaw; }
+    if (shake) {
+      // the picture jolts as a strike lands
+      const q = now - shake, a = .03 * (1 - q / .3);
+      if (q > .3) { shake = 0; cam.position.set(0, camY, camZ); }
+      else if (q >= 0) cam.position.set(a * Math.sin(q * 80), camY + a * Math.cos(q * 67), camZ);
+    }
     R.render(scene, cam);
   }
 
@@ -343,8 +386,15 @@ export function createStage(canvas, opt = {}) {
   });
   layout(); kick(10);
 
+  function react(name, kind) {
+    const s = slots[name]; if (!s || !s.spec) return;
+    s.react = kind; s.t0 = performance.now() / 1000; s.until = s.t0 + HOLD; s.wait = 0; s.strike = null; s.next = undefined;
+    play(s, kind, .15); kick(120);
+  }
+
   return {
-    // spec: {id, glb, clips, turn, photo, color, initial, belt, cup, gear, gearKey, fire} or null for an empty corner
+    // spec: {id, glb, clips, turn, hit, reach, side, photo, color, initial, belt, cup, gear, gearKey, fire} or null for an empty corner
+    // (hit: seconds into the fighter's strike at which it lands; reach, side: where, in metres in front of the fighter and to their left)
     // (gear is the picture of the shame gear, gearKey its name: gear named in WORN is worn, the rest is shown as the picture)
     set(name, spec) {
       const s = slot(name);
@@ -352,10 +402,19 @@ export function createStage(canvas, opt = {}) {
       if (s.react && !same) { s.next = spec; return; }   // let the loser finish falling before the next one walks in
       apply(s, spec);
     },
-    react(name, kind) {
-      const s = slots[name]; if (!s || !s.spec) return;
-      s.react = kind; s.t0 = performance.now() / 1000; s.until = s.t0 + HOLD; s.next = undefined;
-      play(s, kind, .15); kick(120);
+    react,
+    // A result: the winner strikes, the loser goes down as the strike lands, and then the winner celebrates.
+    // Both react at once, as react() has them do, when the winner's model has no strike or the phone asks for less motion.
+    ko(w, l) {
+      const a = slots[w], b = slots[l], st = a && a.spec && a.model && !still.matches ? a.acts.strike : null;
+      if (!st) { react(w, 'win'); react(l, 'lose'); return; }
+      const now = performance.now() / 1000, len = st.getClip().duration, sp = a.spec, dir = w === 'l' ? 1 : -1;
+      const hit = Math.min(len * .9, sp.hit > 0 ? sp.hit : len * .45), there = !!(b && b.spec), to = there ? aim(a, dir) : { step: 0, turn: 0 };
+      a.react = 'win'; a.t0 = a.wait = now + len - .2; a.until = a.t0 + HOLD; a.next = undefined;
+      a.strike = { t: now, len, at: hit / len, step: dir * to.step, turn: dir * to.turn };
+      play(a, 'strike', .12);
+      if (there) { b.react = 'lose'; b.t0 = b.wait = now + hit - LEAD; b.until = b.t0 + HOLD; b.strike = null; b.next = undefined; shake = now + hit; }
+      kick(180);
     },
     pause(b) { paused = !!b; if (!paused) { lastMs = 0; kick(); } },
     lost() { if (dead) return false; if (gone) return true; try { return R.getContext().isContextLost(); } catch (e) { return true; } },

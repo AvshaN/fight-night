@@ -107,10 +107,15 @@ and reacts to wins and losses. Players without a model keep their photo.
    };
    ```
 
-   Animations inside the model that are named `idle`, `win` and `lose` are picked up on their own. To use other
-   names or separate files, add `clips: { idle: ..., win: ..., lose: ... }`: each entry is the name of an animation
-   inside the model or a separate GLB that holds it. Without animations the fighter still breathes, hops on a win
-   and falls on a loss.
+   Animations inside the model that are named `idle`, `win`, `lose` and `strike` are picked up on their own. To use
+   other names or separate files, add `clips: { idle: ..., win: ..., lose: ... }`: each entry is the name of an
+   animation inside the model or a separate GLB that holds it. Without animations the fighter still breathes, hops
+   on a win and falls on a loss.
+
+   A fighter with a `strike` (a punch or a kick) throws it when they win, the loser goes down as it lands, and the
+   win move follows. For that, `fighters.js` also says when and where the strike lands: `hit` (seconds into the
+   move), `reach` and `side` (metres in front of the fighter and to their left). `mixamo_fighter.py` prints the three
+   numbers on its `HIT` line. A winner without a strike just celebrates while the loser falls, as before 4.4.
 3. Bump `VERSION` in `sw.js` and upload. The 3D library (three.js) is loaded from a CDN the first time it is
    needed and kept for offline use. Anyone can switch 3D off for their phone in the menu.
 
@@ -124,10 +129,10 @@ come from [Mixamo](https://www.mixamo.com) instead: any animation there, downloa
 `tools/blender/mixamo_fighter.py` puts Mixamo moves on a Meshy body. It runs in Blender 4.5 without a window. On
 the way it shrinks oversized hands, adds finger bones so that a fist can close, and removes scraps of mesh hidden
 inside the body. `tools/build-fighter.mjs` then packs the result into one file of about 1 MB: smaller textures
-stored as WebP, and the moves named `idle`, `win` and `lose`. That needs Node.js, and Python with Pillow.
+stored as WebP, and the moves named `idle`, `win`, `lose` and `strike`. That needs Node.js, and Python with Pillow.
 
 ```
-blender --background --python tools/blender/mixamo_fighter.py -- rigged.glb kiko-raw.glb idle="offensive idle.fbx" win="taunt threatening.fbx" lose="fall sweep.fbx" --cut-win=0.3-3.6 --travel-lose=0.3 --side-lose=0 --land-lose
+blender --background --python tools/blender/mixamo_fighter.py -- rigged.glb kiko-raw.glb idle="mma idle.fbx" win="taunt threatening.fbx" lose="fall sweep.fbx" strike="mma kick roundhouse.fbx" --cut-win=0.3-3.6 --cut-lose=0.5-2.5 --travel-lose=0.3 --side-lose=0 --land-lose --cut-strike=0.2-1.45
 cd tools
 npm install
 node build-fighter.mjs ../kiko-raw.glb ../fighters/kiko.glb tmp
@@ -140,14 +145,21 @@ All the options are described at the top of `mixamo_fighter.py`. The ones that m
 - A corner is about 1.6 m wide. `--travel-NAME` and `--side-NAME` keep a share of a move's travel across the
   floor, `--land-NAME` ends a knockdown with the body lying across the fighter's own spot, and `--centre-NAME`
   does the same for a stance that sways.
+- A strike is cut so that it lands a little over half a second in and is over in about 1.3 seconds: the loser's
+  knockdown starts as it lands, and the win move follows. A strike should end where it began (the `HIT` line says
+  how far off it ends). A knockdown that starts with the fighter standing still is cut too (Kiko's, by half a
+  second), so that the fall follows the strike at once.
 - `--shots=<prefix>` renders pictures of every move to judge it by before it goes into the app.
 
-| Fighter | Stance | Win | Knockdown | Options |
-|---|---|---|---|---|
-| Avsha | Idle (a boxing stance) | Victory | Knocked Out | `--cut-win=1.0-4.4 --cut-lose=0.8-4.9 --travel-lose=0.2 --side-lose=0 --land-lose --retouch=0.104,0.012,1.372,0.035` |
-| Kiko | Offensive Idle | Taunt (threatening) | Fall (sweep) | `--cut-win=0.3-3.6 --travel-lose=0.3 --side-lose=0 --land-lose` |
-| Idan | Goalkeeper Idle | Cheering | Standing React Death Backward | `--cut-lose=0.7-3.6 --travel-lose=0.25 --side-lose=0 --land-lose` |
-| Tal | Ginga Variation 1 | Celebrate (backflip) | Flying Back Death | `--travel-idle=0.3 --side-idle=0.35 --centre-idle --travel-lose=0 --side-lose=0 --land-lose` |
+| Fighter | Stance | Win | Knockdown | Strike | Options |
+|---|---|---|---|---|---|
+| Avsha | Idle (a boxing stance) | Victory | Knocked Out | Hook Punch | `--cut-win=1.0-4.4 --cut-lose=0.8-4.9 --travel-lose=0.2 --side-lose=0 --land-lose --retouch=0.104,0.012,1.372,0.035 --cut-strike=0.65-1.85` |
+| Kiko | MMA Idle | Taunt (threatening) | Fall (sweep) | MMA Kick (roundhouse) | `--cut-win=0.3-3.6 --cut-lose=0.5-2.5 --travel-lose=0.3 --side-lose=0 --land-lose --cut-strike=0.2-1.45` |
+| Idan | Bouncing Fight Idle | Cheering | Standing React Death Backward | Side Kick | `--cut-lose=0.7-3.6 --travel-lose=0.25 --side-lose=0 --land-lose --cut-strike=0.15-1.45` |
+| Tal | Ginga Variation 1 | Celebrate (backflip) | Flying Back Death | Martelo 2 | `--travel-idle=0.3 --side-idle=0.35 --centre-idle --travel-lose=0 --side-lose=0 --land-lose` |
+
+Until 4.4 Kiko stood in Offensive Idle and Idan in Goalkeeper Idle, two football stances. After the first night
+Kiko asked for a stance that looks like a fighter's (his feet turned inwards), and Idan called his a hunchback.
 
 The Mixamo files themselves are not in this repository; they are in the owner's private folder (`mixamo/`), with
 the Meshy rigs (`meshy/`), so a fighter can be rebuilt without downloading anything. `build-fighter.mjs` can also merge Meshy's own animation
@@ -212,6 +224,6 @@ node build-fighter.mjs ../trophy-raw.glb ../fighters/gear/trophy.glb tmp --tex=1
 To try a change, run `python tools/serve.py` and open http://localhost:8765/ (the service worker is off there),
 then run `node tools/check-strings.mjs` and `node tools/check-rules.mjs`. `HANDOVER.md` has the whole checklist.
 
-Change the files, bump `VERSION` in `sw.js` (now `fnr-v8`, so the next one is `fnr-v9`) and `APP_V` in `index.html`, and upload again.
+Change the files, bump `VERSION` in `sw.js` (now `fnr-v9`, so the next one is `fnr-v10`) and `APP_V` in `index.html`, and upload again.
 Open phones show "A new version is ready" with a **Refresh** button; closed ones pick it up at the next launch.
 The menu shows the version and has **Check for an update**.

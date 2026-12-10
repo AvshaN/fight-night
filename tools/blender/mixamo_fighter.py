@@ -17,7 +17,11 @@ What it does, in order:
      does, measured in the room and not in the bone, so the two skeletons need not agree
      on how their bones are turned, only on what a T-pose is. The body's limbs are lined
      up with Mixamo's T-pose first (on paper: the mesh itself is not touched);
-  4. writes one GLB with the clips inside, named as given (idle, win, lose).
+  4. writes one GLB with the clips inside, named as given (idle, win, lose, strike).
+
+A clip named strike is the winner's punch or kick. The tool prints when and where it lands
+(HIT ...): put those numbers in fighters/fighters.js as hit, reach and side, so the app starts
+the loser's knockdown at that moment and aims the strike at the loser.
 
 --cut-NAME=a-b keeps seconds a to b of a clip. --travel-NAME=k keeps a share k of the
 clip's travel across the floor (a knockdown carries the fighter out of their corner).
@@ -513,6 +517,26 @@ for name, path in clips:
         keys = [carried(key, k, shift) for key, k in zip(keys, ks)]
         print("LAND %s: turned %.0f degrees, carried %.2f m to the side and %.2f m forward" % (
             name, math.degrees(turn), shift.x, -shift.y))
+    hit = None
+    if name == "strike":
+        # Where a strike lands: the moment a fist or a foot is furthest out in front of the spot
+        # the fighter stands on. The app starts the loser's knockdown then, and has the fighter
+        # stand and turn so that this point is on the loser (hit, reach and side in fighters.js).
+        A.animation_data.action = None
+        ends_of = [bn for bn in ("LeftHand", "RightHand", "LeftHandMiddle1", "RightHandMiddle1",
+                                 "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase") if bn in A.pose.bones]
+        best = (-9.0, 0, "", 0.0)
+        for i, key in enumerate(keys):
+            wear(*key)
+            bpy.context.view_layer.update()
+            for bn in ends_of:
+                q = A.matrix_world @ A.pose.bones[bn].head
+                if q.z > floor + 0.35 * height and J["Hips"].y - q.y > best[0]:
+                    best = (J["Hips"].y - q.y, i, bn, q.x - J["Hips"].x)
+        hit = best[1]
+        ends = [J["Hips"] + REST["Hips"] @ keys[i][1] for i in (0, -1)]
+        print("HIT %s: hit %.2f (key %d of %d), reach %.2f, side %.2f (%s, metres in front and to the fighter's left); ends %.2f m forward and %.2f m aside of where it began" % (
+            name, hit / OUT_FPS, hit, n, best[0], best[3], best[2], ends[0].y - ends[1].y, ends[1].x - ends[0].x))
     action = bpy.data.actions.new(name)
     A.animation_data.action = action
     last = {}
@@ -533,6 +557,9 @@ for name, path in clips:
             fr = round(n * j / 5)
             sc.frame_set(fr)
             shot("%s_%d" % (name, j))
+        if hit is not None:
+            sc.frame_set(hit)
+            shot("%s_hit" % name)
         if "shots-only" not in opts:
             sc.frame_set(round(n * 0.5))
             shot("%s_close" % name, target=(0, 0, 1.15), dist=2.3, ang=20.0, elev=5.0)
