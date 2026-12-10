@@ -149,7 +149,8 @@ All the options are described at the top of `mixamo_fighter.py`. The ones that m
 | Idan | Goalkeeper Idle | Cheering | Standing React Death Backward | `--cut-lose=0.7-3.6 --travel-lose=0.25 --side-lose=0 --land-lose` |
 | Tal | Ginga Variation 1 | Celebrate (backflip) | Flying Back Death | `--travel-idle=0.3 --side-idle=0.35 --centre-idle --travel-lose=0 --side-lose=0 --land-lose` |
 
-The Mixamo files themselves are not in this repository. `build-fighter.mjs` can also merge Meshy's own animation
+The Mixamo files themselves are not in this repository; they are in the owner's private folder (`mixamo/`), with
+the Meshy rigs (`meshy/`), so a fighter can be rebuilt without downloading anything. `build-fighter.mjs` can also merge Meshy's own animation
 files into a Meshy rig (see the top of that file); that route costs about 58 credits a fighter.
 
 ### The belt and worn shame gear
@@ -207,6 +208,9 @@ node build-fighter.mjs ../trophy-raw.glb ../fighters/gear/trophy.glb tmp --tex=1
 ```
 
 ## Updating the app later
+
+To try a change, run `python tools/serve.py` and open http://localhost:8765/ (the service worker is off there),
+then run `node tools/check-strings.mjs` and `node tools/check-rules.mjs`. `HANDOVER.md` has the whole checklist.
 
 Change the files, bump `VERSION` in `sw.js` (now `fnr-v8`, so the next one is `fnr-v9`) and `APP_V` in `index.html`, and upload again.
 Open phones show "A new version is ready" with a **Refresh** button; closed ones pick it up at the next launch.

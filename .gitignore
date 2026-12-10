@@ -1,1 +1,6 @@
 tools/node_modules/
+tools/tmp/
+# private sources (portraits, Meshy and Mixamo files, crew codes) never go in this public repository
+private/
+*.zip
+.claude/settings.local.json
