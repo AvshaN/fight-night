@@ -3,7 +3,7 @@
 // touches fold() or the events: node tools/check-rules.mjs  (from the repository root)
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const a = src.indexOf('\nfunction fold(n){');
 const b = src.indexOf('\n}\n', src.indexOf('\nfunction fold1(', a)) + 3;
 if (a < 0 || b < 3) { console.error('fold() / fold1() not found in index.html'); process.exit(2); }
