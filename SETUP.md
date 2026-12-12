@@ -77,6 +77,18 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
 - **Shame gear**: whoever tops a night picks what last place wears until the next night ends.
 - **Predictions**: 3 points for calling who tops the night, 2 for who gets perfected.
 
+**Perfect rounds** (from version 4.6) are entered by any phone, in one of three places:
+
+- under the last result on the Fight tab: **Perfect rounds for** the winner, 0 to 3, one tap;
+- in the **Match log** on Ringside (Details on the last result leads there): **Perfect** beside any result of
+  tonight;
+- in the log of the **last finished night** (Table, Nights, Log), until the next night starts: for a perfect nobody
+  had time to enter. It goes into that night's log marked "after the night ended", every table counts it, and
+  Ringside shows it as news.
+
+A perfect is an event in the night's log like any other (`perf`), so `fold()` and older nights are unchanged.
+Older nights than the last one cannot be changed from the app (`perfOpen()` in `index.html`).
+
 A night nobody ended closes itself after five quiet hours (it can be reopened from Ringside for 12 hours).
 
 ### The arena screen (from version 4.5)

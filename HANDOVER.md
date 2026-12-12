@@ -1,6 +1,7 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-12, version 4.5 live (the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file current" at the end.
+Last updated: 2026-12-12, version 4.6 live (perfects; 4.5 brought the arena screen, and fire and bruises on the
+phones). Keep this file current: see "Keeping this file current" at the end.
 
 Fight Night Referee is a winner-stays scoreboard for a weekly Tekken night with four friends: Avsha (the owner),
 Kiko, Idan and Tal. It is an installable web app in English and Hebrew. The point is a count nobody can dispute
@@ -58,8 +59,18 @@ The app files:
 
 ## Current state
 
-Version 4.5 (`fnr-v10` in `sw.js`, `APP_V='4.5'` in `index.html`) is live. It was merged into `main` and pushed
-on 2026-12-12, after the owner said "Yes, release it". The arena's models in `fighters/hq/` (about 8 MB) are
+Version 4.6 (`fnr-v11` in `sw.js`, `APP_V='4.6'` in `index.html`) is live: pushed to `main` on 2026-12-12 after
+the owner said "Yes, release it". It is about perfect rounds: the owner said on 2026-12-12 that on the first
+night Tal tapped "I lost" before a perfect could be entered, and the app moved on to the next match. Before 4.6 a perfect could only be set under
+**Details** on the last result, and only until the next result. In 4.6:
+
+- the perfect buttons stay in view under the last result (one tap);
+- the match log on Ringside has **Perfect** beside every result of tonight;
+- the log of the last finished night has the same, until the next night starts. That is how the owner's perfect
+  over Tal on the first night gets in: the owner enters it on their own phone (Table, Nights, Log of that night,
+  Perfect beside the match). It was not written into the crew's data from here.
+
+Version 4.5 (`fnr-v10`, `APP_V='4.5'`) was merged into `main` and pushed on 2026-12-12, after the owner said "Yes, release it". The arena's models in `fighters/hq/` (about 8 MB) are
 public with it. It adds the arena screen (see `SETUP.md`, "The arena screen"). On the phones it changes four
 things:
 
@@ -98,6 +109,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 4.6 | 2026-12-12 | Perfects: one tap under the last result, **Perfect** beside every result in tonight's match log, and in the last finished night's log until the next night starts (for a perfect nobody had time to enter). |
 | 4.5 | 2026-12-12 | The arena screen for a PC or TV: a ring, a crowd, the fighters sparring while a match is on, ribbons for what is at stake, a demo, and a desktop shortcut. On the phones: a 3D fighter burns on a winning streak and is bruised by the night's losses; Avsha, Kiko and Idan have Tal's darker skin tone; **Reset PIN** is gone from other fighters' cards, and a fighter's PIN signs a second device in. |
 | 4.4 | 2026-12-11 | After the first real night. The winner throws a punch or a kick, the loser goes down as it lands, then the winner celebrates. Fighting stances for Kiko and Idan. "This is me" is gone from other fighters' cards; the menu says whose phone it is, with a Change button. |
 | 4.3 | 2026-12-08 | The screen stays on while the Fight tab is open. With no night running it sleeps after ten idle minutes. |
@@ -120,6 +132,9 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
   30 seconds, two-phone end votes, the sign-off appearing on every phone.
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
   and the phone model.
+- The 4.6 perfects on the real crew: that the first night is still the last finished one (so its log offers
+  **Perfect**), and that the owner's perfect over Tal shows on the Table (Perf column, Nights, records), on Tal's
+  and the owner's cards, and on Ringside. Checked in a practice night only.
 - The 4.3 keep-awake on a real screen. iPhones need iOS 18.4 or later in the home-screen app (Safari works from 16.4).
 
 - The 4.5 arena screen in real time on the PC. The owner saw the first build and said "it looks smooth". Since
@@ -197,6 +212,11 @@ Do not change these without asking the owner:
   - Skin tone (2026-12-12): "make the skin tone of all models except Tal's darker like Tal's (none of us has light
     skin)". Tal's tone is the measure, on the phones and in the arena ("also the darker skin tone in case it's
     limited to the arena"). A fighter that is rebuilt or added gets it with `tools/skin-tone.py`.
+- **Perfects** (2026-12-12): "in one of the matches against Tal, one round was a perfect. Tal clicked "I lost"
+  first and I didn't see an option to enter that perfect round as the app progressed to the next match". Asked
+  whether to make perfects one tap on the last result and possible from the match log, the owner said "yes, build
+  both and I'd like the app and leaderboard to mention my one perfect over Tal in the first night". A perfect can
+  also go on the last finished night until the next one starts; older nights stay as they were.
 - **Whose phone.** Once every fighter has their own profile, the cards of the other fighters do not offer "This is
   me" any more ("which isn't necessary now that each have his correct profile"). Changing whose phone it is lives
   in the menu.

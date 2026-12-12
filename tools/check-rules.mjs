@@ -26,7 +26,8 @@ const night = (evs, v = 4) => ({ id: 'sim', v, events: evs });
 const view = s => ({
   p1: s.p1, p2: s.p2, queue: s.queue.join(','), here: Object.keys(s.here).sort().join(','),
   pend: s.pend ? s.pend.w + '>' + s.pend.l : null, matches: s.matches.map(m => m.w + '>' + m.l + ':' + m.how).join(' '),
-  end: s.end ? Object.keys(s.end.by).sort().join(',') : null, endOk: s.endOk, bench: s.bench.join(',')
+  end: s.end ? Object.keys(s.end.by).sort().join(',') : null, endOk: s.endOk, bench: s.bench.join(','),
+  pf: s.matches.map(m => m.pf).join(',')
 });
 function expect(name, s, want) {
   n++;
@@ -66,6 +67,16 @@ ev.push(E({ k: 'end', p: 'kiko', bp: 'kiko' }));
 expect('two fighters ask: the night can end', fold(night(ev)), { end: 'kiko,tal', endOk: true });
 ev.push(E({ k: 'stay', bp: 'idan' }));
 expect('"Keep playing" cancels the request', fold(night(ev)), { end: null });
+
+// A perfect can be marked on an earlier match, and after the night ended; it changes nothing else
+const before = view(fold(night(ev)));
+expect('a perfect on an earlier match counts on that match and changes nothing else',
+  fold(night(ev.concat([E({ k: 'perf', of: w1.id, n: 1, bp: 'idan' })]))), { ...before, pf: '1,0' });
+const closed = ev.concat([E({ k: 'end', p: 'tal', bp: 'tal' }), E({ k: 'end', p: 'kiko', bp: 'kiko' })]);
+const shut = view(fold(night(closed)));
+const late = closed.concat([E({ k: 'perf', of: w1.id, n: 2, bp: 'avsha' })]);
+expect('a perfect added after the night ended counts and the night stays ended', fold(night(late)), { ...shut, pf: '2,0' });
+expect('taking a perfect back sets it to nought', fold(night(late.concat([E({ k: 'perf', of: w1.id, n: 0, bp: 'idan' })]))), { ...shut, pf: '0,0' });
 
 const wit = waiting.concat([E({ k: 'confirm', of: w1.id, p: 'kiko', bp: 'avsha' })]);
 expect('a checked-in witness who is not the winner can confirm', fold(night(wit)), { matches: 'idan>kiko:wit', pend: null });
