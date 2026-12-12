@@ -41,6 +41,14 @@ a repository with these files, then Settings → Pages → Deploy from branch �
    (iPhone: Share → Add to Home Screen; Android: Install), picks their fighter and sets a 4-digit PIN.
    If the installed app asks for a crew code, it's shown on the Invite screen.
 
+The same fighter on a second device (a new phone, or the PC that shows the arena): join the crew there, tap
+**Who are you?**, pick the fighter and enter their PIN. The first device stays signed in.
+
+A forgotten PIN: on a device that is still that fighter's, open their card, **Edit profile → Change PIN** (the old
+one is not asked for). Nobody else can change it in the app. If no such device is left, whoever owns the Firebase
+project opens **Firestore Database → `groups` → the crew's document → `players` → that fighter** and deletes the
+field `pinHash`; the fighter then picks themself again and sets a new PIN.
+
 Want to try it first? Tap **Try a practice night** (on the join screen, under "Who's playing tonight?",
 in the menu (the ⋯ button), or in the Line-up sheet during a night). It copies the crew into a sandbox on that phone only: nothing is
 sent to Firebase and nothing counts. You can tap for everyone there. **Exit practice** wipes it.
@@ -70,6 +78,104 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
 - **Predictions**: 3 points for calling who tops the night, 2 for who gets perfected.
 
 A night nobody ended closes itself after five quiet hours (it can be reopened from Ringside for 12 hours).
+
+### The arena screen (from version 4.5)
+
+For a PC or a TV in the room: the night on a big screen, drawn with what a desktop graphics card can do. It only
+shows. Results are still declared on the phones, and the night rules are untouched.
+
+- **Opening it.** On a screen at least 900 pixels wide the menu has **Arena screen → Open**. Adding `?arena` to
+  the address opens it directly, so it can be a bookmark: `https://avshan.github.io/fight-night/?arena`. The
+  screen has to have joined the crew once, like a phone; it does not have to be anyone's phone. **Esc** closes it.
+  The Close, Demo and Full screen buttons show when the mouse moves. The screen stays on while it is open.
+- **A shortcut on the desktop.** `powershell -ExecutionPolicy Bypass -File tools\arena.ps1 -Install` makes a
+  "Fight Night Arena" shortcut. Double-clicking it opens the arena full screen in a window of its own (Edge, or
+  Chrome where there is no Edge, without the browser around it). **F11** leaves full screen, **Alt+F4** closes it.
+  - As made above, it shows the copy of the app in this folder: it starts `tools/serve.py` if it is not running
+    and stops it again when the window closes. Use this before a version is released.
+  - Add `-Live` to make the shortcut open the published app instead. Use this on fight night.
+  - The window keeps its own data (in `%LOCALAPPDATA%\FightNightArena`), apart from the everyday browser, so the
+    crew code is asked for once, the first time, and once more after switching between the two kinds.
+- **What it shows.** The two fighters in a ring with a crowd around it; their names, tonight's records and
+  streaks; the match number; who is up next; tonight's table; the last result. While a match is on the two spar:
+  they move about and trade punches and kicks, which land, are blocked or are dodged, sometimes two or three in a
+  row. It is only a show: what happens there is random and decides nothing. A result plays, from wherever they
+  stand, as a close shot of the strike in slow motion, "K.O.", the fall, and then the winner from below with the
+  wall behind them in their corner's colour. Taunts and the other pop-ups show as on the phones, and the announcer
+  speaks if it is on. With no night running it shows the two who would open the next night and the all-time table.
+  For 12 hours after a night ends it shows the champion and last place.
+- **How it reacts to the night.** Everything here only shows what the results already say. The fire and the
+  bruises show on the phones as well (see "Fire and bruises" under the 3D fighters).
+  - *Fire.* A fighter with two wins in a row glows at the edges. From three they burn: flames climb them and their
+    light falls on the ring. It grows with every win up to six. Beyond that the flames turn a little more yellow,
+    never white: the fighter must still be seen.
+  - *Bruises.* Every loss that night leaves a mark that stays: a red cheek, a black eye, a bloody nose, a cut
+    beside the other eye and a graze on the cheekbone, a bruised jaw, the other eye and a split lip; bruises on
+    the body as well. They show on bare skin only (hair, glasses, clothes and gloves stay clean), they stay on the
+    same patch of skin however the fighter moves, and nothing is stuck on: no plaster and no bandage. Each fighter
+    is always marked on the same side.
+  - *Ribbons.* When two step in, a ribbon says what is at stake: **For the lead** or **Tie-breaker** (they are
+    level on wins and losses), **Nemesis** (the all-time record between them, from the card), **On fire** (three
+    wins in a row or more), **Due a win** (three losses in a row or more), **Decider**, **Rematch**. After the
+    result: **Streak broken**, **Nemesis beaten**, **At last** (a losing streak ended), **New leader**,
+    **Revenge**, **One-way traffic**. On the podium a ribbon says how a tie at the top was decided.
+  - *The table* marks fighters who are level on wins and losses with `=`.
+  - *The crowd* is louder the more is at stake.
+- **Demo.** With no night running, the **Demo** button plays a made-up night by itself: the crew's fighters spar,
+  and every 9 to 16 seconds one of them wins. Nothing is saved or sent, and it stops when a real night starts, when
+  the button is pressed again, or when the arena is closed.
+- **The code.** `arena.js` builds the room, the lights, the crowd and the cameras, runs the sparring, and slows
+  time as a strike lands. It wraps the duel stage of `fighter3d.js`, which still owns the fighters and their moves
+  (the parts marked "big" there; `lunge()` is one sparring strike). The words over the picture are `renderArena()`
+  in `index.html`, and the demo is `startDemo()` there. `arena.js` is loaded on demand and is not in the offline
+  shell of `sw.js`; the worker keeps a copy once it has been opened. The crowd is one instanced mesh of about
+  1,800 figures that a shader moves (swaying, clapping, arms up, glow sticks, phones).
+  - The scoreboard sends two numbers with each fighter (`heat`, the wins in a row, and `hurt`, the losses tonight,
+    in `spec3d()`), and `stakes(k)` for the fight that is on. `fx.js` turns the two numbers into the fire and the
+    bruises, for the arena and for the phones (`wearFx()`, called for each fighter in every picture): the fighter
+    gets a copy of their material that is extended for it (`dress()`; `undress()` gives the model its own back),
+    and the marks are listed in `MARKS` (face) and `SCUFFS` (body) at the top of the file. They need no painted
+    textures and fit any fighter built on the same rig. The arena adds the firelight itself (`wear()` in
+    `arena.js`).
+  - A mark belongs to the model as it was made (its rest pose), not to where a bone is at the moment: the shader
+    looks at each point's place before any move bends it, so a mark cannot slide. A face mark is a direction from
+    the middle of the face, which `dress()` measures from the tip of the nose (the top of the hair is no measure:
+    it is different on everyone). A body mark is a small ball at a place along a bone.
+  - Marks show on bare skin only. `skinOf()` reads the colour of the fighter's skin from the cheeks and the nose
+    in their own texture, decides for every point of the mesh whether it has that colour, and smooths that over
+    the surface (the `fxBareAt` attribute), so that a light strand of hair or a tan sleeve is not skin. A body
+    mark that lands on cloth is not shown at all.
+  - The ribbons are `taleBefore()` and `taleAfter()` in `index.html`; their texts are the `tale…` strings.
+  - In the arena the stage blends the moves itself (`blend()` in `fighter3d.js`): moves follow each other faster
+    than three.js fades can be chained without the body jumping. Phones use the ordinary fades.
+- **The arena's fighters.** The arena loads `fighters/hq/<name>.glb` (`hq` in `fighters.js`), 1.6 to 2.5 MB each.
+  Phones never load them. They have 2048-pixel textures and, on top of the phone model's four moves:
+  - `spar1` to `spar7`: seven more strikes. `fighters.js` lists them under `spar` with the numbers of their `HIT`
+    lines: `hit`, `reach`, `side`, and `up` (how high it lands: a low one is taken on the body, a high one on the
+    head, and a low kick is never blocked);
+  - `hurt1` (hit on the head), `hurt2` (hit on the body), `block1` and `dodge1`: what the one struck answers
+    with. A model without them leans away instead;
+  - `stepf1`, `stepf2`, `stepb1`, `stepb2`: a short and a longer step forward and back. Every move across the floor
+    is one of these (or the dodge): the stage takes the travel out of the clip when it loads (`unroot()` in
+    `fighter3d.js`) and moves the fighter by exactly that much, so the planted foot stays where it is. A model
+    without them slides.
+
+  `tools/arena-fighters.ps1` builds all four from the private folder (Blender, then `build-fighter.mjs --tex=2048`)
+  and holds the recipe: which Mixamo move is which clip, and how each is cut. Run it whenever a fighter or a move
+  changes, look at the pictures it leaves, and copy the numbers it prints into `fighters.js`. At the end it gives
+  the fighters it built Tal's skin tone (see "Skin tone" under the 3D fighters).
+
+  | Fighter | spar1 | spar2 | spar3 | spar4 | spar5 | spar6 | spar7 |
+  |---|---|---|---|---|---|---|---|
+  | Avsha | Jab | Cross Punch | Uppercut | MMA Kick (high) | Side Kick | MMA Kick (low) | MMA Kick (spinning back) |
+  | Kiko | Jab | Cross Punch | Uppercut | Hook Punch | MMA Kick (high) | MMA Kick (low) | Thrust Kick |
+  | Idan | Jab | Cross Punch | Hook Punch | Uppercut | MMA Kick (roundhouse) | MMA Kick (low) | MMA Kick (spinning back) |
+  | Tal | Jab | Uppercut | MMA Kick (high) | MMA Kick (roundhouse) | Bencao | MMA Kick (low) | MMA Kick (spinning back) |
+
+  For everybody: `hurt1` is Medium Hit To Head, `hurt2` Hit To Body, `block1` Body Block, `dodge1` Dodging, and the
+  steps are the four `step forward/backward short/medium.fbx` files in the private folder.
+- **Testing.** In a practice night in the preview at desktop size (1600 × 1000). A hidden preview pane runs a page
+  at about one frame a second, so timed sequences are checked by stepping the clock by hand.
 
 ### How a night runs (from version 4.2)
 
@@ -119,6 +225,31 @@ and reacts to wins and losses. Players without a model keep their photo.
 3. Bump `VERSION` in `sw.js` and upload. The 3D library (three.js) is loaded from a CDN the first time it is
    needed and kept for offline use. Anyone can switch 3D off for their phone in the menu.
 
+### Fire and bruises (from version 4.5)
+
+A 3D fighter shows what the night has done to them, wherever they stand: on the match card, on their own card
+(tonight's state), on the sign-off's podium (as the night left them) and on the arena screen.
+
+- **Fire.** Two wins in a row: the fighter's edges glow. Three or more: they burn, more with every win up to six.
+- **Bruises.** One more mark for every loss that night, on bare skin only. On the match card a fighter is about
+  230 pixels tall, so the marks are small there; the body bruises of a bare chest show best.
+- Outside a night nobody is marked, and a new night starts everyone clean.
+- A phone that asks for less motion gets the glow and the marks, still, and no flames.
+
+The code is `fx.js`, which `fighter3d.js` loads (it is in the offline shell of `sw.js`). The arena and the phones
+share the marks and the glow. Two things differ, because the arena has bloom and a dark hall and a phone has
+neither, and the page's blue or red shows through the phone's picture:
+
+- the phone's glowing edge is wider and a little weaker (`GLOW`, `RIM` at the top of `fighter3d.js`);
+- the phone's flames are a soft haze of fire with small sparks rising from it, laid over the picture instead of
+  added to it (`FLAMES` there, and the two halves of the flames' shader in `fx.js`). The arena's firelight on
+  the ring is the arena's alone.
+
+If a phone's graphics chip refuses the extended material, the stage notices (`onShaderError`), gives every
+fighter their plain material back and leaves the effect off: fighters then look as they did before 4.5. To see
+that happen, put a mistake in one of the shader texts in `fx.js` and reload: the console names the refusal and
+the fighters are plain.
+
 ### How the fighters were made
 
 Each fighter started as a portrait and went through [Meshy](https://www.meshy.ai): a full-body A-pose reference
@@ -136,6 +267,17 @@ blender --background --python tools/blender/mixamo_fighter.py -- rigged.glb kiko
 cd tools
 npm install
 node build-fighter.mjs ../kiko-raw.glb ../fighters/kiko.glb tmp
+```
+
+**Skin tone.** The owner asked for Avsha, Kiko and Idan to have Tal's darker tone ("none of us has light skin").
+`tools/skin-tone.py` does that in the colour texture inside a model file: it finds the bare skin the way the arena
+does for its bruises, and brings only that to the tone of the model named with `--like`. Eyes, brows, hair and
+clothes keep their colour. Run it on every phone model that is rebuilt (the arena models get it from
+`arena-fighters.ps1`). It needs Python with Pillow and numpy. Running it again changes nothing, and `--dry` only
+measures.
+
+```
+python -I tools/skin-tone.py fighters/kiko.glb --like fighters/hq/tal.glb
 ```
 
 All the options are described at the top of `mixamo_fighter.py`. The ones that matter in the app:
@@ -224,6 +366,6 @@ node build-fighter.mjs ../trophy-raw.glb ../fighters/gear/trophy.glb tmp --tex=1
 To try a change, run `python tools/serve.py` and open http://localhost:8765/ (the service worker is off there),
 then run `node tools/check-strings.mjs` and `node tools/check-rules.mjs`. `HANDOVER.md` has the whole checklist.
 
-Change the files, bump `VERSION` in `sw.js` (now `fnr-v9`, so the next one is `fnr-v10`) and `APP_V` in `index.html`, and upload again.
+Change the files, bump `VERSION` in `sw.js` (now `fnr-v10`, so the next one is `fnr-v11`) and `APP_V` in `index.html`, and upload again.
 Open phones show "A new version is ready" with a **Refresh** button; closed ones pick it up at the next launch.
 The menu shows the version and has **Check for an update**.

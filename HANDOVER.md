@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-11, version 4.4 live. Keep this file current: see "Keeping this file current" at the end.
+Last updated: 2026-12-12, version 4.4 live; 4.5 (the arena screen, and fire and bruises on the phones) is committed on the branch `v4.5-arena-screen`, not pushed and not released. Keep this file current: see "Keeping this file current" at the end.
 
 Fight Night Referee is a winner-stays scoreboard for a weekly Tekken night with four friends: Avsha (the owner),
 Kiko, Idan and Tal. It is an installable web app in English and Hebrew. The point is a count nobody can dispute
@@ -22,11 +22,18 @@ The app files:
 
 - `index.html`: the whole app (markup, styles, logic, English and Hebrew text in `STR`). Night rules live in `fold()`.
 - `fighter3d.js`: the three.js stage (fighters, belt, shame gear, trophy, context-loss recovery).
+- `fx.js`: fire for a winning streak and bruises for losses, drawn on the fighters. The phones and the arena
+  both use it; it loads with `fighter3d.js`.
+- `arena.js`: the arena screen for a PC or TV (ring, crowd, lights, cameras, slow motion, and the sparring while a
+  match is on). It wraps the stage of `fighter3d.js` and is loaded only when that screen is opened.
 - `recap.js`: the shareable recap picture of a night.
 - `sw.js`: offline cache. `VERSION` must change on every release of app files.
 - `config.js`: the Firebase web config (public by design; the crew code is what protects the data).
-- `fighters/`: one GLB per fighter, `fighters.js` lists them; `fighters/gear/`: belt, skirt, trophy.
-- `tools/`: dev server, checks, and the 3D build tools (Blender scripts, `build-fighter.mjs`).
+- `fighters/`: one GLB per fighter, `fighters.js` lists them; `fighters/gear/`: belt, skirt, trophy;
+  `fighters/hq/`: the arena screen's own copies of the fighters (sharper, with the sparring moves). Phones never
+  load them.
+- `tools/`: dev server, checks, the 3D build tools (Blender scripts, `build-fighter.mjs`, `arena-fighters.ps1`), and
+  `arena.ps1`, which opens the arena screen in its own window on a PC (the desktop shortcut runs it).
 
 ## Setting up a new computer
 
@@ -46,10 +53,48 @@ The app files:
    - A Mixamo (Adobe) sign-in, to download new moves.
 7. Firebase console: sign in at https://console.firebase.google.com with the Google account that owns the project.
    It is needed only to change `firestore.rules` or to look at the data.
+8. Only on the PC that shows the arena screen: `powershell -ExecutionPolicy Bypass -File tools\arena.ps1 -Install`
+   puts a "Fight Night Arena" shortcut on the desktop (see `SETUP.md`, "The arena screen").
 
 ## Current state
 
 Version 4.4 (`fnr-v9` in `sw.js`, `APP_V='4.4'` in `index.html`) is live.
+
+Version 4.5 (`fnr-v10`, `APP_V='4.5'`) is committed on the branch `v4.5-arena-screen` (on this PC only: the
+branch is not pushed) and is **not released**: nothing of it is on `main` or on the crew's phones. The commit
+includes the arena's models in `fighters/hq/` (about 8 MB), which become public once the branch is pushed. It
+adds the arena screen (see `SETUP.md`, "The arena screen"). On the phones it changes four things:
+
+- a 3D fighter glows and burns on a winning streak and is bruised by the night's losses (see `SETUP.md`, "Fire
+  and bruises");
+- Avsha, Kiko and Idan have Tal's darker skin tone;
+- under the hood, a strike and the knockdown it causes are timed by the stage's own clock instead of the wall clock;
+- **Reset PIN** is gone from the other fighters' cards, and the screen that asks for a fighter's PIN now says that
+  entering it signs this device in as well (see "PINs and devices" under the decisions below).
+
+The owner saw the first build run on the PC on 2026-12-11 ("it looks smooth") and asked for more, which was then
+built the same day:
+
+- the two fighters spar while a match is on (seven more strikes each, and hit, block and dodge moves from Mixamo);
+- a crowd of standing, moving figures instead of the first, simpler one;
+- a **Demo** button on the arena screen, to see results without phones;
+- a desktop shortcut that opens the arena screen in its own window (`tools/arena.ps1`);
+- the fighters step with their feet (four Mixamo step moves each) instead of sliding over the floor;
+- the arena reacts to the night: a fighter on a winning streak glows and burns, losses leave bruises that stay for
+  the night, a ribbon says what is at stake before a fight and what happened after it, and the table marks
+  fighters who are level.
+
+On 2026-12-12 the owner looked at that and spoke about the bruises and the skin tone only (their words are under
+"The arena screen" and "3D fighters" below). Changed after that, and **not seen by the owner yet**:
+
+- no bandage and no plaster; the bruises stay on the same patch of skin and show on bare skin only;
+- Avsha, Kiko and Idan have Tal's darker skin tone, in the phone models as well (`tools/skin-tone.py`);
+- the fire of a long streak stays orange (after six wins it used to turn the fighter almost white);
+- the fire and the bruises on the phones (the owner, 2026-12-12: "yes, do it"): on the match card, on a
+  fighter's own card and on the sign-off's podium.
+
+When the owner approves it: commit, merge, ask before the push, and add its row to the table below. After the
+release, make the shortcut again with `-Live` so it opens the published app.
 
 | Version | Date | What changed |
 |---|---|---|
@@ -75,6 +120,49 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
   and the phone model.
 - The 4.3 keep-awake on a real screen. iPhones need iOS 18.4 or later in the home-screen app (Safari works from 16.4).
+
+- The 4.5 arena screen in real time on the PC. The owner saw the first build and said "it looks smooth". Since
+  then the crowd became about 1,800 moving figures and the fighters spar, and nobody has watched that at full
+  speed: the preview pane was hidden, which runs a page at about one frame a second, so every part was checked
+  frame by frame with a hand-stepped clock. One measurement was taken with the pane showing, at 1600 × 1000 while
+  two fighters sparred: 60 frames a second over four seconds, no frame longer than 18 ms. Still to see on the real
+  screen (1920 × 1200, full screen): that it stays smooth, how the sparring reads at full speed (strikes landing, the hit, block and dodge moves, three in a row), Full screen,
+  and a whole night through it with real phones reporting.
+- The stepping. Measured in the preview with a hand-stepped clock: while a step plays, the planted foot moves at
+  about 0.15 m/s (it slid at about 0.5 m/s before), and the two stay within about 0.9 m of the middle of the ring.
+  One thing is left: Tal's capoeira stance stands far from the boxing moves, so when a move starts from his
+  stance his feet sweep for about a tenth of a second. The other three do not show it. A wider fix would be a
+  second, boxing-like stance for Tal in the arena; the owner has not been asked.
+- The arena's reactions (fire, bruises, ribbons, tie marks). Played in a practice night in the preview: a
+  16-match night with a six-win streak, streaks broken, a losing streak ended, a nemesis met and beaten, two
+  fighters level at the top, and the tie-break ribbon on the podium; in English, and one ribbon in Hebrew. Nobody
+  has watched it on the real screen, and the look of the fire and the bruises is the owner's to judge.
+- The bruises as redone on 2026-12-12. Checked in the preview on all four fighters, standing with nine losses and
+  moving in the ring with two to six, frame by frame: the marks sit on the eyes, cheeks, nose, lip and jaw and are
+  in the same place in every frame; none on hair, glasses or clothes; body bruises only where the body is bare
+  (Avsha's chest and arms, Kiko's and Tal's forearms; Idan is covered, so he has them on the face only). A frame
+  of the whole arena took 1.9 ms with the marks and 1.8 ms without. Nobody has watched it at full speed.
+- The fire and the bruises on the phones. Checked in the preview at 375 × 812 in a practice night, by enlarging
+  the picture around each fighter: a glow at two wins, fire at three that grows to six, in the blue corner and in
+  the red one; marks on the faces and on Avsha's bare chest; the same on a fighter's card and on the podium;
+  nobody marked outside a night. Also checked there: with less motion asked for (the setting was imitated) a
+  card showed the glow and the marks and no flames, and with a shader broken on purpose the fighters showed plain
+  and nothing else failed. **Not checked on a real phone**: whether every phone's graphics chip takes the
+  material, how the fire looks on a real screen, and what it costs in frame rate and battery on the older
+  phones. On this PC a picture of the arena took 1.9 ms, which says nothing about a phone. If a phone shows
+  plain fighters where others burn, its console has a line starting "fighter3d: a shader was refused".
+- The skin tone. Avsha, Kiko and Idan now measure the same as Tal on the cheeks and nose (about rgb 161, 125, 107;
+  they were about 188, 149, 130), in the phone models and the arena models. Looked at in the arena and on the
+  Fight tab at phone size. Whether it is the tone the owner meant is theirs to say. The phone models as they were
+  are in the commits up to 4.4; the arena models are rebuilt by `tools/arena-fighters.ps1`.
+- PINs. A practice night has no PINs, so two things were checked by reading the code, not by tapping: that a
+  second device becomes a fighter by entering that fighter's PIN, and that no card offers to reset one. Check
+  both on the real crew (the owner's phone and the PC) or on the test crew.
+- The Demo button: in the preview it started, played a knockout by itself, moved to the next match, stopped, and
+  saved nothing. The owner has not used it.
+- The desktop shortcut: the launcher was run on a spare port (its own window opened, it started the local server
+  and stopped it again when the window closed). The owner has not double-clicked the shortcut yet, and the
+  window has not been seen full screen.
 
 Ask the owner how the last fight night went, and move each item out of this list once it is confirmed.
 
@@ -104,13 +192,68 @@ Do not change these without asking the owner:
   - A result is a strike: "punch/kick animations that trigger when clicking the 'I win/lose' buttons, in sync with
     the knocked to the ground animation". The owner chose the moves: Avsha a hook, Kiko a roundhouse kick, Idan a
     side kick, Tal a capoeira kick.
+  - Skin tone (2026-12-12): "make the skin tone of all models except Tal's darker like Tal's (none of us has light
+    skin)". Tal's tone is the measure, on the phones and in the arena ("also the darker skin tone in case it's
+    limited to the arena"). A fighter that is rebuilt or added gets it with `tools/skin-tone.py`.
 - **Whose phone.** Once every fighter has their own profile, the cards of the other fighters do not offer "This is
   me" any more ("which isn't necessary now that each have his correct profile"). Changing whose phone it is lives
   in the menu.
 - **Asked for, not decided yet** (first night): Tal wants the Tekken character each fighter played to be logged
   (they play on random). The owner fears one more thing to tap: "they needed many reminders after each match to
-  click win/lose". The owner would also like something that shows off the new, powerful PC. Proposals were made
-  on 2026-12-11; nothing is agreed.
+  click win/lose". Proposals were made on 2026-12-11; nothing is agreed.
+- **The PC.** The owner wants something that shows off the new, powerful PC ("I'd love to find a way to flex that
+  in this app"). Four ideas were offered on 2026-12-11: an arena screen, a ring announcer, an automatic referee,
+  and rendered extras for the phones. Asked whether the PC is in the room on fight night with its own screen free,
+  the owner said "Yes, it is", and the arena screen was built as version 4.5. It only shows: results stay on the
+  phones. The owner has not said anything about the other three ideas.
+- **The arena screen** (the owner, 2026-12-11, after seeing the first build):
+  - "the models should fight/tussle between themselves during a match until a winner is set. seeing them standing
+    almost still isn't too impressive". So they spar while a match is on. The sparring decides nothing: who lands
+    what is random, and the result still comes only from the phones.
+  - "I saw reactions to hits in mixamo, maybe we can use them so one hits the other reacts", and "add more
+    punch/kick animations to spice it up". The one struck answers with a Mixamo move, and each fighter has eight
+    strikes there.
+  - "the crowd is too simple" (about the first crowd, made of plain shapes). It is now standing figures that move.
+  - "it looks smooth but I don't have a way to see anything but the idle animations". Hence the Demo button.
+  - "can you create a web app I can use on this computer, so I can quickly bring it up in the desktop without
+    extra steps". Hence the desktop shortcut.
+  - "the animations and rythm are good but the models seem to float on the ring without moving their legs". So
+    they move by stepping: every move across the floor is a Mixamo step whose feet stay planted.
+  - "the arena screen should react to how the fight night is going in creative ways, maybe a fiery glow on the
+    model that intensifies when winning matches in a streak, banners when a winning streak is stopped or a losing
+    streak ends, visible bruises on the models as the night progresses especially noticeable on the ones who lost
+    most, tie breakers, nemesis, any other ideas you might have". What was built from that:
+    - fire: a glow from two wins in a row, flames and firelight from three, growing until six, and orange all
+      the way (the fighter must still be seen);
+    - bruises: one more mark for every loss that night (cheek, black eye, nose, cut and graze, jaw, second eye
+      and lip), and bruises on the body where it is bare;
+    - ribbons before a fight (for the lead, tie-breaker, nemesis, on fire, due a win, decider, rematch) and after
+      it (streak broken, nemesis beaten, at last, new leader, revenge, one-way traffic), and on the podium how a
+      tie at the top was decided;
+    - the hall is louder the more is at stake.
+
+    All of it only shows what the results already say. The night rules and the table order are untouched, and the
+    corners keep their colours.
+  - On 2026-12-12, about the bruises:
+    - "please remove the head bandage, it looks like a stripe of white paint on their heads". The bandage is gone,
+      and the plaster with it, for the same reason. Nothing is stuck on a fighter: the marks are bruises and blood.
+    - "the bruises seem to move around the models body" and "bruises also appear on cloths and hair". A mark is
+      tied to the skin itself and shows on bare skin only.
+  - "do any of these changes can be implemented in the app as well? new animations, the fiery glow etc"
+    (2026-12-12). The answer given: the fire and the bruises can go to the phones as they are (the phone models
+    have the same body, and nothing more is downloaded); sparring needs the fifteen extra moves, about 0.35 MB
+    more for each fighter, and the sparring code. The fire and the bruises were recommended first, and the owner
+    said "yes, do it": they are on the phones from 4.5. Sparring on the phones and the ribbons there were not
+    asked for and are not built.
+- **PINs and devices** (the owner, 2026-12-11):
+  - "I see an option to change another player's pin code when viewing their profile which shouldn't be allowed".
+    Nobody can change or reset another fighter's PIN in the app. A fighter changes their own (their card, Edit
+    profile, Change PIN; the old one is not asked for on a device that is already theirs). A PIN that is forgotten
+    on every device is cleared by the owner in the Firebase console (see `SETUP.md`, "First run"). The owner has
+    not said whether they want a way inside the app for that.
+  - "I want to login to the pc app as myself but I'm logged in on another device. I'd like to login in both". A
+    fighter can be on any number of devices: each one asks for that fighter's PIN once, and none signs the others
+    out.
 - **Props.** Worn and standing props (belt, shame gear, trophy) are real Meshy models fitted to the body, not shapes
   drawn in code. The owner likes showpiece props big and dramatic.
 - **Paid work.** Every paid Meshy run needs the owner's explicit yes in chat, after being told the price:
@@ -124,7 +267,8 @@ Do not change these without asking the owner:
 1. Make the change. For app files, bump `VERSION` in `sw.js` and `APP_V` in `index.html`.
 2. Run `node tools/check-strings.mjs` and `node tools/check-rules.mjs`.
 3. Test in the preview at phone size, in a **practice night** (menu → Try a practice night). Practice never touches the
-   crew's real results. Check Hebrew too when text changed.
+   crew's real results. Check Hebrew too when text changed. The arena screen is tested at desktop size
+   (1600 × 1000), also in a practice night.
 4. Ask the owner before pushing: a push to `main` reaches the crew's phones within minutes.
 5. After the push, confirm the live `sw.js` shows the new `VERSION`.
 6. Update this file (current state, release table, open items) in the same commit or right after.

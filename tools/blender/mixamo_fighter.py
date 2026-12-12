@@ -22,6 +22,10 @@ What it does, in order:
 A clip named strike is the winner's punch or kick. The tool prints when and where it lands
 (HIT ...): put those numbers in fighters/fighters.js as hit, reach and side, so the app starts
 the loser's knockdown at that moment and aims the strike at the loser.
+Clips named spar1, spar2, ... are the punches and kicks two fighters trade on the arena screen
+while a match is on. They are measured the same way: their numbers go in fighters.js under spar,
+with up as well (how high it lands: the one struck takes it on the head or on the body).
+Clips named hurt.., block.. and dodge.. are what a fighter answers such a strike with there.
 
 --cut-NAME=a-b keeps seconds a to b of a clip. --travel-NAME=k keeps a share k of the
 clip's travel across the floor (a knockdown carries the fighter out of their corner).
@@ -518,25 +522,25 @@ for name, path in clips:
         print("LAND %s: turned %.0f degrees, carried %.2f m to the side and %.2f m forward" % (
             name, math.degrees(turn), shift.x, -shift.y))
     hit = None
-    if name == "strike":
+    if name == "strike" or name.startswith("spar"):
         # Where a strike lands: the moment a fist or a foot is furthest out in front of the spot
         # the fighter stands on. The app starts the loser's knockdown then, and has the fighter
         # stand and turn so that this point is on the loser (hit, reach and side in fighters.js).
         A.animation_data.action = None
         ends_of = [bn for bn in ("LeftHand", "RightHand", "LeftHandMiddle1", "RightHandMiddle1",
                                  "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase") if bn in A.pose.bones]
-        best = (-9.0, 0, "", 0.0)
+        best = (-9.0, 0, "", 0.0, 0.0)
         for i, key in enumerate(keys):
             wear(*key)
             bpy.context.view_layer.update()
             for bn in ends_of:
                 q = A.matrix_world @ A.pose.bones[bn].head
                 if q.z > floor + 0.35 * height and J["Hips"].y - q.y > best[0]:
-                    best = (J["Hips"].y - q.y, i, bn, q.x - J["Hips"].x)
+                    best = (J["Hips"].y - q.y, i, bn, q.x - J["Hips"].x, q.z - floor)
         hit = best[1]
         ends = [J["Hips"] + REST["Hips"] @ keys[i][1] for i in (0, -1)]
-        print("HIT %s: hit %.2f (key %d of %d), reach %.2f, side %.2f (%s, metres in front and to the fighter's left); ends %.2f m forward and %.2f m aside of where it began" % (
-            name, hit / OUT_FPS, hit, n, best[0], best[3], best[2], ends[0].y - ends[1].y, ends[1].x - ends[0].x))
+        print("HIT %s: hit %.2f (key %d of %d), reach %.2f, side %.2f, up %.2f (%s, metres in front, to the fighter's left and above the floor); ends %.2f m forward and %.2f m aside of where it began" % (
+            name, hit / OUT_FPS, hit, n, best[0], best[3], best[4], best[2], ends[0].y - ends[1].y, ends[1].x - ends[0].x))
     action = bpy.data.actions.new(name)
     A.animation_data.action = action
     last = {}

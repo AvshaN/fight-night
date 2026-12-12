@@ -390,6 +390,74 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .call .strip .end{margin-inline-start:auto}
 .call .mini .av{margin-inline-end:6px}
 .so-notes li span{flex:1 1 auto}
+/* The arena screen (a big screen next to the game): the 3D room fills the window and the scoreboard lies over it.
+   Display only: results are still declared on the phones. Left is blue and right is red in both languages, as on the TV. */
+.arena{position:fixed;inset:0;z-index:12;background:#04050a;color:#fff;overflow:hidden;font-size:clamp(11px,1.1vw,30px);line-height:1.2;user-select:none}
+.arena.idle{cursor:none}
+.arena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.arena .tg{margin:0;font-size:.62em}
+.arena .av{width:1.9em;height:1.9em;font-size:.85em;box-shadow:0 0 0 .12em var(--c)}
+.ar-top{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:1.5em;direction:ltr;padding:1.3em 1.8em 3.2em;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0))}
+.ar-plate{display:flex;flex-direction:column;gap:.45em;align-items:flex-start}
+.ar-plate.red{align-items:flex-end}
+.ar-plate .nm{display:flex;align-items:center;gap:.22em;font:400 5em/1 var(--disp);text-transform:uppercase;text-shadow:0 .04em .22em rgba(0,0,0,.8)}
+.ar-plate.red .nm{flex-direction:row-reverse}
+.ar-plate .nm .e{font-size:.42em;opacity:.6}
+.ar-plate .bar{height:.42em;width:24em;max-width:100%;border-radius:.12em;background:linear-gradient(90deg,#3f80ff,rgba(63,128,255,0));box-shadow:0 0 1.4em var(--blue)}
+.ar-plate.red .bar{background:linear-gradient(270deg,#ff4a38,rgba(255,74,56,0));box-shadow:0 0 1.4em var(--red)}
+.ar-plate .ln{display:flex;align-items:center;gap:.7em;min-height:1.6em;font-size:1.3em;font-weight:600;text-shadow:0 .05em .3em #000}
+.ar-plate.red .ln{flex-direction:row-reverse}
+.ar-plate .streak{font-size:.82em;padding:.18em .7em}
+.ar-mid{text-align:center;padding-top:.5em;text-shadow:0 .05em .3em #000}
+.ar-mid b{display:block;font:400 2.4em/1 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
+.ar-mid small{display:block;margin-top:.5em;font-size:1em;font-weight:500;opacity:.85}
+.ar-mid .pend{display:inline-block;margin-top:.8em;padding:.35em 1em;border-radius:99em;background:var(--sun);color:#221a00;font-weight:700;font-size:1.15em;text-shadow:none;animation:arPulse 1.4s ease-in-out infinite}
+.ar-panel{position:absolute;bottom:1.6em;width:19em;padding:.9em 1.1em 1em;border-radius:.7em;background:rgba(8,9,14,.66);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px)}
+#arQueue{left:1.8em}
+#arTable{right:1.8em}
+.ar-panel h4{margin:0 0 .6em;font:400 1.2em/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--sun)}
+.ar-panel ol{list-style:none;margin:0;padding:0;display:grid;gap:.5em}
+.ar-panel li{display:flex;align-items:center;gap:.6em;font-size:1.2em;font-weight:600}
+.ar-panel li .pos{width:1.1em;font-weight:700;opacity:.55;text-align:center}
+.ar-panel li .tg{font-size:.8em}
+.ar-panel li b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.ar-panel li.top{color:var(--sun)}
+.ar-last{position:absolute;left:50%;bottom:1.6em;transform:translateX(-50%);width:max-content;max-width:calc(100% - 46em);padding:.6em 1.3em;border-radius:.7em;text-align:center;background:rgba(8,9,14,.66);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px)}
+.ar-last h4{margin:0 0 .3em;font:400 .95em/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--sun)}
+.ar-last p{margin:0;font-size:1.25em;font-weight:700}
+.ar-last small{display:block;margin-top:.2em;font-size:1em;font-weight:500;opacity:.8}
+.ar-call{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:.4em;pointer-events:none;text-align:center;text-transform:uppercase}
+.ar-call.ko{place-items:end center;align-content:end;padding-bottom:13vh}
+.ar-call b{font:400 11em/1 var(--disp);letter-spacing:.02em;color:var(--sun);text-shadow:.03em .03em 0 var(--red),0 0 .35em rgba(255,210,74,.6);transform:rotate(-4deg);animation:arSlam .32s cubic-bezier(.2,1.5,.4,1) both,arGone .35s 1.5s ease-in forwards}
+.ar-call.win{place-items:end center;align-content:end;padding-bottom:5vh}
+.ar-call.win b{font-size:7.5em;color:#fff;transform:none;text-shadow:0 0 .3em var(--k),0 .04em .2em #000;animation:arRise .5s ease-out both}
+.arena.calling .ar-last{visibility:hidden}
+.ar-call.win span{font:400 2.4em/1 var(--disp);letter-spacing:.06em;color:var(--sun);text-shadow:0 .05em .3em #000;animation:arRise .5s .12s ease-out both}
+.ar-tale{position:absolute;left:50%;top:17%;transform:translateX(-50%) skewX(-8deg);display:flex;align-items:baseline;gap:1em;max-width:88%;padding:.5em 2.4em;white-space:nowrap;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,14,0),rgba(8,9,14,.88) 14%,rgba(8,9,14,.88) 86%,rgba(8,9,14,0));border-block:.14em solid var(--tk,var(--sun));animation:arTale .45s cubic-bezier(.2,1.3,.4,1) both}
+.ar-tale>*{transform:skewX(8deg)}
+.ar-tale b{font:400 2.5em/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--tk,var(--sun));text-shadow:0 0 .45em var(--tk,var(--sun))}
+.ar-tale span{font-size:1.45em;font-weight:600;text-shadow:0 .05em .3em #000}
+.ar-tale.fire{--tk:#ff8a1f}
+.ar-tale.ice{--tk:#7fd0ff}
+.ar-tale.blood{--tk:#ff5a48}
+.ar-tale.out{animation:arGone .4s ease-in forwards}
+.ar-plate .streak.hot{background:linear-gradient(90deg,#ff5a1f,#ffb21f);color:#1c0d00;box-shadow:0 0 1.2em rgba(255,120,30,.85);animation:arPulse 1s ease-in-out infinite}
+.ar-panel .fn{margin:.7em 0 0;font-size:.85em;font-weight:500;opacity:.7}
+@keyframes arTale{from{transform:translateX(-50%) skewX(-8deg) scaleX(.2);opacity:0}}
+.ar-bar{position:absolute;top:.8em;left:50%;transform:translateX(-50%);display:flex;gap:.6em;transition:opacity .3s}
+.arena.idle .ar-bar{opacity:0;pointer-events:none}
+.ar-bar button{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:6px 14px;font:600 14px/1.2 Barlow,Heebo,sans-serif;cursor:pointer}
+.ar-load{position:absolute;inset:0;display:grid;place-items:center;font:400 2.2em/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--sun)}
+@keyframes arSlam{from{transform:rotate(-4deg) scale(3.2);opacity:0}}
+@keyframes arRise{from{transform:translateY(.5em);opacity:0}}
+@keyframes arGone{to{opacity:0}}
+@keyframes arPulse{50%{opacity:.6}}
+body.arena-on .app{visibility:hidden}
+body.arena-on .bubble{top:auto;bottom:22vh;max-width:min(60vw,1100px);font-size:clamp(16px,1.5vw,34px);padding:.6em 1em;border-radius:.6em}
+body.arena-on .bubble q{font-size:1.25em}
+body.arena-on .bubble .stamp{font-size:1.2em}
+body.arena-on .bubble .stamp.big{font-size:1.8em}
+body.arena-on .toast{display:none}
 </style>
 </head>
 <body class="loading">
@@ -518,13 +586,28 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 <div class="bubble" id="bubble" role="status" hidden></div>
 <div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="toastUndo" data-t="undo"></button></div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="arena idle" id="arena" hidden>
+  <canvas id="arenaCv" aria-hidden="true"></canvas>
+  <div class="ar-load" id="arLoad" data-t="arLoad"></div>
+  <div class="ar-top">
+    <div class="ar-plate blue" id="arL"><div class="nm"></div><div class="bar"></div><div class="ln"><span class="rc"></span><span class="streak" hidden></span></div></div>
+    <div class="ar-mid"><b id="arMid"></b><small id="arSub"></small><span class="pend" id="arPend" hidden></span></div>
+    <div class="ar-plate red" id="arR"><div class="nm"></div><div class="bar"></div><div class="ln"><span class="rc"></span><span class="streak" hidden></span></div></div>
+  </div>
+  <section class="ar-panel" id="arQueue" hidden></section>
+  <section class="ar-panel" id="arTable" hidden></section>
+  <div class="ar-last" id="arLast" hidden></div>
+  <div class="ar-call" id="arCall" role="status" hidden></div>
+  <div class="ar-tale" id="arTale" role="status" hidden></div>
+  <div class="ar-bar"><button type="button" id="arDemoBtn" hidden></button><button type="button" id="arFull" data-t="arFull"></button><button type="button" id="arExit" data-t="close"></button></div>
+</div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 
 <script src="config.js"></script>
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.4',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.5',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -564,8 +647,8 @@ en:{
   tBadCode:"That doesn't look like a crew code.",tNoCrew:'No crew with that code. Check it and try again.',tCrewMade:'Crew created. Now send the invite link.',
   inviteH:'Invite the crew',inviteHelp:'Send this link. They open it, add it to the home screen and pick their fighter.',crewCode:'Crew code',shareBtn:'Share link',copyBtn:'Copy link',tCopied:'Link copied.',tCopyFail:'Copy failed. Select the link and copy it.',switchCrew:'Switch to another crew',switchArm:'Tap again to switch',
   installTitle:'Install the app',installIos:'On iPhone: tap Share, then Add to Home Screen.',installAndroid:'On Android: tap Install.',installBtn:'Install',notNow:'Not now',codeHint:c=>`If the installed app asks, the crew code is ${c}.`,
-  pinSetH:p=>`Set a PIN for ${p}`,pinSetNote:"Pick 4 digits. You'll need them to be this fighter on another phone.",pinEnterH:p=>`${p}'s PIN`,pinEnterNote:'This fighter is already claimed on another phone. Enter their PIN.',pinPh:'4 digits',pinOk:'Confirm',
-  tPin4:'The PIN is 4 digits.',tPinWrong:'Wrong PIN.',resetPin:'Reset PIN',resetArm:'Tap again to reset',tPinResetDone:p=>`${p}'s PIN was reset. It shows on their card.`,pinResetNote:(by,x)=>`PIN reset by ${by} at ${x}`,changePin:'Change PIN',tPinSaved:'PIN saved.',forgotPin:'Forgot it? Anyone in the crew can reset it from your card.',
+  pinSetH:p=>`Set a PIN for ${p}`,pinSetNote:"Pick 4 digits. You'll need them to be this fighter on another phone.",pinEnterH:p=>`${p}'s PIN`,pinEnterNote:'This fighter already has a PIN. Enter it to be them on this device too. Their other devices stay signed in.',pinPh:'4 digits',pinOk:'Confirm',
+  tPin4:'The PIN is 4 digits.',tPinWrong:'Wrong PIN.',pinResetNote:(by,x)=>`PIN reset by ${by} at ${x}`,changePin:'Change PIN',tPinSaved:'PIN saved.',forgotPin:'Forgot it? Change it on a device where you are still signed in: your card, Edit profile. If there is none, ask whoever set up the crew.',
   nIgnored:'duplicate, not counted',tNoAccess:'No access to this crew. Check the setup.',tLoadFail:'Could not load. The first launch needs internet.',tReleasedMe:'You are just watching now.',
   whoChip:'Who are you?',matches:n=>n===1?'1 match':n+' matches',played:(d,n)=>`${d} · ${n===1?'1 match':n+' matches'} played`,noNight:'No night running. Pick tonight’s players.',
   blue:'Blue corner · 1P',red:'Red corner · 2P',youTag:' · You',waitingPlayer:'Waiting for a player',pickPlayer:'Pick a player',
@@ -654,7 +737,8 @@ en:{
   endStamp:'End?',bEnd:p=>`${p} wants to end the night.`,lEnd:p=>`${p} asked to end the night`,lStay:'Request to end the night dropped',lIn:p=>`${p} checked in`,lBench:p=>`${p} sits out`,lBack:p=>`${p} is back in the line`,lMove:(p,up)=>`${p} moved ${up?'up':'down'} the line`,
   sitOut:'Sit out',backIn:'Back in',stOut:'Sitting out',qOut:'out',mvUp:p=>`Move ${p} up`,mvDown:p=>`Move ${p} down`,youOut:"You're sitting out.",imBack:"I'm back",tBenched:p=>`${p} sits out. Back in puts them at the end of the line.`,tBack:p=>`${p} is back, at the end of the line`,tBenchNo:'Already back in the line.',
   soOver:(d,m)=>`Fight night over · ${d} · ${m}`,soChamp:"Tonight's champion",soLast:(p,s)=>`Last place: ${p} (${s})`,soDone:'Done',saySignoff:w=>`Fight night is over. Tonight's champion: ${w}!`,
-  cardAria:p=>`${p}: open the card`,mReload:'Reload the app',mReloadNote:'If something looks stuck',reloadBtn:'Reload'
+  cardAria:p=>`${p}: open the card`,mReload:'Reload the app',mReloadNote:'If something looks stuck',reloadBtn:'Reload',
+  mArena:'Arena screen',mArenaNote:'The night on this big screen, next to the game',arenaOpen:'Open',arFull:'Full screen',arLoad:'Lights on…',arFail:'The arena could not start on this screen.',arKo:'K.O.',arWins:w=>`${w} wins`,arNoNight:'No night running. Start one from a phone.',arDemoBtn:'Demo',arDemoStop:'Stop demo',arDemoNote:'Demo · nothing counts',taleTie:'Tie-breaker',taleTieSub:(a,b,s)=>`${a} and ${b} are level at ${s}`,taleLead:'For the lead',taleLeadSub:(a,b,s)=>`${a} and ${b} share first place at ${s}`,taleNem:'Nemesis',taleNemSub:(a,b,s)=>`${b} leads ${a} ${s} all time`,taleHot:'On fire',taleHotSub:(a,n)=>`${a} has won ${n} in a row`,taleCold:'Due a win',taleColdSub:(a,n)=>`${a} has lost ${n} in a row`,taleDec:'Decider',taleDecSub:(a,b,s)=>`${a} and ${b} are ${s} tonight`,taleRem:'Rematch',taleRemSub:(a,b)=>`${b} beat ${a} last time`,taleBreak:'Streak broken',taleBreakSub:(w,l,n)=>`${w} ends ${l}'s ${n} wins in a row`,taleSlay:'Nemesis beaten',taleSlaySub:(w,l)=>`${w} gets one over ${l}`,taleEnd:'At last',taleEndSub:(w,n)=>`${w} wins after ${n} losses in a row`,taleTop:'New leader',taleTopSub:w=>`${w} goes top of the table`,taleRev:'Revenge',taleRevSub:(w,l)=>`${w} pays ${l} back`,taleDom:'One-way traffic',taleDomSub:(w,l,s)=>`${w} leads ${l} ${s} tonight`,taleTb:'Tie-break',taleTbH2h:(a,b,s)=>`${a} finishes above ${b}: ${s} in the fights between them`,taleTbBelt:(a,b)=>`${a} finishes above ${b} as the belt holder`,arTieNote:'= level on wins and losses: the fights between them decide'
 },
 he:{
   h1:'שופט ערב הקרבות',connecting:'מתחברים…',annLabel:'כרוז',annTitle:'הכרוז מקריא תוצאות ועקיצות בקול',matchAria:'הקרב הנוכחי',langBtn:'English',inviteBtn:'הזמנה',
@@ -669,8 +753,8 @@ he:{
   tBadCode:'זה לא נראה כמו קוד קבוצה.',tNoCrew:'אין קבוצה עם הקוד הזה. בדקו ונסו שוב.',tCrewMade:'הקבוצה נפתחה. עכשיו שולחים את קישור ההזמנה.',
   inviteH:'הזמנת החבר׳ה',inviteHelp:'שלחו את הקישור. פותחים, מוסיפים למסך הבית ובוחרים שחקן.',crewCode:'קוד קבוצה',shareBtn:'שיתוף הקישור',copyBtn:'העתקת הקישור',tCopied:'הקישור הועתק.',tCopyFail:'ההעתקה נכשלה. סמנו את הקישור והעתיקו.',switchCrew:'מעבר לקבוצה אחרת',switchArm:'לחצו שוב למעבר',
   installTitle:'התקנת האפליקציה',installIos:'באייפון: שיתוף ← הוספה למסך הבית.',installAndroid:'באנדרואיד: לחצו התקנה.',installBtn:'התקנה',notNow:'לא עכשיו',codeHint:c=>`אם האפליקציה המותקנת מבקשת, קוד הקבוצה הוא ${c}.`,
-  pinSetH:p=>`קוד סודי ${le(p)}`,pinSetNote:'בחרו 4 ספרות. צריך אותן כדי להיות השחקן הזה גם בטלפון אחר.',pinEnterH:p=>`הקוד של ${p}`,pinEnterNote:'השחקן הזה כבר נבחר בטלפון אחר. הקלידו את הקוד שלו.',pinPh:'4 ספרות',pinOk:'אישור',
-  tPin4:'הקוד הוא 4 ספרות.',tPinWrong:'קוד שגוי.',resetPin:'איפוס קוד',resetArm:'לחצו שוב לאיפוס',tPinResetDone:p=>`הקוד של ${p} אופס. זה מופיע בכרטיס.`,pinResetNote:(by,x)=>`הקוד אופס ע״י ${by} ב-${x}`,changePin:'שינוי קוד',tPinSaved:'הקוד נשמר.',forgotPin:'שכחת? כל אחד מהחבר׳ה יכול לאפס מהכרטיס שלך.',
+  pinSetH:p=>`קוד סודי ${le(p)}`,pinSetNote:'בחרו 4 ספרות. צריך אותן כדי להיות השחקן הזה גם בטלפון אחר.',pinEnterH:p=>`הקוד של ${p}`,pinEnterNote:'לשחקן הזה כבר יש קוד. הקלידו אותו כדי להיות הוא גם במכשיר הזה. המכשירים האחרים שלו נשארים מחוברים.',pinPh:'4 ספרות',pinOk:'אישור',
+  tPin4:'הקוד הוא 4 ספרות.',tPinWrong:'קוד שגוי.',pinResetNote:(by,x)=>`הקוד אופס ע״י ${by} ב-${x}`,changePin:'שינוי קוד',tPinSaved:'הקוד נשמר.',forgotPin:'שכחת? אפשר לשנות אותו במכשיר שבו עדיין מחוברים: הכרטיס שלך, עריכת פרופיל. אם אין כזה, פנו למי שפתח את הקבוצה.',
   nIgnored:'כפילות, לא נספר',tNoAccess:'אין גישה לקבוצה. בדקו את ההגדרות.',tLoadFail:'הטעינה נכשלה. בפעם הראשונה צריך אינטרנט.',tReleasedMe:'מעכשיו רק צופים.',
   whoChip:'של מי הטלפון?',matches:n=>n===1?'קרב אחד':n+' קרבות',played:(d,n)=>`${d} · ${n===1?'קרב אחד':n+' קרבות'}`,noNight:'אין ערב פעיל. בחרו את השחקנים של הערב.',
   blue:'פינה כחולה · 1P',red:'פינה אדומה · 2P',youTag:' · אני',waitingPlayer:'מחכים לשחקן',pickPlayer:'בחרו שחקן',
@@ -759,7 +843,8 @@ he:{
   endStamp:'לסיים?',bEnd:p=>`בקשה של ${p} לסיים את הערב.`,lEnd:p=>`בקשה של ${p} לסיים את הערב`,lStay:'הבקשה לסיום הערב בוטלה',lIn:p=>`אישור הגעה: ${p}`,lBench:p=>`הפסקה: ${p}`,lBack:p=>`חזרה לתור: ${p}`,lMove:(p,up)=>`הזזה בתור: ${p} ${up?'למעלה':'למטה'}`,
   sitOut:'הפסקה',backIn:'חזרה לתור',stOut:'בהפסקה',qOut:'בהפסקה',mvUp:p=>`להעלות את ${p} בתור`,mvDown:p=>`להוריד את ${p} בתור`,youOut:'בהפסקה כרגע.',imBack:'חזרתי',tBenched:p=>`${p} בהפסקה. בחזרה נכנסים לסוף התור.`,tBack:p=>`${p} שוב בתור, בסוף`,tBenchNo:'כבר בתור.',
   soOver:(d,m)=>`הערב הסתיים · ${d} · ${m}`,soChamp:'מקום ראשון הערב',soLast:(p,s)=>`מקום אחרון: ${p} (${s})`,soDone:'סיימנו',saySignoff:w=>`ערב הקרבות הסתיים. במקום הראשון: ${w}!`,
-  cardAria:p=>`${p}: פתיחת הכרטיס`,mReload:'טעינה מחדש',mReloadNote:'אם משהו נתקע',reloadBtn:'טעינה'
+  cardAria:p=>`${p}: פתיחת הכרטיס`,mReload:'טעינה מחדש',mReloadNote:'אם משהו נתקע',reloadBtn:'טעינה',
+  mArena:'מסך הזירה',mArenaNote:'הערב על המסך הגדול הזה, ליד המשחק',arenaOpen:'פתיחה',arFull:'מסך מלא',arLoad:'מדליקים אורות…',arFail:'הזירה לא הצליחה לעלות במסך הזה.',arKo:'נוקאאוט',arWins:w=>`ניצחון ${le(w)}`,arNoNight:'אין ערב פעיל. מתחילים ערב מהטלפון.',arDemoBtn:'הדגמה',arDemoStop:'עצירת ההדגמה',arDemoNote:'הדגמה · שום דבר לא נספר',taleTie:'שובר שוויון',taleTieSub:(a,b,s)=>`${a} מול ${b}: שוויון, ${s}`,taleLead:'קרב על הפסגה',taleLeadSub:(a,b,s)=>`${a} מול ${b}: שוויון במקום הראשון, ${s}`,taleNem:'האויב המושבע',taleNemSub:(a,b,s)=>`${b} מול ${a}: ${s} בכל הזמנים`,taleHot:'בוער',taleHotSub:(a,n)=>`${n} ניצחונות ברצף ${le(a)}`,taleCold:'מחכה לניצחון',taleColdSub:(a,n)=>`${n} הפסדים ברצף ${le(a)}`,taleDec:'קרב מכריע',taleDecSub:(a,b,s)=>`${a} מול ${b}: ${s} הערב`,taleRem:'קרב חוזר',taleRemSub:(a,b)=>`בפעם הקודמת: ניצחון ${le(b)} על ${a}`,taleBreak:'הרצף נשבר',taleBreakSub:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}`,taleSlay:'האויב המושבע נפל',taleSlaySub:(w,l)=>`ניצחון ${le(w)} על ${l}`,taleEnd:'סוף סוף',taleEndSub:(w,n)=>`ניצחון ${le(w)} אחרי ${n} הפסדים ברצף`,taleTop:'מקום ראשון חדש',taleTopSub:w=>`${w} בראש הטבלה`,taleRev:'נקמה',taleRevSub:(w,l)=>`${w} מול ${l}: החשבון נסגר`,taleDom:'חד־צדדי',taleDomSub:(w,l,s)=>`${w} מול ${l}: ${s} הערב`,taleTb:'שובר שוויון',taleTbH2h:(a,b,s)=>`${a} מעל ${b}: ${s} בקרבות ביניהם`,taleTbBelt:(a,b)=>`${a} מעל ${b} בזכות החגורה`,arTieNote:'= שוויון בניצחונות ובהפסדים: הקרבות ביניהם מכריעים'
 }};
 let lang=LS.get('fnr.lang');if(lang!=='he'&&lang!=='en')lang=(navigator.language||'').toLowerCase().startsWith('he')?'he':'en';
 function t(k,...a){const v=STR[lang][k]!==undefined?STR[lang][k]:STR.en[k];return typeof v==='function'?v(...a):v;}
@@ -1652,6 +1737,7 @@ function setTab(x){
 const WAKE_IDLE=10*60e3;
 let wakeLock=null,wakeBusy=false,lastTouch=Date.now();
 function wantAwake(){
+  if(arenaOn)return !document.hidden;
   if(document.hidden||tab!=='fight'||!(nLoaded&&pLoaded))return false;
   return !!current()||Date.now()-lastTouch<WAKE_IDLE;
 }
@@ -1679,6 +1765,7 @@ function render(){
   if(gated){$('#nightLabel').textContent=t('gateH');return;}
   if(!ready){$('#nightLabel').textContent=t('connecting');return;}
   const D=derive(),LG=D.LG,AT=D.AT,n=current(),s=n?D.F.get(n.id):null,B=badges(s,AT);
+  if(arenaWant&&Object.keys(FIGHTERS).length){arenaWant=false;arenaOn=true;document.body.classList.add('arena-on');$('#arena').hidden=false;}
   if(!tab){let sv=null;try{sv=sessionStorage.getItem('fnr.tab');}catch(e){}tab=['fight','crew','table','ring'].includes(sv)?sv:(n||!nights.length?'fight':'ring');if(tab==='ring')markSeen();}
   document.querySelectorAll('.tab').forEach(el=>{el.hidden=el.dataset.tab!==tab;});
   document.querySelectorAll('#tabbar button').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -1709,6 +1796,7 @@ function render(){
   $('#ringDot').hidden=tab==='ring'||!hasUnread(D);
   if(sheetCtx&&sheetCtx.type==='signoff'&&!$('#sheet').hidden)refreshSignoff();
   sync3d(n,s,LG);
+  if(arenaOn){if(arDemo&&n)stopDemo(true);const dn=arDemo?arDemo.n:n;renderArena(dn,arDemo?fold(dn):s,D);}
 }
 
 // ---- sheets ----
@@ -1742,6 +1830,8 @@ async function submitPin(){
   const ctx=sheetCtx,pin=($('#pinIn').value||'').trim();
   if(!/^\d{4}$/.test(pin)){toast(t('tPin4'));return;}
   const h=await pinHash(ctx.pid,pin),p=players[ctx.pid];if(!p)return;
+  if(ctx.kind==='change'&&ctx.pid!==myPid())return;   // only your own
+  if(ctx.kind==='set'&&p.pinHash){openPin('enter',ctx.pid);return;}   // somebody set one in the meantime
   if(ctx.kind==='enter'){if(h===p.pinHash)setMe(ctx.pid);else toast(t('tPinWrong'));return;}
   saveProfile(ctx.pid,{pinHash:h},t('tPinSaved'));
   if(ctx.kind==='set')setMe(ctx.pid);else closeSheet();
@@ -1752,7 +1842,6 @@ function openCard(pid){
   const opps=plist().filter(o=>o.id!==pid).map(o=>({id:o.id,w:(AT.H[pid]||{})[o.id]||0,l:(AT.H[o.id]||{})[pid]||0})).filter(x=>x.w+x.l>=3);
   const ratio=x=>x.w/(x.w+x.l),nem=opps.filter(x=>x.l>x.w).sort((x,y)=>ratio(x)-ratio(y))[0],vic=opps.filter(x=>x.w>x.l).sort((x,y)=>ratio(y)-ratio(x))[0];
   const stat=(k,v)=>`<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`;
-  const canReset=verified()&&!readOnly&&p.pinHash&&pid!==mp;
   const R=LG.R[pid]||{r:1000,peak:1000,n:0},cs=LG.cs[pid]||{w:0,l:0},pu=LG.pund[pid],reigns=LG.belt.reigns.filter(x=>x.p===pid).length,g=wears(pid,LG),hero=use3d&&has3d(pid);
   openSheet({type:'card',pid},`${hero?`<canvas class="hero3d" id="hero" style="--c:${okColor(p.color)}"></canvas>`:''}<div class="pc-top">${hero?'':`<span class="avw">${av(pid,'lg')}${g?`<span class="gr">${GEAR[g]}</span>`:''}</span>`}<div><h3>${esc(p.name)}${tags(pid,LG)}</h3>${p.tagline?`<p>${esc(p.tagline)}</p>`:''}${p.main?`<p class="muted">${esc(t('mainLbl'))}: ${esc(p.main)}</p>`:''}${p.id===mp?`<p class="muted">${esc(t('cardThis'))}</p>`:''}</div></div>
   ${B.length?`<div class="notes" style="gap:6px">${B.map(b=>`<span class="badge">${esc(b)}</span>`).join('')}</div>`:''}
@@ -1760,8 +1849,8 @@ function openCard(pid){
   <div class="pstats">${stat('cTonight',r&&(r.w+r.l)?sc(r.w,r.l):'–')}${stat('cAll',sc(a.w,a.l))}${stat('cWin',pct(a))}${R.n?stat('cRating',Math.round(R.r))+stat('cPeak',Math.round(R.peak)):''}${stat('cBest',a.best)}${stat('cPd',a.pd)}${stat('cPt',a.pt)}${stat('cNights',a.top)}${stat('cReigns',reigns)}${stat('cCalls',`${cs.w} / ${cs.l}`)}${pu?stat('cPundit',pu.pts):''}${stat('cTaunts',`${a.ts} / ${a.tr}`)}</div>
   <p>${nem?`${esc(t('nemesis'))}: <b>${esc(nm(nem.id))}</b> (${sc(nem.w,nem.l)})`:esc(t('noNemesis'))}${vic?` · ${esc(t('victim'))}: <b>${esc(nm(vic.id))}</b> (${sc(vic.w,vic.l)})`:''}</p>
   ${p.pinResetAt?`<p class="note">${esc(t('pinResetNote',nm(p.pinResetBy),day(new Date(p.pinResetAt).toISOString())+' '+hhmm(p.pinResetAt)))}</p>`:''}
-  <div class="actions">${!readOnly&&pid!==mp?`<button type="button" class="primary" data-act="trash" data-to="${esc(pid)}">${esc(t('tauntX',p.name))}</button><button type="button" class="ghost" data-act="callout" data-to="${esc(pid)}">${esc(t('calloutX',p.name))}</button>`:''}${canEditProfile(p)?`<button type="button" class="ghost" data-act="edit" data-p="${esc(pid)}">${esc(t('editProfile'))}</button>`:''}${canReset?`<button type="button" class="ghost danger" data-act="resetpin" data-p="${esc(pid)}">${esc(armed('reset:'+pid)?t('resetArm'):t('resetPin'))}</button>`:''}</div>`);
-  if(hero)mountHero(pid,LG);
+  <div class="actions">${!readOnly&&pid!==mp?`<button type="button" class="primary" data-act="trash" data-to="${esc(pid)}">${esc(t('tauntX',p.name))}</button><button type="button" class="ghost" data-act="callout" data-to="${esc(pid)}">${esc(t('calloutX',p.name))}</button>`:''}${canEditProfile(p)?`<button type="button" class="ghost" data-act="edit" data-p="${esc(pid)}">${esc(t('editProfile'))}</button>`:''}</div>`);
+  if(hero)mountHero(pid,LG,s);
 }
 function openEdit(pid){
   const p=players[pid];if(!p||!canEditProfile(p))return;
@@ -1819,6 +1908,7 @@ function openMenu(){
   ${row(t('mLang'),'',`<button type="button" class="mini" data-act="lang" lang="${lang==='he'?'en':'he'}">${esc(t('langBtn'))}</button>`)}
   ${hasSpeech?row(t('mAnn'),t('mAnnNote'),tog('ann',annOn)):''}
   ${Object.keys(FIGHTERS).length?row(t('m3d'),t('m3dNote'),tog('3d',use3d)):''}
+  ${arenaFit()?row(t('mArena'),t('mArenaNote'),`<button type="button" class="mini hot" data-act="arena">${esc(t('arenaOpen'))}</button>`):''}
   ${row(t('sync')[syncState]+(readOnly?t('viewOnlySfx'):''),t('mVersion',APP_V),'serviceWorker' in navigator?`<button type="button" class="mini" data-act="checkupd">${esc(t('mCheck'))}</button>`:'')}
   ${row(t('mReload'),t('mReloadNote'),`<button type="button" class="mini" data-act="reload">${esc(t('reloadBtn'))}</button>`)}
   ${PRACTICE||readOnly||!(nLoaded&&pLoaded)?'':`<div class="pbox"><p class="note">${esc(t('practiceNote'))}</p><button type="button" class="ghost" data-act="practice">${esc(t('practiceBtn'))}</button></div>`}`);
@@ -1877,11 +1967,11 @@ function refreshSignoff(){
   const LG=derive().LG,i=LG.info[ctx.id],b=$('#soBody');
   if(!i||!i.ended||ctx.key!==i.id+':'+i.ended){closeSheet();return;}     // the night was reopened
   if(b)b.innerHTML=signoffBody(i,LG);
-  if(heroSt){heroSt.set('l',spec3d(i.champ,LG,null));if(i.last)heroSt.set('r',spec3d(i.last,LG,null));}
+  if(heroSt){heroSt.set('l',spec3d(i.champ,LG,i.s));if(i.last)heroSt.set('r',spec3d(i.last,LG,i.s));}
 }
 // Each phone remembers which night's final score it has shown, and whether that was before or after the shame gear was picked.
 function maybeSignoff(){
-  if(!(nLoaded&&pLoaded)||current())return;
+  if(!(nLoaded&&pLoaded)||current()||arenaOn)return;
   const LG=derive().LG,i=LG.lastEnded;if(!i||Date.now()-i.ended>12*3600e3)return;
   const g=LG.gear&&LG.gear.night===i.id?LG.gear:null,stage=g&&g.item?2:1,key=i.id+':'+i.ended;
   const was=(LS.get(soKey())||'').split('|'),had=was[0]===key?+was[1]||0:0;
@@ -1984,10 +2074,10 @@ async function shareRecap(share){
 // ---- 3D fighters: loaded only when a fighter on screen has a model (see fighters/fighters.js) ----
 let st3d=null,st3dP=null;
 const has3d=p=>!!(p&&FIGHTERS[p]&&FIGHTERS[p].glb);
-function spec3d(p,LG,s){
+function spec3d(p,LG,s,hq){
   if(!p)return null;
   const f=FIGHTERS[p]||{},pl=players[p]||{},g=wears(p,LG),r=s&&s.rec[p];
-  return{id:p,glb:f.glb||'',clips:f.clips||null,turn:f.turn||0,hit:f.hit||0,reach:f.reach||0,side:f.side||0,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,cup:LG.trophy.holder===p,gear:g?GEAR[g]:'',gearKey:g||'',fire:!!(r&&r.cur>=3)};
+  return{id:p,glb:(hq&&f.hq)||f.glb||'',clips:f.clips||null,turn:f.turn||0,hit:f.hit||0,reach:f.reach||0,side:f.side||0,up:f.up||0,spar:f.spar||null,photo:picOf(p),color:okColor(pl.color),initial:String(pl.name||p).trim().slice(0,1).toUpperCase(),belt:LG.belt.holder===p,cup:LG.trophy.holder===p,gear:g?GEAR[g]:'',gearKey:g||'',fire:!!(r&&r.cur>=3),heat:r?r.cur:0,hurt:r?r.l:0};   // heat, hurt: wins in a row and losses tonight, which show on the fighter (fx.js)
 }
 // A phone that slept can come back with the 3D picture gone for good (blank boxes where the fighters stood).
 // The stage reports that, and it is thrown away and built again on a fresh canvas. If it keeps happening, the photos take over.
@@ -2010,7 +2100,7 @@ function heal3d(){
 }
 function sync3d(n,s,LG){
   const card=$('#card'),cv=$('#stage'),ord=n?null:grudgeOrder(setupSel||[],LG),a=n?s.p1:ord[0],b=n?s.p2:ord[1];
-  const on=use3d&&tab==='fight'&&(has3d(a)||has3d(b));
+  const on=use3d&&!arenaOn&&tab==='fight'&&(has3d(a)||has3d(b));
   card.classList.toggle('has3d',on&&!!st3d);
   if(!on){cv.hidden=true;if(st3d)st3d.pause(true);return;}
   if(!st3d){
@@ -2020,12 +2110,201 @@ function sync3d(n,s,LG){
   cv.hidden=false;st3d.pause(false);
   st3d.set('l',spec3d(a,LG,s));st3d.set('r',spec3d(b,LG,s));
 }
-function winFx(m){if(st3d&&!$('#stage').hidden)st3d.ko(m.side===1?'l':'r',m.side===1?'r':'l');}
-function mountHero(pid,LG){
+function winFx(m){
+  const w=m.side===1?'l':'r',l=m.side===1?'r':'l';
+  if(arenaOn){if(arSt){arWin={name:nm(m.w),side:m.side,streak:m.streak,m:m.m};arSt.ko(w,l);}}
+  else if(st3d&&!$('#stage').hidden)st3d.ko(w,l);
+}
+
+// ---- the arena screen ----
+// The night on a big screen: a PC or a TV next to the game. It only shows: results are still declared on the phones.
+// The room, the lights and the cameras are in arena.js, which is loaded when the screen is opened (menu, or ?arena in the address).
+let arenaOn=false,arenaWant=new URLSearchParams(location.search).has('arena'),arSt=null,arP=null,arHold=null,arWin=null,arPair=null,arPod='',arIdleT=0,arDemo=null;
+const arenaFit=()=>Object.keys(FIGHTERS).length>0&&window.innerWidth>=900;
+function openArena(){
+  if(arenaOn)return;
+  arenaOn=true;arenaWant=false;if(sheetCtx)closeSheet();
+  document.body.classList.add('arena-on');$('#arena').hidden=false;$('#arLoad').hidden=false;
+  if(st3d)st3d.pause(true);
+  render();
+}
+function dropArena(){
+  if(arSt){try{arSt.dispose();}catch(e){}arSt=null;}
+  arP=null;arHold=null;arWin=null;$('#arena').classList.remove('calling');
+  const old=$('#arenaCv'),cv=old.cloneNode(false);old.replaceWith(cv);
+}
+function closeArena(){
+  if(!arenaOn)return;
+  arenaOn=false;stopDemo(true);dropArena();showTale(null);arTaleKey='';
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  document.body.classList.remove('arena-on');$('#arena').hidden=true;$('#arCall').hidden=true;
+  render();setTimeout(maybeSignoff,300);
+}
+function lostArena(){dropArena();if(lostOften()){closeArena();toast(t('arFail'));}else render();}
+// What the stage is doing, for the words over it: the scoreboard waits for the knockout to play out before it moves on.
+function arEvent(kind){
+  const c=$('#arCall'),el=$('#arena');
+  if(kind==='ko'){arHold={top:true,rest:true,until:Date.now()+15000};c.hidden=true;$('#arPend').hidden=true;showTale(null);}
+  else if(kind==='hit'){c.className='ar-call ko';c.innerHTML=`<b>${esc(t('arKo'))}</b>`;c.hidden=false;}
+  else if(kind==='cheer'){
+    const w=arWin;
+    if(w){c.className='ar-call win';c.style.setProperty('--k',w.side===1?'#3f80ff':'#ff4a38');c.innerHTML=`<b>${esc(t('arWins',w.name))}</b>${w.streak>1?`<span>${esc(t('streak',w.streak))}</span>`:''}`;c.hidden=false;}
+    else c.hidden=true;
+    const n=arDemo?arDemo.n:current(),s=n?fold(n):null,m=w&&s?s.matches.find(x=>x.m===w.m):null;
+    showTale(m?taleAfter(s,derive(),m):null);
+    el.classList.toggle('calling',!!w);
+    if(arHold)arHold.rest=false;
+    render();
+  }
+  else if(kind==='over'){arHold=null;arWin=null;c.hidden=true;el.classList.remove('calling');showTale(null);if(arDemo)demoNext();render();}
+}
+// What the night makes of a fight, said in a ribbon over the arena: before it, what is at stake; after it, what it
+// changed. Nothing is decided here: it is all read from the night as the phones recorded it.
+let arTaleT=0,arTaleKey='';
+function showTale(x,ms){
+  const el=$('#arTale');clearTimeout(arTaleT);
+  if(!x){el.hidden=true;return;}
+  el.className='ar-tale'+(x.c?' '+x.c:'');el.innerHTML=`<b>${esc(x.h)}</b><span>${esc(x.s)}</span>`;el.hidden=false;
+  if(ms)arTaleT=setTimeout(()=>{el.classList.add('out');arTaleT=setTimeout(()=>{el.hidden=true;},450);},ms);
+}
+// A player's nemesis, as on their card: of those they have fought three times or more and lost to more often than
+// not, the one they do worst against. won: an opponent they have just beaten, to see how things stood before that.
+const nemOf=(p,AT,won)=>plist().filter(o=>o.id!==p).map(o=>({id:o.id,w:((AT.H[p]||{})[o.id]||0)-(o.id===won?1:0),l:(AT.H[o.id]||{})[p]||0})).filter(x=>x.w+x.l>=3&&x.l>x.w).sort((x,y)=>x.w/(x.w+x.l)-y.w/(y.w+y.l))[0]||null;
+// Before a fight. k: how much is at stake, 0 to 1 (the hall is livelier for it).
+function taleBefore(s,D){
+  const a=s.p1,b=s.p2;if(!a||!b)return null;
+  const A=s.rec[a]||{},B=s.rec[b]||{};
+  if((A.w||0)+(A.l||0)>0&&A.w===B.w&&A.l===B.l){   // level: this fight parts them
+    const top=Math.max(...s.all.map(p=>(s.rec[p]||{}).w||0));
+    return A.w===top?{h:t('taleLead'),s:t('taleLeadSub',nm(a),nm(b),sc(A.w,A.l)),k:1}:{h:t('taleTie'),s:t('taleTieSub',nm(a),nm(b),sc(A.w,A.l)),k:.8};
+  }
+  for(const [x,y] of [[a,b],[b,a]]){const n=nemOf(x,D.AT);if(n&&n.id===y)return{h:t('taleNem'),s:t('taleNemSub',nm(x),nm(y),sc(n.l,n.w)),c:'blood',k:.9};}
+  for(const [x,X] of [[a,A],[b,B]])if(X.cur>=3)return{h:t('taleHot'),s:t('taleHotSub',nm(x),X.cur),c:'fire',k:.7};
+  for(const [x,X] of [[a,A],[b,B]])if(X.lcur>=3)return{h:t('taleCold'),s:t('taleColdSub',nm(x),X.lcur),c:'ice',k:.5};
+  const ab=(s.h2h[a]||{})[b]||0,ba=(s.h2h[b]||{})[a]||0;
+  if(ab&&ab===ba)return{h:t('taleDec'),s:t('taleDecSub',nm(a),nm(b),sc(ab,ba)),k:.6};
+  const last=(s.meet||{})[[a,b].sort().join('|')];
+  if(last)return{h:t('taleRem'),s:t('taleRemSub',nm(last===a?b:a),nm(last)),k:.4};
+  return null;
+}
+// After a fight: m is the match, and the night is walked up to it to see how the two stood going in.
+function taleAfter(s,D,m){
+  const w=m.w,l=m.l,st={},R=p=>st[p]||(st[p]={w:0,cur:0,lcur:0});
+  let prev=null,hw=0,hl=0,n=0;
+  for(const x of s.matches){
+    if(x.m>=m.m)continue;n++;
+    const a=R(x.w),b=R(x.l);a.w++;a.cur++;a.lcur=0;b.cur=0;b.lcur++;
+    if((x.w===w&&x.l===l)||(x.w===l&&x.l===w)){prev=x.w;if(x.w===w)hw++;else hl++;}
+  }
+  const W=R(w),L=R(l);
+  if(L.cur>=3)return{h:t('taleBreak'),s:t('taleBreakSub',nm(w),nm(l),L.cur),c:'ice'};
+  const nem=nemOf(w,D.AT,arDemo?null:l);if(nem&&nem.id===l)return{h:t('taleSlay'),s:t('taleSlaySub',nm(w),nm(l)),c:'blood'};
+  if(W.lcur>=3)return{h:t('taleEnd'),s:t('taleEndSub',nm(w),W.lcur)};
+  const most=Math.max(0,...Object.keys(st).filter(p=>p!==w).map(p=>st[p].w));
+  if(n>=2&&W.w<=most&&W.w+1>most)return{h:t('taleTop'),s:t('taleTopSub',nm(w))};
+  if(prev===l)return{h:t('taleRev'),s:t('taleRevSub',nm(w),nm(l))};
+  if(hw>=2&&!hl)return{h:t('taleDom'),s:t('taleDomSub',nm(w),nm(l),sc(hw+1,0))};
+  return null;
+}
+// The demo: a night that plays itself on this screen, to show the arena off or to try it out. It lives in this
+// page's memory only: nothing is saved, nobody else sees it, and it gives way the moment a real night starts.
+function startDemo(){
+  if(arDemo||!arenaOn||current())return;
+  const LG=derive().LG,order=grudgeOrder(defaultSetup(LG),LG);if(order.length<2)return;
+  arDemo={n:{id:'demo',v:3,created:new Date().toISOString(),ended:null,events:[{k:'start',id:rid(),order,t:Date.now(),by:DEV,bp:null}]},t:0};
+  arHold=null;arWin=null;demoNext();render();
+}
+function demoNext(){clearTimeout(arDemo.t);arDemo.t=setTimeout(demoResult,9000+Math.random()*7000);}
+function demoResult(){
+  if(!arDemo||!arenaOn)return;
+  const n=arDemo.n,s=fold(n),c1=(s.rec[s.p1]||{}).cur||0,c2=(s.rec[s.p2]||{}).cur||0;
+  if(!arSt||!s.p1||!s.p2||arHold){demoNext();return;}
+  const side=Math.random()<(c1>=2?.3:c2>=2?.7:.5)?1:2;   // nobody holds the ring for long: everyone gets a turn on the screen
+  n.events.push({k:'win',side,m:s.matchNo,w:side===1?s.p1:s.p2,l:side===1?s.p2:s.p1,p1:s.p1,p2:s.p2,src:'tap',id:rid(),t:Date.now(),by:DEV,bp:null});
+  const m=fold(n).last;if(m)winFx(m);else demoNext();
+  render();
+}
+function stopDemo(quiet){
+  if(!arDemo)return;
+  clearTimeout(arDemo.t);arDemo=null;arHold=null;arWin=null;$('#arCall').hidden=true;$('#arena').classList.remove('calling');
+  if(!quiet)render();
+}
+function renderArena(n,s,D){
+  const LG=D.LG,AT=D.AT,i=LG.lastEnded,hold=arHold&&arHold.until>Date.now()?arHold:{};
+  let a=null,b=null,mid=t('h1'),sub='',st=null,rows=[],th=t('tonight'),state='idle';
+  if(n){
+    state='night';a=s.p1;b=s.p2;st=s;mid=t('match',s.matchNo);sub=arDemo?t('arDemoNote'):t('played',day(n.created),s.matches.length);
+    // the same order the night will be closed in
+    const io=LG.info[n.id],pos=io?io.rows.map(r=>r.id):[];
+    rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort((x,y)=>{const p=pos.indexOf(x.id),q=pos.indexOf(y.id);return p>=0&&q>=0?p-q:rank(x,y);});
+  }else if(i&&Date.now()-i.ended<12*3600e3){
+    state='podium';a=i.champ;b=i.last;st=i.s;mid=t('soChamp');sub=t('soOver',day(i.n.created),t('matches',i.s.matches.length));rows=i.rows;
+  }else{
+    const ord=grudgeOrder(defaultSetup(LG),LG);a=ord[0]||null;b=ord[1]||null;sub=t('arNoNight');th=t('alltime');
+    rows=AT.rows.slice().sort(rank);
+  }
+  const db=$('#arDemoBtn');db.hidden=!!current();db.textContent=t(arDemo?'arDemoStop':'arDemoBtn');
+  const plate=(el,p)=>{
+    const r=p&&st?st.rec[p]:null,all=p&&!st?AT.A[p]:null,k=el.querySelector('.streak');
+    el.querySelector('.nm').innerHTML=p?`<span>${esc(nm(p))}</span>${tags(p,LG)}`:`<span class="e">${esc(t('waitingPlayer'))}</span>`;
+    el.querySelector('.rc').textContent=r&&(r.w+r.l)?t('recTonight',sc(r.w,r.l)):all&&(all.w+all.l)?sc(all.w,all.l):'';
+    k.hidden=!(r&&r.cur>1&&state==='night');k.textContent=r?t('streak',r.cur):'';k.classList.toggle('hot',!!(r&&r.cur>=3));
+  };
+  // the names stay on the two who just fought until the knockout is over; their new records show once the winner celebrates
+  if(!hold.top||!arPair)arPair=[a,b];
+  if(!hold.rest){plate($('#arL'),arPair[0]);plate($('#arR'),arPair[1]);}
+  if(!hold.top){
+    $('#arMid').textContent=mid;$('#arSub').textContent=sub;
+    const P=n&&s.pend,pe=$('#arPend');pe.hidden=!P;if(P)pe.textContent=t('waitConfirm',nm(P.l));
+  }
+  if(!hold.rest){
+    const q=$('#arQueue'),tb=$('#arTable'),la=$('#arLast'),m=state==='night'?s.last:null;
+    q.hidden=!(state==='night'&&s.queue.length);
+    if(!q.hidden)q.innerHTML=`<h4>${esc(t('upNext'))}</h4><ol>${s.queue.map((p,k)=>{const r=s.rec[p];return `<li><span class="pos">${k+1}</span>${av(p)}<span>${esc(nm(p))}</span>${tags(p,LG)}<b>${r&&(r.w+r.l)?sc(r.w,r.l):''}</b></li>`;}).join('')}</ol>`;
+    tb.hidden=!rows.length;
+    // level on wins and losses (tonight's table): marked, with what parts them
+    const lvl=(x,y)=>!!x&&!!y&&x.w+x.l>0&&x.w===y.w&&x.l===y.l,tie=rows.map((r,k)=>state!=='idle'&&(lvl(r,rows[k-1])||lvl(r,rows[k+1])));
+    if(rows.length)tb.innerHTML=`<h4>${esc(th)}</h4><ol>${rows.map((r,k)=>`<li${k===0&&r.w?' class="top"':''}><span class="pos">${tie[k]?'=':k+1}</span>${av(r.id)}<span>${esc(nm(r.id))}</span>${tags(r.id,LG)}<b>${sc(r.w,r.l)}</b></li>`).join('')}</ol>${tie.includes(true)?`<p class="fn">${esc(t('arTieNote'))}</p>`:''}`;
+    la.hidden=!m;
+    if(m)la.innerHTML=`<h4>${esc(t('lastRes'))} · ${esc(t('match',m.m))}</h4><p>${esc(t('beat',nm(m.w),nm(m.l)))}${m.pf?' · '+esc(t('perfect')):''}</p>${m.notes[0]?`<small>${esc(m.notes[0])}</small>`:''}`;
+  }
+  if(!arSt){
+    const cv=$('#arenaCv');
+    if(!arP)arP=import('./arena.js').then(x=>x.createArena(cv,{onEvent:arEvent,onLost:lostArena})).then(x=>{if(!cv.isConnected||!arenaOn){x.dispose();return;}arSt=x;x.warm(Object.values(FIGHTERS).map(f=>f.hq||f.glb));$('#arLoad').hidden=true;render();}).catch(()=>{if(arenaOn){closeArena();toast(t('arFail'));}});
+    return;
+  }
+  arSt.set('l',spec3d(a,LG,st,true));arSt.set('r',spec3d(b,LG,st,true));
+  arSt.spar(state==='night'&&!!a&&!!b);   // a match is on: the two fight it out until the result comes in
+  // a new pair in the ring: what is at stake between them
+  const tk=state==='night'&&a&&b&&!arHold?n.id+':'+s.matchNo+':'+a+':'+b:'';
+  if(tk&&tk!==arTaleKey){arTaleKey=tk;const x=taleBefore(s,D);showTale(x,7500);arSt.stakes(x?x.k:0);}
+  else if(state!=='night'&&arTaleKey){arTaleKey='';arSt.stakes(0);}
+  // a night that just ended: its champion celebrates, last place goes down, once
+  const pk=state==='podium'?i.id+':'+i.ended:'';
+  if(pk&&arPod!==pk){
+    const x=arSt;
+    setTimeout(()=>{if(arSt===x&&arenaOn){x.react('l','win');if(i.last)x.react('r','lose');}},1500);
+    // first place decided by the tie-break: say how
+    const r0=i.rows[0],r1=i.rows[1];
+    if(r0&&r1&&r0.w===r1.w&&r0.l===r1.l){
+      const h=i.s.h2h||{},x0=(h[r0.id]||{})[r1.id]||0,x1=(h[r1.id]||{})[r0.id]||0;
+      if(x0!==x1)showTale({h:t('taleTb'),s:t('taleTbH2h',nm(r0.id),nm(r1.id),sc(x0,x1))},14000);
+      else if(i.belt0===r0.id)showTale({h:t('taleTb'),s:t('taleTbBelt',nm(r0.id),nm(r1.id))},14000);
+    }
+    if(arPod!==''&&Date.now()-i.ended<120000)speak(t('saySignoff',nm(i.champ))+(i.belt1&&i.belt1!==i.belt0?' '+t('sayNewChamp',nm(i.belt1)):''));
+  }
+  arPod=pk||'-';
+}
+$('#arExit').addEventListener('click',closeArena);
+$('#arDemoBtn').addEventListener('click',()=>{if(arDemo)stopDemo();else startDemo();});
+$('#arFull').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}});
+$('#arena').addEventListener('pointermove',()=>{const el=$('#arena');el.classList.remove('idle');clearTimeout(arIdleT);arIdleT=setTimeout(()=>el.classList.add('idle'),3000);});
+document.addEventListener('keydown',e=>{if(arenaOn&&e.key==='Escape'&&!document.fullscreenElement)closeArena();});
+function mountHero(pid,LG,s){   // s: tonight, so the fighter's own sheet shows tonight's fire and bruises too
   const cv=$('#hero');if(!cv)return;
   import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'solo',onLost:lostHero})).then(x=>{
     if(!cv.isConnected){x.dispose();return;}
-    heroSt=x;x.set('c',spec3d(pid,LG,null));
+    heroSt=x;x.set('c',spec3d(pid,LG,s));
   }).catch(()=>{cv.remove();});
 }
 // The sign-off's podium: the night's champion on the left, last place on the right.
@@ -2033,7 +2312,7 @@ function mountPodium(i,LG){
   const cv=$('#hero');if(!cv)return;
   import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'duel',onLost:lostHero})).then(x=>{
     if(!cv.isConnected){x.dispose();return;}
-    heroSt=x;x.set('l',spec3d(i.champ,LG,null));if(i.last)x.set('r',spec3d(i.last,LG,null));
+    heroSt=x;x.set('l',spec3d(i.champ,LG,i.s));if(i.last)x.set('r',spec3d(i.last,LG,i.s));   // as the night left them
     setTimeout(()=>{if(heroSt===x){x.react('l','win');if(i.last)x.react('r','lose');}},1200);
   }).catch(()=>{cv.remove();});
 }
@@ -2153,6 +2432,7 @@ $('#panel').addEventListener('click',async e=>{
   else if(a==='lang'){setLang();openMenu();}
   else if(a==='ann'){toggleAnn();openMenu();}
   else if(a==='3d'){use3d=!use3d;LS.set('fnr.3d',use3d?'1':'0');healT=[];if(!use3d)drop3d();render();openMenu();}
+  else if(a==='arena'){openArena();try{document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
   else if(a==='reload')location.reload();
   else if(a==='invite')openInvite();
   else if(a==='who')openClaim();
@@ -2177,7 +2457,6 @@ $('#panel').addEventListener('click',async e=>{
   else if(a==='trash')openTrash(b.dataset.to);
   else if(a==='edit')openEdit(b.dataset.p);
   else if(a==='changepin')openPin('change',ctx.pid);
-  else if(a==='resetpin'){const pid=b.dataset.p;if(!armed('reset:'+pid)){arm('reset:'+pid);openCard(pid);return;}armKey='';saveProfile(pid,{pinHash:null,pinResetBy:myPid(),pinResetAt:Date.now()},t('tPinResetDone',nm(pid)));openCard(pid);}
   else if(a==='photo')$('#photoInput').click();
   else if(a==='nophoto'){saveProfile(ctx.pid,{photo:''},t('tPhotoGone'));openEdit(ctx.pid);}
   else if(a==='color'){ctx.color=b.dataset.c;$('#panel').querySelectorAll('[data-act=color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}

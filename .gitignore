@@ -1,5 +1,6 @@
 tools/node_modules/
 tools/tmp/
+__pycache__/
 # private sources (portraits, Meshy and Mixamo files, crew codes) never go in this public repository
 private/
 *.zip
