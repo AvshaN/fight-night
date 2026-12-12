@@ -77,17 +77,26 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
 - **Shame gear**: whoever tops a night picks what last place wears until the next night ends.
 - **Predictions**: 3 points for calling who tops the night, 2 for who gets perfected.
 
-**Perfect rounds** (from version 4.6) are entered by any phone, in one of three places:
+**Perfect rounds** (from version 4.6) are asked for from any fighter's phone, in one of three places:
 
 - under the last result on the Fight tab: **Perfect rounds for** the winner, 0 to 3, one tap;
 - in the **Match log** on Ringside (Details on the last result leads there): **Perfect** beside any result of
   tonight;
 - in the log of the **last finished night** (Table, Nights, Log), until the next night starts: for a perfect nobody
-  had time to enter. It goes into that night's log marked "after the night ended", every table counts it, and
-  Ringside shows it as news.
+  had time to enter.
 
-A perfect is an event in the night's log like any other (`perf`), so `fold()` and older nights are unchanged.
-Older nights than the last one cannot be changed from the app (`perfOpen()` in `index.html`).
+From version 4.7 a perfect only counts once **two other fighters approve it**, the way a contested result is voted
+on. With fewer than two others checked in, all of them must approve. A request shows under the last result on
+the Fight tab, with **Approve** and **Reject** for each voter (on a real night each fighter votes on their own
+phone, and the voters' phones buzz). A request on a finished night shows at the top of Ringside and as news there.
+Two rejections out of three end it, and the fighter who asked can take it back. Once approved, the perfect is
+announced and every table counts it.
+
+In the log these are three events: `perfask` (with the voters, the checked-in fighters other than the one asking),
+`pvote` and `pcancel`; `fold()` works them out next to the contests. The older `perf` event (the perfect set at once)
+still counts on nights from before 4.7 (`v` below 5), but only when it was written before 4.7 came out
+(`PERF_VOTES` in `fold1()`), so an older version of the app can no longer set a perfect at once. Nights from 4.7 on
+carry `v:5`. Older nights than the last one cannot be changed from the app (`perfOpen()` in `index.html`).
 
 A night nobody ended closes itself after five quiet hours (it can be reopened from Ringside for 12 hours).
 

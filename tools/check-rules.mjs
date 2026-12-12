@@ -27,7 +27,7 @@ const view = s => ({
   p1: s.p1, p2: s.p2, queue: s.queue.join(','), here: Object.keys(s.here).sort().join(','),
   pend: s.pend ? s.pend.w + '>' + s.pend.l : null, matches: s.matches.map(m => m.w + '>' + m.l + ':' + m.how).join(' '),
   end: s.end ? Object.keys(s.end.by).sort().join(',') : null, endOk: s.endOk, bench: s.bench.join(','),
-  pf: s.matches.map(m => m.pf).join(',')
+  pf: s.matches.map(m => m.pf).join(','), asks: Object.values(s.asks || {}).map(a => a.status).join(',')
 });
 function expect(name, s, want) {
   n++;
@@ -92,6 +92,30 @@ expect('a stale report does not block the match number', fold(night(race)), { ma
 // Older nights keep the old rules: one phone taps for everyone, results count at once
 const old = [E({ k: 'start', order: ['idan', 'kiko', 'tal'], bp: 'tal' }), E({ k: 'win', side: 1, m: 1, w: 'idan', l: 'kiko', p1: 'idan', p2: 'kiko', bp: 'tal' })];
 expect('a night started before 4.2 keeps the old rules', fold(night(old, 3)), { matches: 'idan>kiko:', here: 'idan,kiko,tal' });
+// 4.7: a perfect is a request that two other fighters approve (all of them when fewer are in)
+const in4 = ['idan', 'kiko', 'avsha', 'tal'].map(p => E({ k: 'in', p, bp: p }));
+const pw = E({ k: 'win', side: 1, m: 1, w: 'idan', l: 'kiko', p1: 'idan', p2: 'kiko', bp: 'kiko' });
+const p5 = [E({ k: 'start', order: ['idan', 'kiko', 'avsha', 'tal'], bp: 'tal' }), ...in4, pw];
+const n5 = evs => night(evs, 5);
+expect('a plain perfect does not count on a 4.7 night', fold(n5(p5.concat([E({ k: 'perf', of: pw.id, n: 1, bp: 'idan' })]))), { pf: '0' });
+const ask = E({ k: 'perfask', of: pw.id, n: 1, p: 'idan', bp: 'idan', voters: ['kiko', 'avsha', 'tal', 'idan'] });
+const asked = p5.concat([ask, E({ k: 'pvote', of: ask.id, p: 'avsha', yes: true, bp: 'avsha' })]);
+expect('one approval is not enough, and the asker is not a voter', fold(n5(asked)), { pf: '0', asks: 'open' });
+expect('nobody can approve for someone else', fold(n5(asked.concat([E({ k: 'pvote', of: ask.id, p: 'tal', yes: true, bp: 'avsha' })]))), { pf: '0', asks: 'open' });
+expect('two approvals: the perfect counts', fold(n5(asked.concat([E({ k: 'pvote', of: ask.id, p: 'tal', yes: true, bp: 'tal' })]))), { pf: '1', asks: 'ok' });
+const no2 = asked.concat([E({ k: 'pvote', of: ask.id, p: 'kiko', yes: false, bp: 'kiko' }), E({ k: 'pvote', of: ask.id, p: 'tal', yes: false, bp: 'tal' })]);
+expect('two rejections out of three: the request fails', fold(n5(no2.concat([E({ k: 'pvote', of: ask.id, p: 'avsha', yes: true, bp: 'avsha' })]))), { pf: '0', asks: 'no' });
+expect('a second request while one is open is ignored', fold(n5(asked.concat([E({ k: 'perfask', of: pw.id, n: 2, p: 'tal', bp: 'tal', voters: ['kiko', 'avsha', 'idan'] })]))), { asks: 'open' });
+const back5 = asked.concat([E({ k: 'pcancel', of: ask.id, bp: 'kiko' }), E({ k: 'pcancel', of: ask.id, bp: 'idan' })]);
+expect('only the asker can take a request back', fold(n5(back5)), { pf: '0', asks: 'back' });
+const two = [E({ k: 'start', order: ['idan', 'kiko'], bp: 'idan' }), E({ k: 'in', p: 'kiko', bp: 'kiko' }), pw];
+const ask2 = E({ k: 'perfask', of: pw.id, n: 1, p: 'idan', bp: 'idan', voters: ['kiko'] });
+expect('with two fighters in, the other one approves alone', fold(n5(two.concat([ask2, E({ k: 'pvote', of: ask2.id, p: 'kiko', yes: true, bp: 'kiko' })]))), { pf: '1', asks: 'ok' });
+const old4 = p5.concat([E({ k: 'end', p: 'tal', bp: 'tal' }), E({ k: 'end', p: 'kiko', bp: 'kiko' })]);
+expect('a plain perfect written after 4.7 came out counts on no night', fold(night(old4.concat([E({ k: 'perf', of: pw.id, n: 1, bp: 'idan', t: Date.now() })]))), { pf: '0' });
+const ask4 = E({ k: 'perfask', of: pw.id, n: 1, p: 'avsha', bp: 'avsha', voters: ['idan', 'kiko', 'tal'] });
+expect('an older night that ended takes approved requests', fold(night(old4.concat([ask4, E({ k: 'pvote', of: ask4.id, p: 'idan', yes: true, bp: 'idan' }), E({ k: 'pvote', of: ask4.id, p: 'tal', yes: true, bp: 'tal' })]))), { pf: '1', endOk: true });
+
 // One shared phone without Firebase: everyone is in from the start
 expect('without Firebase everyone is checked in', foldLocal(night([E({ k: 'start', order: ['idan', 'kiko', 'tal'], bp: 'tal' })])), { here: 'idan,kiko,tal' });
 

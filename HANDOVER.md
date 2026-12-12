@@ -1,7 +1,8 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-12, version 4.6 live (perfects; 4.5 brought the arena screen, and fire and bruises on the
-phones). Keep this file current: see "Keeping this file current" at the end.
+Last updated: 2026-12-12, version 4.7 live (a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
+current" at the end.
 
 Fight Night Referee is a winner-stays scoreboard for a weekly Tekken night with four friends: Avsha (the owner),
 Kiko, Idan and Tal. It is an installable web app in English and Hebrew. The point is a count nobody can dispute
@@ -59,9 +60,15 @@ The app files:
 
 ## Current state
 
-Version 4.6 (`fnr-v11` in `sw.js`, `APP_V='4.6'` in `index.html`) is live: pushed to `main` on 2026-12-12 after
-the owner said "Yes, release it". It is about perfect rounds: the owner said on 2026-12-12 that on the first
-night Tal tapped "I lost" before a perfect could be entered, and the app moved on to the next match. Before 4.6 a perfect could only be set under
+Version 4.7 (`fnr-v12` in `sw.js`, `APP_V='4.7'` in `index.html`, new nights `v:5`) is live: pushed to `main` on
+2026-12-12 after the owner said "Yes, release it". After entering their perfect over Tal, the owner asked whether that option is now visible to
+everyone (it was, on every phone, and it had been under Details before 4.6 too) and decided that a perfect needs two
+other fighters to approve it. In 4.7 tapping a perfect asks for it; see `SETUP.md`, "Perfect rounds". The owner's
+perfect on the first night was entered before that and stays.
+
+Version 4.6 (`fnr-v11`, `APP_V='4.6'`) was pushed to `main` on 2026-12-12 after the owner said "Yes, release it".
+It is about perfect rounds: the owner said on 2026-12-12 that on the first night Tal tapped "I lost" before a
+perfect could be entered, and the app moved on to the next match. Before 4.6 a perfect could only be set under
 **Details** on the last result, and only until the next result. In 4.6:
 
 - the perfect buttons stay in view under the last result (one tap);
@@ -109,6 +116,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 4.7 | 2026-12-12 | A perfect is a request: it counts once two other fighters approve it (all of them when fewer are in), voted like a contested result. Requests on a finished night show at the top of Ringside. New nights carry `v:5`; a perfect set at once by an older version counts on no night. |
 | 4.6 | 2026-12-12 | Perfects: one tap under the last result, **Perfect** beside every result in tonight's match log, and in the last finished night's log until the next night starts (for a perfect nobody had time to enter). |
 | 4.5 | 2026-12-12 | The arena screen for a PC or TV: a ring, a crowd, the fighters sparring while a match is on, ribbons for what is at stake, a demo, and a desktop shortcut. On the phones: a 3D fighter burns on a winning streak and is bruised by the night's losses; Avsha, Kiko and Idan have Tal's darker skin tone; **Reset PIN** is gone from other fighters' cards, and a fighter's PIN signs a second device in. |
 | 4.4 | 2026-12-11 | After the first real night. The winner throws a punch or a kick, the loser goes down as it lands, then the winner celebrates. Fighting stances for Kiko and Idan. "This is me" is gone from other fighters' cards; the menu says whose phone it is, with a Change button. |
@@ -132,6 +140,9 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
   30 seconds, two-phone end votes, the sign-off appearing on every phone.
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
   and the phone model.
+- The 4.7 perfect votes on real phones: each fighter seeing **Approve** and **Reject** only for themselves, the
+  voters' phones buzzing, and a request on a finished night reaching the others through Ringside. Checked in a
+  practice night (one phone voting for everyone) and with `tools/check-rules.mjs`.
 - The 4.6 perfects on the real crew: that the first night is still the last finished one (so its log offers
   **Perfect**), and that the owner's perfect over Tal shows on the Table (Perf column, Nights, records), on Tal's
   and the owner's cards, and on Ringside. Checked in a practice night only.
@@ -217,6 +228,8 @@ Do not change these without asking the owner:
   whether to make perfects one tap on the last result and possible from the match log, the owner said "yes, build
   both and I'd like the app and leaderboard to mention my one perfect over Tal in the first night". A perfect can
   also go on the last finished night until the next one starts; older nights stay as they were.
+  Then: "I don't want them to start marking perfects, from now on clicking on perfect requires 2 other players to
+  approve, like when voting to change a match's result". With fewer than two other fighters in, all of them approve.
 - **Whose phone.** Once every fighter has their own profile, the cards of the other fighters do not offer "This is
   me" any more ("which isn't necessary now that each have his correct profile"). Changing whose phone it is lives
   in the menu.
