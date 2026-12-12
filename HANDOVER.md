@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-12, version 4.4 live; 4.5 (the arena screen, and fire and bruises on the phones) is committed on the branch `v4.5-arena-screen`, not pushed and not released. Keep this file current: see "Keeping this file current" at the end.
+Last updated: 2026-12-12, version 4.5 live (the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file current" at the end.
 
 Fight Night Referee is a winner-stays scoreboard for a weekly Tekken night with four friends: Avsha (the owner),
 Kiko, Idan and Tal. It is an installable web app in English and Hebrew. The point is a count nobody can dispute
@@ -58,12 +58,10 @@ The app files:
 
 ## Current state
 
-Version 4.4 (`fnr-v9` in `sw.js`, `APP_V='4.4'` in `index.html`) is live.
-
-Version 4.5 (`fnr-v10`, `APP_V='4.5'`) is committed on the branch `v4.5-arena-screen` (on this PC only: the
-branch is not pushed) and is **not released**: nothing of it is on `main` or on the crew's phones. The commit
-includes the arena's models in `fighters/hq/` (about 8 MB), which become public once the branch is pushed. It
-adds the arena screen (see `SETUP.md`, "The arena screen"). On the phones it changes four things:
+Version 4.5 (`fnr-v10` in `sw.js`, `APP_V='4.5'` in `index.html`) is live. It was merged into `main` and pushed
+on 2026-12-12, after the owner said "Yes, release it". The arena's models in `fighters/hq/` (about 8 MB) are
+public with it. It adds the arena screen (see `SETUP.md`, "The arena screen"). On the phones it changes four
+things:
 
 - a 3D fighter glows and burns on a winning streak and is bruised by the night's losses (see `SETUP.md`, "Fire
   and bruises");
@@ -85,7 +83,8 @@ built the same day:
   fighters who are level.
 
 On 2026-12-12 the owner looked at that and spoke about the bruises and the skin tone only (their words are under
-"The arena screen" and "3D fighters" below). Changed after that, and **not seen by the owner yet**:
+"The arena screen" and "3D fighters" below). Changed after that, and released **without the owner having seen
+it run** (of the fire and the bruises on the phones the owner saw three still pictures from the preview):
 
 - no bandage and no plaster; the bruises stay on the same patch of skin and show on bare skin only;
 - Avsha, Kiko and Idan have Tal's darker skin tone, in the phone models as well (`tools/skin-tone.py`);
@@ -93,11 +92,13 @@ On 2026-12-12 the owner looked at that and spoke about the bruises and the skin 
 - the fire and the bruises on the phones (the owner, 2026-12-12: "yes, do it"): on the match card, on a
   fighter's own card and on the sign-off's podium.
 
-When the owner approves it: commit, merge, ask before the push, and add its row to the table below. After the
-release, make the shortcut again with `-Live` so it opens the published app.
+At the release the "Fight Night Arena" shortcut on the owner's PC was made again with `-Live`, so it opens the
+published app and no longer the copy in this folder. The local branch `v4.5-arena-screen` is merged and was
+never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 4.5 | 2026-12-12 | The arena screen for a PC or TV: a ring, a crowd, the fighters sparring while a match is on, ribbons for what is at stake, a demo, and a desktop shortcut. On the phones: a 3D fighter burns on a winning streak and is bruised by the night's losses; Avsha, Kiko and Idan have Tal's darker skin tone; **Reset PIN** is gone from other fighters' cards, and a fighter's PIN signs a second device in. |
 | 4.4 | 2026-12-11 | After the first real night. The winner throws a punch or a kick, the loser goes down as it lands, then the winner celebrates. Fighting stances for Kiko and Idan. "This is me" is gone from other fighters' cards; the menu says whose phone it is, with a Change button. |
 | 4.3 | 2026-12-08 | The screen stays on while the Fight tab is open. With no night running it sleeps after ten idle minutes. |
 | 4.2.1 | 2026-12-05 | The tab bar stays on screen when a phone reports a taller page than it shows (`fitApp()`). |
@@ -162,7 +163,8 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
   saved nothing. The owner has not used it.
 - The desktop shortcut: the launcher was run on a spare port (its own window opened, it started the local server
   and stopped it again when the window closed). The owner has not double-clicked the shortcut yet, and the
-  window has not been seen full screen.
+  window has not been seen full screen. Since the release it opens the published app (`-Live`): that kind was
+  not run here, and its first start asks for the crew code (the window keeps its own data).
 
 Ask the owner how the last fight night went, and move each item out of this list once it is confirmed.
 
