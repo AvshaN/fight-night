@@ -181,13 +181,17 @@ export function createGame(host, opt) {
 </div>`;
 
   // ================================================================ which way up
-  let W = 800, H = 400, turned = false, camera = null, renderer = null;
+  // The picture is as large as what the phone shows. An iPhone can zoom a page whatever the page says: then the picture is made
+  // smaller by as much and moved to the part that shows, so it looks the same as without the zoom.
+  let W = 0, H = 0, turned = false, camera = null, renderer = null; const eye = window.visualViewport;
   function layout() {
-    const iw = window.innerWidth, ih = window.innerHeight; turned = ih > iw; W = turned ? ih : iw; H = turned ? iw : ih;
-    const g = $('g'); g.classList.toggle('turned', turned); g.style.width = W + 'px'; g.style.height = H + 'px'; g.style.transform = turned ? `translateX(${iw}px) rotate(90deg)` : 'none';
-    if (renderer) { renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); game.redraw = true; }
+    const zoom = eye && eye.scale > 1.005 ? eye.scale : 1, iw = Math.round(eye ? eye.width * eye.scale : window.innerWidth), ih = Math.round(eye ? eye.height * eye.scale : window.innerHeight), w = W, h = H;
+    if (iw < 50 || ih < 50) return; turned = ih > iw; W = turned ? ih : iw; H = turned ? iw : ih;
+    const g = $('g'); g.classList.toggle('turned', turned); g.style.width = W + 'px'; g.style.height = H + 'px';
+    g.style.transform = (zoom > 1 ? `translate(${eye.offsetLeft}px,${eye.offsetTop}px) scale(${1 / zoom}) ` : '') + (turned ? `translateX(${iw}px) rotate(90deg)` : '') || 'none';
+    if (camera && (w !== W || h !== H)) { renderer?.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); game.redraw = true; }
   }
-  on(window, 'resize', layout); on(window, 'orientationchange', () => setTimeout(layout, 300)); layout();
+  on(window, 'resize', layout); on(window, 'orientationchange', () => { for (const ms of [300, 900]) setTimeout(() => dead || layout(), ms); }); if (eye) { on(eye, 'resize', layout); on(eye, 'scroll', layout); } layout();
   if (turned && matchMedia('(pointer: coarse)').matches) { const d = document.createElement('div'); d.id = 'turn'; d.dir = menuDir; d.textContent = t('gmTurn'); $('g').appendChild(d); setTimeout(() => d.remove(), 3800); }
 
   // ================================================================ the picture
@@ -263,6 +267,12 @@ export function createGame(host, opt) {
     } else if (document.hidden && game.on && !game.paused) togglePause();
   });
   on(host, 'contextmenu', e => e.preventDefault());
+  // Two thumbs that tap fast are a double tap or a pinch to an iPhone, which then zooms the page or shows its magnifier. It does not
+  // go by touch-action alone, so the touches themselves are taken away from it, except on buttons and where a list scrolls.
+  const theirs = e => e.composedPath().some(x => x.matches?.('button,.scroll,#meet')), keep = { passive: false };
+  for (const n of ['touchstart', 'touchmove', 'touchend']) on(host, n, e => { if (e.cancelable && !theirs(e)) e.preventDefault(); }, keep);
+  for (const n of ['gesturestart', 'gesturechange', 'gestureend']) on(document, n, e => e.preventDefault(), keep);
+  on(host, 'dblclick', e => e.preventDefault());
   for (const b of root.querySelectorAll('.btn')) {
     const k = b.dataset.k, up = e => { e.preventDefault(); held.delete(k); b.classList.remove('down'); };
     on(b, 'pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } if (!held.has(k)) pressed.add(k); held.add(k); b.classList.add('down'); buzz(8); });

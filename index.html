@@ -636,7 +636,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.2',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.2.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -1923,9 +1923,10 @@ function goWide(){   // a phone: the whole screen, and sideways where it lets a 
   if(!thumb.matches||document.fullscreenElement)return;
   try{Promise.resolve(document.documentElement.requestFullscreen({navigationUI:'hide'})).then(()=>screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
 }
+const vpTag=document.querySelector('meta[name=viewport]'),vpWas=vpTag.content;   // no zoom while the game is open, and an earlier one is undone (an iPhone zooms in when two thumbs tap fast)
 function openPlay(join){
   if(playOn||arenaOn||!gameFit())return;
-  playOn=true;playWant=false;if(sheetCtx)closeSheet();goWide();
+  playOn=true;playWant=false;vpTag.content=vpWas+',maximum-scale=1,user-scalable=no';if(sheetCtx)closeSheet();goWide();
   document.body.classList.add('play-on');playHost=document.createElement('div');playHost.className='playhost';playHost.innerHTML=`<p>${esc(t('gmName'))}</p>`;document.body.appendChild(playHost);
   drop3d();
   if(!apple){history.pushState({play:1},'');playPushed=true;}   // the phone's back button leaves the game, not the app (an iPhone has none, and would swipe back from under the thumb)
@@ -1935,7 +1936,7 @@ function openPlay(join){
     .catch(e=>{console.warn('game:',e);closePlay('lost');});
 }
 function closePlay(why){
-  if(!playOn)return;playOn=false;playKey='';
+  if(!playOn)return;playOn=false;playKey='';vpTag.content=vpWas;
   if(PLAY){try{PLAY.dispose();}catch(e){}PLAY=null;}
   playHost.remove();playHost=null;document.body.classList.remove('play-on');
   try{screen.orientation.unlock();}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});

@@ -209,6 +209,11 @@ the match card is dropped meanwhile, so a phone never draws both.
 - **Sideways.** The game is always wider than high. On Android it goes full screen and turns the screen itself. An iPhone does
   not let a page do that: while the window is upright the picture is turned a quarter (`layout()`, class `turned`), the pad
   reads the thumb turned as well, and the notch margins move along.
+- **No zoom** (from version 5.2.1). An iPhone zooms a page for a pinch or a double tap whatever the page asks for, and two thumbs
+  that play do both. So the game cancels the touches themselves (`theirs()` in `play.js`: all but buttons and lists that scroll)
+  and the iPhone's own `gesture…` events, and while it is open the viewport tag allows no zoom, which also undoes an earlier one.
+  If a page is zoomed all the same, `layout()` makes the picture smaller by as much and moves it to the part that shows
+  (`visualViewport`). Measure the screen there only with `visualViewport`: `innerWidth` is not the same thing on every phone.
 - **The night comes first.** `callPlay()` tells the game when this phone's fighter is up or has something to answer. The fight
   is paused and a bar offers **Go to the night** or **Keep playing**. It only speaks up when that changes.
 - **Two phones** (from version 5.2, `game/net.js`).

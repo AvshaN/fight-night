@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-15, version 5.2 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-15, version 5.2.1 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -64,7 +64,13 @@ The app files:
 
 ## Current state
 
-Version 5.2 (`fnr-v15` in `sw.js`, `APP_V='5.2'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner said
+Version 5.2.1 (`fnr-v16` in `sw.js`, `APP_V='5.2.1'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner
+said "Yes, release it". The owner had reported that the game zooms in on Idan's and Tal's iPhones, while Kiko's Samsung is fine. Two thumbs
+that tap fast are a pinch or a double tap to an iPhone. The game now takes those touches away from the phone, and its picture
+fits the screen even when the page is zoomed (see `SETUP.md`, "No zoom"). The fight itself is unchanged, so 5.2 and 5.2.1 can
+play each other.
+
+Version 5.2 (`fnr-v15`, `APP_V='5.2'`) was pushed to `main` on 2026-12-15 after the owner said
 "Yes, release it". Two of the crew fight each other, each on their own phone: **A friend** in the game, **Look for a fight**, and a
 bar on everybody else's phone with **Take it**. The phones talk to each other directly; the crew's data only introduces them
 (see `SETUP.md`, "Two phones"). Nothing in it counts for the night or the table.
@@ -151,6 +157,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.2.1 | 2026-12-15 | The game no longer zooms in on iPhones. |
 | 5.2 | 2026-12-15 | Fights between two phones. |
 | 5.1 | 2026-12-15 | The fighting game, playable in the app against the computer. |
 | 5.0 | 2026-12-15 | New fighters in the trailer's look, home grounds on the match card, and an arena that plays the fighting game in a small fight club, with a film of the winner's super as the ending. What shows the crew's faces is public only locked. |
@@ -184,6 +191,8 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
   30 seconds, two-phone end votes, the sign-off appearing on every phone.
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
   and the phone model.
+- The 5.2.1 zoom fix on Idan's and Tal's iPhones. Checked in Chrome at phone size with real touches: 5.2 zooms five times when
+  two thumbs spread, 5.2.1 does not. No iPhone was at hand.
 - The 5.2 fights between two real phones: how quickly presses answer on the home Wi-Fi, an iPhone against an Android, and
   whether two phones reach each other when one is on mobile data (there is no relay server, so some networks will refuse).
   Checked with two windows and two separate browser profiles on one PC, also with delay and lost packets added.
