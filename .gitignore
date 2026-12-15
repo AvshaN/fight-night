@@ -3,5 +3,10 @@ tools/tmp/
 __pycache__/
 # private sources (portraits, Meshy and Mixamo files, crew codes) never go in this public repository
 private/
+# what shows the crew's faces is committed only locked (tools/lock.mjs): the .bin files, never the files themselves
+fighters/*.glb
+fighters/hq/*.glb
+game/cine/*.mp4
+game/cine/*.m4a
 *.zip
 .claude/settings.local.json

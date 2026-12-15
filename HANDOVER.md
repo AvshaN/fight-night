@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-12, version 4.7 live (a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-15, version 5.0 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -26,15 +26,18 @@ The app files:
 - `fighter3d.js`: the three.js stage (fighters, belt, shame gear, trophy, context-loss recovery).
 - `fx.js`: fire for a winning streak and bruises for losses, drawn on the fighters. The phones and the arena
   both use it; it loads with `fighter3d.js`.
-- `arena.js`: the arena screen for a PC or TV (ring, crowd, lights, cameras, slow motion, and the sparring while a
-  match is on). It wraps the stage of `fighter3d.js` and is loaded only when that screen is opened.
+- `arena.js`: the arena screen for a PC or TV (ring, crowd, lights, cameras). It wraps the stage of `fighter3d.js`, runs
+  the fight of `game/` on it, and is loaded only when that screen is opened.
+- `game/`: the crew's fighting game as the arena plays it: engine, effects, films of the supers, sounds, stages
+  (see `SETUP.md`, "The arena screen").
+- `vault.js`: opens the locked files (the fighters and the films) with the crew's key.
 - `recap.js`: the shareable recap picture of a night.
 - `sw.js`: offline cache. `VERSION` must change on every release of app files.
 - `config.js`: the Firebase web config (public by design; the crew code is what protects the data).
 - `fighters/`: one GLB per fighter, `fighters.js` lists them; `fighters/gear/`: belt, skirt, trophy;
-  `fighters/hq/`: the arena screen's own copies of the fighters (sharper, with the sparring moves). Phones never
+  `fighters/hq/`: the arena screen's own copies of the fighters (sharper, with the game's moves). Phones never
   load them.
-- `tools/`: dev server, checks, the 3D build tools (Blender scripts, `build-fighter.mjs`, `arena-fighters.ps1`), and
+- `tools/`: dev server, checks, the 3D build tools (Blender scripts, `build-fighter.mjs`, `game-fighters.ps1`), and
   `arena.ps1`, which opens the arena screen in its own window on a PC (the desktop shortcut runs it).
 
 ## Setting up a new computer
@@ -60,7 +63,28 @@ The app files:
 
 ## Current state
 
-Version 4.7 (`fnr-v12` in `sw.js`, `APP_V='4.7'` in `index.html`, new nights `v:5`) is live: pushed to `main` on
+Version 5.0 (`fnr-v13` in `sw.js`, `APP_V='5.0'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner
+said "Yes, release it". It brings:
+
+- the fighters in the look of the crew's trailer (new Meshy bodies; the phone files are a little smaller than before);
+- each fighter's home ground behind them on the match card, in their corner's colour;
+- an arena that plays the crew's fighting game while a match is on, and ends a match with a film of the winner's super;
+- a **Sound on** button on the arena screen;
+- a small fight club instead of the stadium: 189 people around the ring, and the sound of a room that size.
+
+**The crew's faces stay private.** The repository and GitHub Pages are public, so the new fighters and the films go in
+only locked (`*.glb.bin`, `game/cine/*.bin`; see `SETUP.md`, "The locked files"). The key is in the owner's private folder
+(`look-key.txt`) and reaches the crew's phones through the crew's own data:
+
+1. After a change to a fighter or a film, run `node tools/lock.mjs`, commit the `.bin` files, and check that no plain `.glb`
+   or film is staged.
+2. Once after the 5.0 release the owner opens the app once with `#look=<the key>` at the end of its address, on a device that has
+   joined the crew. That device hands the key to the crew's data, and the other phones pick it up by themselves.
+3. Until then the phones show the photos instead of the fighters.
+
+The old fighters (versions 4.x) were public and remain in the repository's history.
+
+Version 4.7 (`fnr-v12` in `sw.js`, `APP_V='4.7'` in `index.html`, new nights `v:5`) was pushed to `main` on
 2026-12-12 after the owner said "Yes, release it". After entering their perfect over Tal, the owner asked whether that option is now visible to
 everyone (it was, on every phone, and it had been under Details before 4.6 too) and decided that a perfect needs two
 other fighters to approve it. In 4.7 tapping a perfect asks for it; see `SETUP.md`, "Perfect rounds". The owner's
@@ -116,6 +140,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.0 | 2026-12-15 | New fighters in the trailer's look, home grounds on the match card, and an arena that plays the fighting game in a small fight club, with a film of the winner's super as the ending. What shows the crew's faces is public only locked. |
 | 4.7 | 2026-12-12 | A perfect is a request: it counts once two other fighters approve it (all of them when fewer are in), voted like a contested result. Requests on a finished night show at the top of Ringside. New nights carry `v:5`; a perfect set at once by an older version counts on no night. |
 | 4.6 | 2026-12-12 | Perfects: one tap under the last result, **Perfect** beside every result in tonight's match log, and in the last finished night's log until the next night starts (for a perfect nobody had time to enter). |
 | 4.5 | 2026-12-12 | The arena screen for a PC or TV: a ring, a crowd, the fighters sparring while a match is on, ribbons for what is at stake, a demo, and a desktop shortcut. On the phones: a 3D fighter burns on a winning streak and is bruised by the night's losses; Avsha, Kiko and Idan have Tal's darker skin tone; **Reset PIN** is gone from other fighters' cards, and a fighter's PIN signs a second device in. |
@@ -129,6 +154,12 @@ never pushed.
 
 ## Not confirmed yet
 
+- The 5.0 arena at full speed on the real screen. Checked in the preview with a hand-stepped clock: a demo night of seven
+  matches, every change of fighters, a film at each result, the belt, the skirt, the bruises and the fire on the new
+  bodies. A picture took 2.7 ms at 1440 × 810 on the owner's PC. Nobody has heard its sounds, and a night with real phones
+  has not been played on it.
+- The 5.0 fighters on real phones (frame rate, and the bruises and the fire on them). Checked at 375 × 812.
+
 The first real night has been played. The owner, on 2026-12-11: "the app was a success (at least for most)".
 Which of the items below held on the night has not been said yet, so they stay here until it is.
 
@@ -140,6 +171,10 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
   30 seconds, two-phone end votes, the sign-off appearing on every phone.
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
   and the phone model.
+- The 5.0 key on real phones: that the owner's device hands it to the crew's data and the others then show the fighters.
+  Checked with a stand-in for the database only.
+- The 5.0 arena at full speed on the real screen, a real night through it, and its sounds by ear. Checked frame by frame in
+  the preview with the demo.
 - The 4.7 perfect votes on real phones: each fighter seeing **Approve** and **Reject** only for themselves, the
   voters' phones buzzing, and a request on a finished night reaching the others through Ringside. Checked in a
   practice night (one phone voting for everyone) and with `tools/check-rules.mjs`.
@@ -149,7 +184,7 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
 - The 4.3 keep-awake on a real screen. iPhones need iOS 18.4 or later in the home-screen app (Safari works from 16.4).
 
 - The 4.5 arena screen in real time on the PC. The owner saw the first build and said "it looks smooth". Since
-  then the crowd became about 1,800 moving figures and the fighters spar, and nobody has watched that at full
+  then the room, the crowd and the fight have been rebuilt (5.0), and nobody has watched that at full
   speed: the preview pane was hidden, which runs a page at about one frame a second, so every part was checked
   frame by frame with a hand-stepped clock. One measurement was taken with the pane showing, at 1600 × 1000 while
   two fighters sparred: 60 frames a second over four seconds, no frame longer than 18 ms. Still to see on the real
@@ -181,7 +216,7 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
 - The skin tone. Avsha, Kiko and Idan now measure the same as Tal on the cheeks and nose (about rgb 161, 125, 107;
   they were about 188, 149, 130), in the phone models and the arena models. Looked at in the arena and on the
   Fight tab at phone size. Whether it is the tone the owner meant is theirs to say. The phone models as they were
-  are in the commits up to 4.4; the arena models are rebuilt by `tools/arena-fighters.ps1`.
+  are in the commits up to 4.4; the arena models of 4.5 are in the commits up to 4.7.
 - PINs. A practice night has no PINs, so two things were checked by reading the code, not by tapping: that a
   second device becomes a fighter by entering that fighter's PIN, and that no card offers to reset one. Check
   both on the real crew (the owner's phone and the PC) or on the test crew.
@@ -280,6 +315,17 @@ Do not change these without asking the owner:
     more for each fighter, and the sparring code. The fire and the bruises were recommended first, and the owner
     said "yes, do it": they are on the phones from 4.5. Sparring on the phones and the ribbons there were not
     asked for and are not built.
+- **The fighting game** (the owner, 2026-12-15): "I want to implement the new models in the app and arena screen, and
+  whatever else is importable and can improve the existing, new animations, new backgrounds, the arena screen can actually
+  "play" the game instead of the current more limited setup". That is 5.0. The result still comes only from the phones.
+  The playable game itself runs on the owner's PC for now and is not part of the app.
+  - After seeing it (2026-12-15): "the grabs are still clunky, the bodies are too rigid of both the grabber and the
+    grabee". The throws are now `game/grapple.js`: planted feet, hands that really hold, a body with weight.
+  - "the super isn't flowing smoothly to the video like a continuation of the fight". The films now begin with the
+    game's own picture of the blow and end with its picture of the fighter on the floor.
+  - "the crowd is too much, please change it from a stadium crowd to a couple of hundreds at most".
+  - On the new look being public: the crew "are fine with it but does it have to be public?" It does not: the files are
+    locked, as above.
 - **PINs and devices** (the owner, 2026-12-11):
   - "I see an option to change another player's pin code when viewing their profile which shouldn't be allowed".
     Nobody can change or reset another fighter's PIN in the app. A fighter changes their own (their card, Edit

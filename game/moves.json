@@ -1,0 +1,290 @@
+{
+ "avsha": {
+  "spar2": {
+   "hit": 1.2,
+   "reach": 0.86,
+   "side": -0.29,
+   "up": 1.24,
+   "bone": "RightHandMiddle1"
+  },
+  "spar4": {
+   "hit": 0.73,
+   "reach": 1.25,
+   "side": 0.11,
+   "up": 1.31,
+   "bone": "RightToeBase"
+  },
+  "spar5": {
+   "hit": 0.47,
+   "reach": 0.72,
+   "side": 0.06,
+   "up": 1.19,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar6": {
+   "hit": 0.97,
+   "reach": 1.06,
+   "side": -0.1,
+   "up": 1.4,
+   "bone": "RightToeBase"
+  },
+  "spar7": {
+   "hit": 1.13,
+   "reach": 0.91,
+   "side": -0.08,
+   "up": 1.27,
+   "bone": "RightHandMiddle1"
+  },
+  "spar10": {
+   "hit": 0.87,
+   "reach": 0.79,
+   "side": 0.01,
+   "up": 1.44,
+   "bone": "RightHandMiddle1"
+  },
+  "spar1": {
+   "hit": 0.57,
+   "reach": 0.85,
+   "side": -0.0,
+   "up": 1.22,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar3": {
+   "hit": 0.6,
+   "reach": 0.98,
+   "side": -0.11,
+   "up": 0.6,
+   "bone": "RightFoot"
+  },
+  "spar8": {
+   "hit": 1.47,
+   "reach": 1.27,
+   "side": 0.19,
+   "up": 1.11,
+   "bone": "RightHandMiddle1"
+  },
+  "spar9": {
+   "hit": 1.47,
+   "reach": 2.38,
+   "side": 0.02,
+   "up": 1.29,
+   "bone": "LeftHandMiddle1"
+  }
+ },
+ "kiko": {
+  "spar2": {
+   "hit": 0.47,
+   "reach": 0.7,
+   "side": 0.04,
+   "up": 1.18,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar4": {
+   "hit": 0.77,
+   "reach": 1.1,
+   "side": 0.3,
+   "up": 1.33,
+   "bone": "RightToeBase"
+  },
+  "spar5": {
+   "hit": 1.27,
+   "reach": 0.76,
+   "side": -0.04,
+   "up": 0.82,
+   "bone": "LeftToeBase"
+  },
+  "spar6": {
+   "hit": 1.2,
+   "reach": 0.87,
+   "side": -0.28,
+   "up": 1.25,
+   "bone": "RightHandMiddle1"
+  },
+  "spar7": {
+   "hit": 1.83,
+   "reach": 3.79,
+   "side": 0.08,
+   "up": 0.93,
+   "bone": "LeftToeBase"
+  },
+  "spar10": {
+   "hit": 1.23,
+   "reach": 0.56,
+   "side": -0.09,
+   "up": 1.18,
+   "bone": "RightHandMiddle1"
+  },
+  "spar1": {
+   "hit": 0.57,
+   "reach": 0.83,
+   "side": -0.03,
+   "up": 1.21,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar3": {
+   "hit": 0.57,
+   "reach": 0.9,
+   "side": -0.16,
+   "up": 0.6,
+   "bone": "RightFoot"
+  },
+  "spar8": {
+   "hit": 1.47,
+   "reach": 1.24,
+   "side": 0.21,
+   "up": 1.12,
+   "bone": "RightHandMiddle1"
+  },
+  "spar9": {
+   "hit": 1.47,
+   "reach": 2.35,
+   "side": -0.0,
+   "up": 1.28,
+   "bone": "LeftHandMiddle1"
+  }
+ },
+ "idan": {
+  "spar2": {
+   "hit": 1.13,
+   "reach": 0.93,
+   "side": -0.07,
+   "up": 1.27,
+   "bone": "RightHandMiddle1"
+  },
+  "spar4": {
+   "hit": 0.7,
+   "reach": 1.31,
+   "side": -0.01,
+   "up": 1.2,
+   "bone": "RightToeBase"
+  },
+  "spar5": {
+   "hit": 2.67,
+   "reach": 4.34,
+   "side": 0.05,
+   "up": 0.83,
+   "bone": "RightHandMiddle1"
+  },
+  "spar6": {
+   "hit": 0.77,
+   "reach": 1.14,
+   "side": 0.32,
+   "up": 1.4,
+   "bone": "RightToeBase"
+  },
+  "spar7": {
+   "hit": 0.8,
+   "reach": 0.92,
+   "side": 0.11,
+   "up": 0.94,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar10": {
+   "hit": 0.73,
+   "reach": 0.7,
+   "side": -0.1,
+   "up": 0.65,
+   "bone": "RightToeBase"
+  },
+  "spar1": {
+   "hit": 0.57,
+   "reach": 0.86,
+   "side": -0.0,
+   "up": 1.23,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar3": {
+   "hit": 0.6,
+   "reach": 0.98,
+   "side": -0.12,
+   "up": 0.6,
+   "bone": "RightFoot"
+  },
+  "spar8": {
+   "hit": 1.47,
+   "reach": 1.29,
+   "side": 0.2,
+   "up": 1.1,
+   "bone": "RightHandMiddle1"
+  },
+  "spar9": {
+   "hit": 1.47,
+   "reach": 2.39,
+   "side": 0.01,
+   "up": 1.31,
+   "bone": "LeftHandMiddle1"
+  }
+ },
+ "tal": {
+  "spar2": {
+   "hit": 0.47,
+   "reach": 0.53,
+   "side": 0.03,
+   "up": 1.28,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar4": {
+   "hit": 0.47,
+   "reach": 1.37,
+   "side": 0.04,
+   "up": 1.46,
+   "bone": "LeftToeBase"
+  },
+  "spar5": {
+   "hit": 1.23,
+   "reach": 1.63,
+   "side": 1.34,
+   "up": 1.11,
+   "bone": "RightToeBase"
+  },
+  "spar6": {
+   "hit": 0.67,
+   "reach": 1.29,
+   "side": 0.05,
+   "up": 1.2,
+   "bone": "RightToeBase"
+  },
+  "spar7": {
+   "hit": 0.7,
+   "reach": 1.28,
+   "side": -0.01,
+   "up": 1.18,
+   "bone": "RightToeBase"
+  },
+  "spar10": {
+   "hit": 1.3,
+   "reach": 1.98,
+   "side": 1.42,
+   "up": 1.31,
+   "bone": "LeftToeBase"
+  },
+  "spar1": {
+   "hit": 0.57,
+   "reach": 0.82,
+   "side": 0.01,
+   "up": 1.22,
+   "bone": "LeftHandMiddle1"
+  },
+  "spar3": {
+   "hit": 0.57,
+   "reach": 0.9,
+   "side": -0.16,
+   "up": 0.62,
+   "bone": "RightFoot"
+  },
+  "spar8": {
+   "hit": 1.43,
+   "reach": 1.25,
+   "side": 0.19,
+   "up": 1.1,
+   "bone": "RightHandMiddle1"
+  },
+  "spar9": {
+   "hit": 1.47,
+   "reach": 2.33,
+   "side": 0.01,
+   "up": 1.28,
+   "bone": "LeftHandMiddle1"
+  }
+ }
+}

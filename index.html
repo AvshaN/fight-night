@@ -108,6 +108,9 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .stage{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .card{isolation:isolate}
 .card.has3d{background:linear-gradient(90deg,var(--blue) 50%,var(--red) 50%)}
+/* each fighter's home ground behind them, in their corner's colour */
+.card.has3d::before,.card.has3d::after{content:"";position:absolute;inset:0 50% 0 0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(29,88,207,.5),rgba(29,88,207,.74)),var(--st1,none) 50% 30%/cover}
+.card.has3d::after{inset:0 0 0 50%;background:linear-gradient(rgba(212,42,31,.46),rgba(212,42,31,.72)),var(--st2,none) 50% 30%/cover}
 .card.has3d .corner{background:transparent}
 .card.has3d .corner .c{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 12px rgba(0,0,0,.5)}
 .card.has3d .cav{display:none}
@@ -452,6 +455,8 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .ar-bar{position:absolute;top:.8em;left:50%;transform:translateX(-50%);display:flex;gap:.6em;transition:opacity .3s}
 .arena.idle .ar-bar{opacity:0;pointer-events:none}
 .ar-bar button{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:6px 14px;font:600 14px/1.2 Barlow,Heebo,sans-serif;cursor:pointer}
+.ar-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0}
+.ar-film.on{opacity:1}
 .ar-load{position:absolute;inset:0;display:grid;place-items:center;font:400 2.2em/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--sun)}
 @keyframes arSlam{from{transform:rotate(-4deg) scale(3.2);opacity:0}}
 @keyframes arRise{from{transform:translateY(.5em);opacity:0}}
@@ -605,7 +610,7 @@ body.arena-on .toast{display:none}
   <div class="ar-last" id="arLast" hidden></div>
   <div class="ar-call" id="arCall" role="status" hidden></div>
   <div class="ar-tale" id="arTale" role="status" hidden></div>
-  <div class="ar-bar"><button type="button" id="arDemoBtn" hidden></button><button type="button" id="arFull" data-t="arFull"></button><button type="button" id="arExit" data-t="close"></button></div>
+  <div class="ar-bar"><button type="button" id="arDemoBtn" hidden></button><button type="button" id="arSnd"></button><button type="button" id="arFull" data-t="arFull"></button><button type="button" id="arExit" data-t="close"></button></div>
 </div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 
@@ -613,7 +618,7 @@ body.arena-on .toast{display:none}
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='4.7',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.0',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -637,6 +642,9 @@ function normCode(s){s=String(s||'');const m=s.match(/[?&]g=([A-Za-z0-9-]+)/);if
 function newCode(){const a=new Uint8Array(8);crypto.getRandomValues(a);return Array.from(a,x=>ALPH[x%ALPH.length]).join('');}
 let DEV=LS.get('fnr.dev');if(!DEV){DEV=rid();LS.set('fnr.dev',DEV);}
 // Practice night: a sandbox copy of the crew kept on this phone only. It never touches Firebase or the real crew's results.
+// The key to the fighters (vault.js): the files that show the crew's faces are public only in a locked form. The owner opens
+// the app once with #look=<key>; that phone puts the key with the crew's data, and everybody who has joined the crew gets it.
+let lookNew=false;{const m=/[#&]look=([\w-]{43})(?:&|$)/.exec(location.hash);if(m){lookNew=LS.get('fnr.look')!==m[1];LS.set('fnr.look',m[1]);history.replaceState(null,'',location.pathname+location.search);}}
 const PRACTICE=LS.get('fnr.practice')==='1',PKEY='fnr.practice.data',ME_KEY=PRACTICE?'fnr.practice.me':'fnr.me';
 
 const STR={
@@ -744,7 +752,7 @@ en:{
   sitOut:'Sit out',backIn:'Back in',stOut:'Sitting out',qOut:'out',mvUp:p=>`Move ${p} up`,mvDown:p=>`Move ${p} down`,youOut:"You're sitting out.",imBack:"I'm back",tBenched:p=>`${p} sits out. Back in puts them at the end of the line.`,tBack:p=>`${p} is back, at the end of the line`,tBenchNo:'Already back in the line.',
   soOver:(d,m)=>`Fight night over · ${d} · ${m}`,soChamp:"Tonight's champion",soLast:(p,s)=>`Last place: ${p} (${s})`,soDone:'Done',saySignoff:w=>`Fight night is over. Tonight's champion: ${w}!`,
   cardAria:p=>`${p}: open the card`,mReload:'Reload the app',mReloadNote:'If something looks stuck',reloadBtn:'Reload',
-  mArena:'Arena screen',mArenaNote:'The night on this big screen, next to the game',arenaOpen:'Open',arFull:'Full screen',arLoad:'Lights on…',arFail:'The arena could not start on this screen.',arKo:'K.O.',arWins:w=>`${w} wins`,arNoNight:'No night running. Start one from a phone.',arDemoBtn:'Demo',arDemoStop:'Stop demo',arDemoNote:'Demo · nothing counts',taleTie:'Tie-breaker',taleTieSub:(a,b,s)=>`${a} and ${b} are level at ${s}`,taleLead:'For the lead',taleLeadSub:(a,b,s)=>`${a} and ${b} share first place at ${s}`,taleNem:'Nemesis',taleNemSub:(a,b,s)=>`${b} leads ${a} ${s} all time`,taleHot:'On fire',taleHotSub:(a,n)=>`${a} has won ${n} in a row`,taleCold:'Due a win',taleColdSub:(a,n)=>`${a} has lost ${n} in a row`,taleDec:'Decider',taleDecSub:(a,b,s)=>`${a} and ${b} are ${s} tonight`,taleRem:'Rematch',taleRemSub:(a,b)=>`${b} beat ${a} last time`,taleBreak:'Streak broken',taleBreakSub:(w,l,n)=>`${w} ends ${l}'s ${n} wins in a row`,taleSlay:'Nemesis beaten',taleSlaySub:(w,l)=>`${w} gets one over ${l}`,taleEnd:'At last',taleEndSub:(w,n)=>`${w} wins after ${n} losses in a row`,taleTop:'New leader',taleTopSub:w=>`${w} goes top of the table`,taleRev:'Revenge',taleRevSub:(w,l)=>`${w} pays ${l} back`,taleDom:'One-way traffic',taleDomSub:(w,l,s)=>`${w} leads ${l} ${s} tonight`,taleTb:'Tie-break',taleTbH2h:(a,b,s)=>`${a} finishes above ${b}: ${s} in the fights between them`,taleTbBelt:(a,b)=>`${a} finishes above ${b} as the belt holder`,arTieNote:'= level on wins and losses: the fights between them decide'
+  mArena:'Arena screen',mArenaNote:'The night on this big screen, next to the game',arenaOpen:'Open',arFull:'Full screen',arLoad:'Lights on…',arFail:'The arena could not start on this screen.',arKo:'K.O.',arWins:w=>`${w} wins`,arNoNight:'No night running. Start one from a phone.',arDemoBtn:'Demo',arDemoStop:'Stop demo',arSndOn:'Sound on',arSndOff:'Sound off',arDemoNote:'Demo · nothing counts',taleTie:'Tie-breaker',taleTieSub:(a,b,s)=>`${a} and ${b} are level at ${s}`,taleLead:'For the lead',taleLeadSub:(a,b,s)=>`${a} and ${b} share first place at ${s}`,taleNem:'Nemesis',taleNemSub:(a,b,s)=>`${b} leads ${a} ${s} all time`,taleHot:'On fire',taleHotSub:(a,n)=>`${a} has won ${n} in a row`,taleCold:'Due a win',taleColdSub:(a,n)=>`${a} has lost ${n} in a row`,taleDec:'Decider',taleDecSub:(a,b,s)=>`${a} and ${b} are ${s} tonight`,taleRem:'Rematch',taleRemSub:(a,b)=>`${b} beat ${a} last time`,taleBreak:'Streak broken',taleBreakSub:(w,l,n)=>`${w} ends ${l}'s ${n} wins in a row`,taleSlay:'Nemesis beaten',taleSlaySub:(w,l)=>`${w} gets one over ${l}`,taleEnd:'At last',taleEndSub:(w,n)=>`${w} wins after ${n} losses in a row`,taleTop:'New leader',taleTopSub:w=>`${w} goes top of the table`,taleRev:'Revenge',taleRevSub:(w,l)=>`${w} pays ${l} back`,taleDom:'One-way traffic',taleDomSub:(w,l,s)=>`${w} leads ${l} ${s} tonight`,taleTb:'Tie-break',taleTbH2h:(a,b,s)=>`${a} finishes above ${b}: ${s} in the fights between them`,taleTbBelt:(a,b)=>`${a} finishes above ${b} as the belt holder`,arTieNote:'= level on wins and losses: the fights between them decide'
 },
 he:{
   h1:'שופט ערב הקרבות',connecting:'מתחברים…',annLabel:'כרוז',annTitle:'הכרוז מקריא תוצאות ועקיצות בקול',matchAria:'הקרב הנוכחי',langBtn:'English',inviteBtn:'הזמנה',
@@ -850,7 +858,7 @@ he:{
   sitOut:'הפסקה',backIn:'חזרה לתור',stOut:'בהפסקה',qOut:'בהפסקה',mvUp:p=>`להעלות את ${p} בתור`,mvDown:p=>`להוריד את ${p} בתור`,youOut:'בהפסקה כרגע.',imBack:'חזרתי',tBenched:p=>`${p} בהפסקה. בחזרה נכנסים לסוף התור.`,tBack:p=>`${p} שוב בתור, בסוף`,tBenchNo:'כבר בתור.',
   soOver:(d,m)=>`הערב הסתיים · ${d} · ${m}`,soChamp:'מקום ראשון הערב',soLast:(p,s)=>`מקום אחרון: ${p} (${s})`,soDone:'סיימנו',saySignoff:w=>`ערב הקרבות הסתיים. במקום הראשון: ${w}!`,
   cardAria:p=>`${p}: פתיחת הכרטיס`,mReload:'טעינה מחדש',mReloadNote:'אם משהו נתקע',reloadBtn:'טעינה',
-  mArena:'מסך הזירה',mArenaNote:'הערב על המסך הגדול הזה, ליד המשחק',arenaOpen:'פתיחה',arFull:'מסך מלא',arLoad:'מדליקים אורות…',arFail:'הזירה לא הצליחה לעלות במסך הזה.',arKo:'נוקאאוט',arWins:w=>`ניצחון ${le(w)}`,arNoNight:'אין ערב פעיל. מתחילים ערב מהטלפון.',arDemoBtn:'הדגמה',arDemoStop:'עצירת ההדגמה',arDemoNote:'הדגמה · שום דבר לא נספר',taleTie:'שובר שוויון',taleTieSub:(a,b,s)=>`${a} מול ${b}: שוויון, ${s}`,taleLead:'קרב על הפסגה',taleLeadSub:(a,b,s)=>`${a} מול ${b}: שוויון במקום הראשון, ${s}`,taleNem:'האויב המושבע',taleNemSub:(a,b,s)=>`${b} מול ${a}: ${s} בכל הזמנים`,taleHot:'בוער',taleHotSub:(a,n)=>`${n} ניצחונות ברצף ${le(a)}`,taleCold:'מחכה לניצחון',taleColdSub:(a,n)=>`${n} הפסדים ברצף ${le(a)}`,taleDec:'קרב מכריע',taleDecSub:(a,b,s)=>`${a} מול ${b}: ${s} הערב`,taleRem:'קרב חוזר',taleRemSub:(a,b)=>`בפעם הקודמת: ניצחון ${le(b)} על ${a}`,taleBreak:'הרצף נשבר',taleBreakSub:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}`,taleSlay:'האויב המושבע נפל',taleSlaySub:(w,l)=>`ניצחון ${le(w)} על ${l}`,taleEnd:'סוף סוף',taleEndSub:(w,n)=>`ניצחון ${le(w)} אחרי ${n} הפסדים ברצף`,taleTop:'מקום ראשון חדש',taleTopSub:w=>`${w} בראש הטבלה`,taleRev:'נקמה',taleRevSub:(w,l)=>`${w} מול ${l}: החשבון נסגר`,taleDom:'חד־צדדי',taleDomSub:(w,l,s)=>`${w} מול ${l}: ${s} הערב`,taleTb:'שובר שוויון',taleTbH2h:(a,b,s)=>`${a} מעל ${b}: ${s} בקרבות ביניהם`,taleTbBelt:(a,b)=>`${a} מעל ${b} בזכות החגורה`,arTieNote:'= שוויון בניצחונות ובהפסדים: הקרבות ביניהם מכריעים'
+  mArena:'מסך הזירה',mArenaNote:'הערב על המסך הגדול הזה, ליד המשחק',arenaOpen:'פתיחה',arFull:'מסך מלא',arLoad:'מדליקים אורות…',arFail:'הזירה לא הצליחה לעלות במסך הזה.',arKo:'נוקאאוט',arWins:w=>`ניצחון ${le(w)}`,arNoNight:'אין ערב פעיל. מתחילים ערב מהטלפון.',arDemoBtn:'הדגמה',arDemoStop:'עצירת ההדגמה',arSndOn:'הפעלת צליל',arSndOff:'השתקה',arDemoNote:'הדגמה · שום דבר לא נספר',taleTie:'שובר שוויון',taleTieSub:(a,b,s)=>`${a} מול ${b}: שוויון, ${s}`,taleLead:'קרב על הפסגה',taleLeadSub:(a,b,s)=>`${a} מול ${b}: שוויון במקום הראשון, ${s}`,taleNem:'האויב המושבע',taleNemSub:(a,b,s)=>`${b} מול ${a}: ${s} בכל הזמנים`,taleHot:'בוער',taleHotSub:(a,n)=>`${n} ניצחונות ברצף ${le(a)}`,taleCold:'מחכה לניצחון',taleColdSub:(a,n)=>`${n} הפסדים ברצף ${le(a)}`,taleDec:'קרב מכריע',taleDecSub:(a,b,s)=>`${a} מול ${b}: ${s} הערב`,taleRem:'קרב חוזר',taleRemSub:(a,b)=>`בפעם הקודמת: ניצחון ${le(b)} על ${a}`,taleBreak:'הרצף נשבר',taleBreakSub:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}`,taleSlay:'האויב המושבע נפל',taleSlaySub:(w,l)=>`ניצחון ${le(w)} על ${l}`,taleEnd:'סוף סוף',taleEndSub:(w,n)=>`ניצחון ${le(w)} אחרי ${n} הפסדים ברצף`,taleTop:'מקום ראשון חדש',taleTopSub:w=>`${w} בראש הטבלה`,taleRev:'נקמה',taleRevSub:(w,l)=>`${w} מול ${l}: החשבון נסגר`,taleDom:'חד־צדדי',taleDomSub:(w,l,s)=>`${w} מול ${l}: ${s} הערב`,taleTb:'שובר שוויון',taleTbH2h:(a,b,s)=>`${a} מעל ${b}: ${s} בקרבות ביניהם`,taleTbBelt:(a,b)=>`${a} מעל ${b} בזכות החגורה`,arTieNote:'= שוויון בניצחונות ובהפסדים: הקרבות ביניהם מכריעים'
 }};
 let lang=LS.get('fnr.lang');if(lang!=='he'&&lang!=='en')lang=(navigator.language||'').toLowerCase().startsWith('he')?'he':'en';
 function t(k,...a){const v=STR[lang][k]!==undefined?STR[lang][k]:STR.en[k];return typeof v==='function'?v(...a):v;}
@@ -1166,6 +1174,9 @@ async function fbStore(cfg){
         F.onSnapshot(F.collection(db,'groups',G,'players'),meta,snap=>{st(snap);const p={};snap.docs.forEach(d=>{p[d.id]=Object.assign({id:d.id},d.data());});players=p;pLoaded=true;onData();},bad);
         // The crew feed (taunts between nights, callouts, predictions, who's in) lives in one document per year.
         F.onSnapshot(F.collection(db,'groups',G,'feed'),snap=>{const a=[];snap.docs.forEach(d=>{for(const e of (d.data().events||[]))if(e&&e.id&&e.t)a.push(e);});feed=a.sort((x,y)=>x.t-y.t);fLoaded=true;onData();},()=>{});
+        // the key to the fighters: taken from the crew, or given to it by the phone that has it
+        const give=()=>{lookNew=false;F.setDoc(ref('keys','look'),{k:LS.get('fnr.look')}).catch(()=>{});};
+        F.onSnapshot(ref('keys','look'),d=>{const k=d.exists()&&String(d.data().k||''),mine=LS.get('fnr.look');if(mine&&(lookNew||(!k&&!d.metadata.fromCache)))give();else if(/^[\w-]{43}$/.test(k)&&k!==mine){LS.set('fnr.look',k);use3d=LS.get('fnr.3d')!=='0';drop3d();render();}},()=>{});
       });
       if(!auth.currentUser)AU.signInAnonymously(auth).catch(()=>{});
     },
@@ -2200,6 +2211,7 @@ function sync3d(n,s,LG){
   const card=$('#card'),cv=$('#stage'),ord=n?null:grudgeOrder(setupSel||[],LG),a=n?s.p1:ord[0],b=n?s.p2:ord[1];
   const on=use3d&&!arenaOn&&tab==='fight'&&(has3d(a)||has3d(b));
   card.classList.toggle('has3d',on&&!!st3d);
+  [a,b].forEach((p,k)=>{const g=p&&(FIGHTERS[p]||{}).stage;card.style.setProperty('--st'+(k+1),g?`url("game/stages/${g}.jpg")`:'none');});
   if(!on){cv.hidden=true;if(st3d)st3d.pause(true);return;}
   if(!st3d){
     if(!st3dP)st3dP=import('./fighter3d.js').then(m=>m.createStage(cv,{mode:'duel',onLost:lost3d})).then(x=>{if(!cv.isConnected){x.dispose();return;}st3d=x;render();}).catch(()=>{use3d=false;render();});
@@ -2217,7 +2229,7 @@ function winFx(m){
 // ---- the arena screen ----
 // The night on a big screen: a PC or a TV next to the game. It only shows: results are still declared on the phones.
 // The room, the lights and the cameras are in arena.js, which is loaded when the screen is opened (menu, or ?arena in the address).
-let arenaOn=false,arenaWant=new URLSearchParams(location.search).has('arena'),arSt=null,arP=null,arHold=null,arWin=null,arPair=null,arPod='',arIdleT=0,arDemo=null;
+let arenaOn=false,arenaWant=new URLSearchParams(location.search).has('arena'),arSt=null,arP=null,arHold=null,arWin=null,arPair=null,arPod='',arIdleT=0,arDemo=null,arSnd=false;   // arSnd: the fight's own sounds, off until asked for (the room hears the real game)
 const arenaFit=()=>Object.keys(FIGHTERS).length>0&&window.innerWidth>=900;
 function openArena(){
   if(arenaOn)return;
@@ -2228,7 +2240,7 @@ function openArena(){
 }
 function dropArena(){
   if(arSt){try{arSt.dispose();}catch(e){}arSt=null;}
-  arP=null;arHold=null;arWin=null;$('#arena').classList.remove('calling');
+  arP=null;arHold=null;arWin=null;arSnd=false;$('#arena').classList.remove('calling');
   const old=$('#arenaCv'),cv=old.cloneNode(false);old.replaceWith(cv);
 }
 function closeArena(){
@@ -2242,7 +2254,7 @@ function lostArena(){dropArena();if(lostOften()){closeArena();toast(t('arFail'))
 // What the stage is doing, for the words over it: the scoreboard waits for the knockout to play out before it moves on.
 function arEvent(kind){
   const c=$('#arCall'),el=$('#arena');
-  if(kind==='ko'){arHold={top:true,rest:true,until:Date.now()+15000};c.hidden=true;$('#arPend').hidden=true;showTale(null);}
+  if(kind==='ko'){arHold={top:true,rest:true,until:Date.now()+25000};c.hidden=true;$('#arPend').hidden=true;showTale(null);}
   else if(kind==='hit'){c.className='ar-call ko';c.innerHTML=`<b>${esc(t('arKo'))}</b>`;c.hidden=false;}
   else if(kind==='cheer'){
     const w=arWin;
@@ -2341,7 +2353,7 @@ function renderArena(n,s,D){
     const ord=grudgeOrder(defaultSetup(LG),LG);a=ord[0]||null;b=ord[1]||null;sub=t('arNoNight');th=t('alltime');
     rows=AT.rows.slice().sort(rank);
   }
-  const db=$('#arDemoBtn');db.hidden=!!current();db.textContent=t(arDemo?'arDemoStop':'arDemoBtn');
+  const db=$('#arDemoBtn');db.hidden=!!current();db.textContent=t(arDemo?'arDemoStop':'arDemoBtn');$('#arSnd').textContent=t(arSnd?'arSndOff':'arSndOn');
   const plate=(el,p)=>{
     const r=p&&st?st.rec[p]:null,all=p&&!st?AT.A[p]:null,k=el.querySelector('.streak');
     el.querySelector('.nm').innerHTML=p?`<span>${esc(nm(p))}</span>${tags(p,LG)}`:`<span class="e">${esc(t('waitingPlayer'))}</span>`;
@@ -2395,6 +2407,7 @@ function renderArena(n,s,D){
 }
 $('#arExit').addEventListener('click',closeArena);
 $('#arDemoBtn').addEventListener('click',()=>{if(arDemo)stopDemo();else startDemo();});
+$('#arSnd').addEventListener('click',()=>{if(!arSt)return;arSnd=!arSnd;arSt.sound(arSnd).then(v=>{arSnd=v;render();});render();});
 $('#arFull').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}});
 $('#arena').addEventListener('pointermove',()=>{const el=$('#arena');el.classList.remove('idle');clearTimeout(arIdleT);arIdleT=setTimeout(()=>el.classList.add('idle'),3000);});
 document.addEventListener('keydown',e=>{if(arenaOn&&e.key==='Escape'&&!document.fullscreenElement)closeArena();});

@@ -4,7 +4,7 @@
 #   ... --dry      measure and print only, write nothing
 #
 # The owner asked for Avsha, Kiko and Idan to have Tal's darker tone ("none of us has light skin"). Run it on a
-# fighter's phone model and arena model after building them (tools/arena-fighters.ps1 does it for the arena models).
+# fighter's phone model and arena model after building them (the bodies of 5.0 have it already).
 # Running it again changes nothing: it measures the skin as it is and moves it to the tone asked for, and a model
 # that is already there is left alone.
 #

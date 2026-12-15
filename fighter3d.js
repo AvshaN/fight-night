@@ -2,13 +2,15 @@
 // Loaded on demand, and only when a fighter on screen has a model in fighters/fighters.js.
 // The app works without this file: if anything here fails, the photos stay.
 // The arena screen (arena.js) uses the duel stage too: it passes opt.arena, and builds its room, lights and camera
-// work around the two fighters. Everything marked "big" below is for that screen only.
+// work around the two fighters. Everything marked "big" below is for that screen only. There a fighter is "driven": the
+// fighting game (game/engine.js) moves the body, and this stage keeps what it wears on it.
 // A fighter shows what the night has done to them: fire for a run of wins, bruises for the losses (fx.js).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { newFx, wearFx, undress, fxFail } from './fx.js';
+import { open } from './vault.js';
 
 const H = 1.7;                      // every fighter is scaled to this height
 const DISC = .36, DISC_Y = 1.3;      // the round photo shown for a fighter without a model
@@ -25,7 +27,7 @@ const GLOW = 1.15, RIM = 2.4, FLAMES = { n: 170, big: 2.6, least: .45, solid: .9
 const loader = new GLTFLoader(), files = new Map();
 const load = url => {
   let p = files.get(url);
-  if (!p) { p = loader.loadAsync(url); files.set(url, p); p.catch(() => files.delete(url)); }
+  if (!p) { p = open(url).then(u => loader.loadAsync(u)); files.set(url, p); p.catch(() => files.delete(url)); }
   return p;
 };
 // How clips inside a model are recognised when fighters.js does not name them.
@@ -46,9 +48,6 @@ function emojiTex(ch) {
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 64, 70);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const ONCE = /^(spar|hurt|block|dodge|step)/;   // clips of the arena's sparring: played once, like a strike
-const ROOT = /^(step|dodge)/;                   // those of them that carry the fighter across the floor
-const travels = new WeakMap();                  // what unroot() took out of such a clip
 let shadowT = null;
 function shadowTex() {
   if (shadowT) return shadowT;
@@ -134,24 +133,14 @@ export function createStage(canvas, opt = {}) {
   let raf = 0, lastMs = 0, clock = 0, paused = false, dead = false, gone = false, need = 0, yaw = 0, auto = true, drag = null, W = 2.4;
   let camY = 1, camZ = 5, shake = 0;
   // The stage's own clock, in seconds: reactions are timed by it, so a strike and the knockdown it causes cannot drift
-  // apart on a slow phone, and the arena can slow both down together (speed).
-  let T = 0, speed = 1, seen = 0;
+  // apart on a slow phone.
+  let T = 0, seen = 0;
   const lit = o => { if (big) o.traverse(m => { if (m.isMesh) m.castShadow = true; }); return o; };
   const home = s => s.name === 'l' ? -W * .25 : s.name === 'r' ? W * .25 : 0;   // where a fighter stands
   // How far to step (towards the loser) and how far to turn, for a strike that lands reach metres in front of the
   // fighter and side metres to their left: seen from the camera, it is then on the loser. dir: 1 from the left corner.
-  function aim(s, dir, mv, far, deep = 0, most = big ? big.fwd : 0, least = big ? big.back : 0) {
-    const sp = mv || s.spec, r = sp.reach > 0 ? sp.reach : .9, sd = sp.side || 0, x0 = home(s), goal = -x0 - dir * GAP;
-    if (big) {
-      // big: the fighters stand further apart and the camera moves, so the strike is put on the other fighter in the room
-      // itself. far, deep: how far away the other one stands right now, across the picture and towards the camera
-      // (they move about while they spar). The striker is carried the way they face, like a step, until the strike
-      // reaches (most, least: the furthest, forwards and back), and turns the rest of the way. short: what is missing.
-      const lean = Math.atan2(r, sd), R = big.gap + Math.hypot(r, sd), fx = Math.sin(turn), fz = Math.cos(turn);
-      const along = far * fx + deep * fz, disc = along * along - far * far - deep * deep + R * R;
-      const c = Math.max(-least, Math.min(most, disc >= 0 ? along - Math.sqrt(disc) : along)), dx = far - c * fx, dz = deep - c * fz;
-      return { step: c * fx, turn: (dir > 0 ? lean : Math.PI - lean) - turn - Math.atan2(dz, dx), short: Math.max(0, Math.hypot(dx, dz) - R) };
-    }
+  function aim(s, dir) {
+    const sp = s.spec, r = sp.reach > 0 ? sp.reach : .9, sd = sp.side || 0, x0 = home(s), goal = -x0 - dir * GAP;
     let best = null;
     for (let th = TURN + FACE; th >= TURN - AWAY - 1e-6; th -= .03) {
       const f = dir * th, z = r * Math.cos(f) - sd * Math.sin(f);
@@ -163,63 +152,12 @@ export function createStage(canvas, opt = {}) {
     return best;
   }
   const kick = (n = 4) => { need = Math.max(need, n); if (!raf && !paused && !dead && !gone) raf = requestAnimationFrame(frame); };
-  // How far along its strike a fighter is: how much of its step they have been carried, and how far they have turned,
-  // each 0 to 1. On a phone the striker is back in place when the strike is over; in the arena they stay where it
-  // carried them (stay), and walk on from there.
+  // How far along its strike a fighter is: 0 to 1 as they step and turn into it, and back again by the time it is over.
   function swing(k, now) {
-    const u = (now - k.t) / k.len; if (u < 0) return [0, 0];
-    const e = u >= 1 ? 0 : Math.max(0, u < k.at ? u / k.at : (1 - u) / (1 - k.at)), m = e * e * (3 - 2 * e);
-    return [k.stay && u >= k.at ? 1 : m, m];
+    const u = (now - k.t) / k.len; if (u < 0 || u >= 1) return 0;
+    const e = Math.max(0, u < k.at ? u / k.at : (1 - u) / (1 - k.at)); return e * e * (3 - 2 * e);
   }
-  // big: where a fighter stands while sparring. shove: metres from their spot, across the picture; off: the same with
-  // what a strike is carrying them by. A fighter does not face the other one squarely but is turned a little to the
-  // camera, and moves the way they face: so one who has come forward also stands nearer the camera (depth).
-  const off = s => (s.shove || 0) + (s.strike ? swing(s.strike, T)[0] * s.strike.step : 0);
-  const base = s => home(s) + off(s);
-  const depth = s => (s.name === 'l' ? 1 : -1) * off(s) / Math.tan(turn);
-  // a strike is broken off, or over: the fighter goes on from where they are, and turns back from how they stood (faced)
-  const settle = s => { const k = s && s.strike; if (!k) return; const [c, m] = swing(k, T); s.shove = (s.shove || 0) + k.step * c; s.faced = (s.faced || 0) + k.turn * m; s.strike = null; };
-  // big: a move that carries the fighter across the floor (a step, a dodge back). What it travels, forwards, is taken
-  // out of the move and kept: the arena then moves the fighter by exactly that much as the move plays, so a foot that
-  // is planted stays where it is. Done once for a clip, however often its fighter walks in.
-  function unroot(s, clip) {
-    if (travels.has(clip) || !s.hips || !s.hips.parent) return;
-    const tr = clip.tracks.find(x => x.name === s.hips.name + '.position'), n = tr ? tr.times.length : 0;
-    if (n < 2 || tr.values.length !== n * 3) return;
-    s.g.updateMatrixWorld(true);
-    const M = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().copy(s.pose.matrixWorld).invert().multiply(s.hips.parent.matrixWorld)), Mi = M.clone().invert();
-    const v = tr.values, f = new Float32Array(n), p = new THREE.Vector3();
-    for (let i = 0; i < n; i++) {
-      p.set(v[i * 3] - v[0], v[i * 3 + 1] - v[1], v[i * 3 + 2] - v[2]).applyMatrix3(M); f[i] = p.z;   // metres towards where the fighter faces
-      p.set(0, 0, f[i]).applyMatrix3(Mi); v[i * 3] -= p.x; v[i * 3 + 1] -= p.y; v[i * 3 + 2] -= p.z;
-    }
-    // where the travelling starts and ends within the move
-    const end = f[n - 1], near = Math.abs(end) * .04; let a = 0, b = n - 1;
-    while (a < n - 2 && Math.abs(f[a + 1]) <= near) a++;
-    while (b > a + 1 && Math.abs(f[b - 1] - end) <= near) b--;
-    travels.set(clip, { t: tr.times, f, end, from: tr.times[a], to: tr.times[b], len: clip.duration });
-  }
-  // how far along a travelling move is, in metres forwards, at time t of it
-  function travelled(c, t) {
-    const a = c.t, f = c.f, n = a.length - 1; if (t <= a[0]) return f[0]; if (t >= a[n]) return f[n];
-    let i = 1; while (a[i] < t) i++;
-    return f[i - 1] + (f[i] - f[i - 1]) * (t - a[i - 1]) / (a[i] - a[i - 1]);
-  }
-  // big: a punch or a kick thrown while sparring. key: strike, or one of the model's spar clips. Nothing comes of it
-  // here: the arena decides whether it lands. Returns when it lands and how long it takes, or null.
-  function lunge(name, key) {
-    const a = slots[name], b = slots[name === 'l' ? 'r' : 'l'], st = a && a.model && !a.react ? a.acts[key] : null;
-    if (!st || !b || !b.spec) return null;
-    const mv = key === 'strike' ? a.spec : (a.spec.spar || {})[key] || {}, len = st.getClip().duration, dir = name === 'l' ? 1 : -1;
-    settle(a);
-    const hit = Math.min(len * .9, mv.hit > 0 ? mv.hit : len * .45), to = aim(a, dir, mv, Math.abs(base(b) - base(a)), depth(b) - depth(a), big.reach, big.ease);
-    a.strike = { t: T, len, at: hit / len, step: dir * to.step, turn: dir * to.turn, stay: true };
-    play(a, key, .1, true);
-    return { hit, len, short: to.short };
-  }
-  // big: what a travelling move of this fighter carries them (see unroot), or null. at(t): metres forwards at time t.
-  const travel = (name, key) => { const s = slots[name], a = s && s.acts[key], c = a ? travels.get(a.getClip()) : null; return c ? { end: c.end, from: c.from, to: c.to, len: c.len, at: t => travelled(c, t) } : null; };
-  if (big) big.init({ R, scene, cam, slots, hemi, sun, kick, lunge, base, travel, settle: name => settle(slots[name]), setSpeed: v => { speed = v; }, now: () => T, play: (name, key, fade, again) => !!slots[name] && play(slots[name], key, fade, again) });
+  if (big) big.init({ R, scene, cam, slots, hemi, sun, kick, now: () => T });
 
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
@@ -248,11 +186,12 @@ export function createStage(canvas, opt = {}) {
   }
 
   function dropBody(s) {
+    if (big && big.unmount && s.model) big.unmount(s);
     if (s.model) undress(s.model);
     if (s.mixer) s.mixer.stopAllAction();
     if (s.body) s.pose.remove(s.body);
     if (s.disc) { s.disc.material.map.dispose(); s.disc.material.dispose(); s.disc.geometry.dispose(); }
-    s.body = s.model = s.disc = s.mixer = s.cur = s.hips = s.hips0 = s.head = s.girth = s.mix = null; s.acts = {};
+    s.body = s.model = s.disc = s.mixer = s.cur = s.hips = s.hips0 = s.head = s.girth = null; s.acts = {};
   }
   function standee(s, spec) {
     dropBody(s);
@@ -289,10 +228,9 @@ export function createStage(canvas, opt = {}) {
       const clip = (w && clips.find(a => a.name === w)) || clips.find(a => CLIP[key].test(a.name)) || (key === 'idle' && clips.length === 1 && !isFile(want.idle) ? clips[0] : null);
       if (clip) act(s, key, clip);
     }
-    // big: the punches and kicks traded while a match is on, and what the one struck answers with
-    if (big) for (const c of clips) if (ONCE.test(c.name)) { if (ROOT.test(c.name)) unroot(s, c); act(s, c.name, c); }
     play(s, 'idle', 0);
     s.born = clock; decorate(s); kick(30);
+    if (big && big.mount) big.mount(s, gltf);   // the arena: the fighting game moves them from here on (driven)
   }
   // The body's outline around the hips, taken once while it stands at rest: what a belt or a skirt has to go
   // around. Arms and hands hanging beside the hips are left out.
@@ -332,7 +270,7 @@ export function createStage(canvas, opt = {}) {
   }
   function act(s, key, clip) {
     const a = s.mixer.clipAction(clip); s.acts[key] = a;
-    if (key === 'lose' || key === 'strike' || ONCE.test(key)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (key === 'lose' || key === 'strike') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
     // a win move is not cut off half way through a repeat: it plays as many whole times as fit, then holds its last pose
     else if (key === 'win') { a.setLoop(THREE.LoopRepeat, Math.max(1, Math.floor(HOLD / clip.duration))); a.clampWhenFinished = true; }
     return a;
@@ -340,30 +278,9 @@ export function createStage(canvas, opt = {}) {
   function play(s, key, fade = .25, again) {
     const a = s.acts[key]; if (!a) return false;
     if (s.cur === a) { if (again) { a.stopFading(); a.reset().play(); } return true; }   // again: from its start, when it is already the one playing
-    if (big) {
-      // the arena blends the moves itself (see blend): every move that is playing goes out, this one comes in
-      const m = s.mix || (s.mix = new Map()), f = Math.max(fade, .001);
-      let e = m.get(a), any = false;
-      for (const [o, x] of m) if (o !== a) { x.to = 0; x.rate = Math.max(x.w, .01) / f; any = any || x.w > 0; }
-      if (!(e && e.w > 0 && key === 'idle')) a.reset();   // the stance, coming back while it is still going out, carries on from where it is
-      if (!e) m.set(a, e = { w: any ? 0 : 1, to: 1, rate: 0 });
-      e.to = 1; e.rate = Math.max(1 - e.w, .01) / f;
-      a.play(); s.cur = a; return true;
-    }
     const p = s.cur;
     a.reset().fadeIn(fade).play(); if (p) p.fadeOut(fade); s.cur = a; return true;
   }
-  // The arena's moves follow one another fast, and one is often cut short while it is still coming in (a step straight
-  // after a strike; a stop and a step in the same picture). Three's own fades each start from full weight and know
-  // nothing of one another, so the body jumped. Here each move has a weight that only ever changes smoothly, and the
-  // weights are shared out so that they add up to one (less than one would let the rest pose show through).
-  function blend(s, d) {
-    const m = s.mix; if (!m) return;
-    let sum = 0;
-    for (const e of m.values()) { e.w = e.to > e.w ? Math.min(e.to, e.w + e.rate * d) : Math.max(e.to, e.w - e.rate * d); sum += e.w; }
-    for (const [a, e] of m) { if (e.w <= 0 && !e.to) { a.stop(); m.delete(a); } else a.setEffectiveWeight(sum > 0 ? e.w / sum : 1); }
-  }
-
   // Belt, shame gear and the streak ring follow what the scoreboard says.
   function decorate(s) {
     const sp = s.spec || {};
@@ -407,7 +324,7 @@ export function createStage(canvas, opt = {}) {
   }
   function apply(s, spec) {
     const key = spec ? spec.id + '|' + (spec.glb || '') + '|' + (spec.photo || '').length : '';
-    if (key !== s.key) { s.key = key; s.shove = 0; s.faced = 0; build(s, spec); }
+    if (key !== s.key) { s.key = key; build(s, spec); }
     else if (spec) { s.spec = spec; decorate(s); }
   }
 
@@ -423,18 +340,12 @@ export function createStage(canvas, opt = {}) {
     else if (!live && !clip('idle')) { y = Math.sin(t * 2.2) * .012; sc = 1 + Math.sin(t * 2.2) * .01; rz = Math.sin(t * 1.1) * .012; }
     sc *= .82 + .18 * easeBack(Math.min(1, t / .32));
     p.position.y = y; p.rotation.x = rx; p.rotation.z = rz; p.scale.setScalar(sc);
-    if (!solo) {
+    if (!solo && !s.driven) {
       // a striker steps towards the other corner and turns to face it, and is back in place when the strike is over
-      // (big: stays where it carried them)
-      let step = 0, face = big ? s.faced || 0 : 0;
+      let step = 0, face = 0;
       const k = s.strike;
-      if (k) {
-        if (now >= k.t + k.len || !s.model) { if (k.stay && s.model) settle(s); else s.strike = null; }
-        else { const [c, m] = swing(k, now); step = k.step * c; face += k.turn * m; }
-      }
-      const x = (s.shove || 0) + step;
-      s.g.position.x = home(s) + x;
-      if (big) s.g.position.z = (s.name === 'l' ? 1 : -1) * x / Math.tan(turn);
+      if (k) { if (now >= k.t + k.len || !s.model) s.strike = null; else { const m = swing(k, now); step = k.step * m; face = k.turn * m; } }
+      s.g.position.x = home(s) + step;
       if (s.model) s.g.rotation.y = (s.name === 'l' ? turn : -turn) + face;
     }
     if (s.model && (s.belt || s.worn || s.gear)) {
@@ -466,7 +377,7 @@ export function createStage(canvas, opt = {}) {
     raf = requestAnimationFrame(frame);
     if (ms - lastMs < (big ? 4 : 30)) return;        // 30 frames a second is plenty on a phone and easier on the battery
     // big: the arena is opened to be watched, so it moves even where less motion is asked for
-    const real = Math.min(.1, (ms - lastMs) / 1000) * speed, calm = still.matches && !big; lastMs = ms;
+    const real = Math.min(.1, (ms - lastMs) / 1000), calm = still.matches && !big; lastMs = ms;
     if (seen && ms - seen > 2000) T += (ms - seen) / 1000;   // the stage was away (another tab, a sleeping phone): what was going on is over
     seen = ms;
     if (calm && need <= 0) { cancelAnimationFrame(raf); raf = 0; return; }
@@ -483,10 +394,7 @@ export function createStage(canvas, opt = {}) {
         if (s.next !== undefined) { const n = s.next; s.next = undefined; apply(s, n); }
         else if (!play(s, 'idle')) kick();
       }
-      if (big && s.mixer) blend(s, dt * s.mixer.timeScale);
-      if (s.mixer) s.mixer.update(dt);
-      if (big && s.faced) s.faced = Math.abs(s.faced) < .002 ? 0 : s.faced * Math.exp(-real * 9);   // turning back from a strike that was broken off
-      if (big && s.model) big.bend(s);   // the arena moves a fighter who is stepping, and leans a body that is hit or ducks away, on top of its move
+      if (s.mixer && !s.driven) s.mixer.update(dt);
       pose(s, now);
     }
     if (solo && slots.c) { if (auto && !calm) yaw += dt * .45; if (slots.c.model) slots.c.g.rotation.y = yaw; }
@@ -500,8 +408,7 @@ export function createStage(canvas, opt = {}) {
     if (shake) {
       // the picture jolts as a strike lands
       const q = now - shake, a = .03 * (1 - q / .3);
-      if (big) { if (q >= 0) { shake = 0; big.event('hit', {}); } }
-      else if (q > .3) { shake = 0; cam.position.set(0, camY, camZ); }
+      if (q > .3) { shake = 0; cam.position.set(0, camY, camZ); }
       else if (q >= 0) cam.position.set(a * Math.sin(q * 80), camY + a * Math.cos(q * 67), camZ);
     }
     if (big) { big.frame(T, real); big.render(); }
@@ -544,16 +451,14 @@ export function createStage(canvas, opt = {}) {
     // A result: the winner strikes, the loser goes down as the strike lands, and then the winner celebrates.
     // Both react at once, as react() has them do, when the winner's model has no strike or the phone asks for less motion.
     ko(w, l) {
-      const a = slots[w], b = slots[l], st = a && a.spec && a.model && (big || !still.matches) ? a.acts.strike : null;
-      if (!st) { react(w, 'win'); react(l, 'lose'); if (big) big.event('ko', { w, l, hit: 0, len: 0, until: HOLD, there: !!(b && b.spec) }); return; }
-      const now = T, len = st.getClip().duration, sp = a.spec, dir = w === 'l' ? 1 : -1, hold = big ? big.hold : HOLD;
-      if (big) { settle(a); settle(b); }   // mid-strike while sparring: stay there
-      const hit = Math.min(len * .9, sp.hit > 0 ? sp.hit : len * .45), there = !!(b && b.spec), to = there ? (big ? aim(a, dir, sp, Math.abs(base(b) - base(a)), depth(b) - depth(a)) : aim(a, dir, sp, 0)) : { step: 0, turn: 0 };
-      a.react = 'win'; a.t0 = a.wait = now + len - .2; a.until = a.t0 + hold; a.next = undefined;
-      a.strike = { t: now, len, at: hit / len, step: dir * to.step, turn: dir * to.turn, stay: !!big };
+      const a = slots[w], b = slots[l], st = a && a.spec && a.model && !still.matches ? a.acts.strike : null;
+      if (!st) { react(w, 'win'); react(l, 'lose'); return; }
+      const now = T, len = st.getClip().duration, sp = a.spec, dir = w === 'l' ? 1 : -1;
+      const hit = Math.min(len * .9, sp.hit > 0 ? sp.hit : len * .45), there = !!(b && b.spec), to = there ? aim(a, dir) : { step: 0, turn: 0 };
+      a.react = 'win'; a.t0 = a.wait = now + len - .2; a.until = a.t0 + HOLD; a.next = undefined;
+      a.strike = { t: now, len, at: hit / len, step: dir * to.step, turn: dir * to.turn };
       play(a, 'strike', .12, true);
-      if (there) { b.react = 'lose'; b.t0 = b.wait = now + hit - LEAD; b.until = big ? a.until : b.t0 + HOLD; b.strike = null; b.next = undefined; shake = now + hit; }
-      if (big) big.event('ko', { w, l, hit, len, until: a.until - now, there });
+      if (there) { b.react = 'lose'; b.t0 = b.wait = now + hit - LEAD; b.until = b.t0 + HOLD; b.strike = null; b.next = undefined; shake = now + hit; }
       kick(180);
     },
     pause(b) { paused = !!b; if (!paused) { lastMs = 0; kick(); } },

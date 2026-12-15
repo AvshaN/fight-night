@@ -142,15 +142,30 @@ shows. Results are still declared on the phones, and the night rules are untouch
     **Revenge**, **One-way traffic**. On the podium a ribbon says how a tie at the top was decided.
   - *The table* marks fighters who are level on wins and losses with `=`.
   - *The crowd* is louder the more is at stake.
-- **Demo.** With no night running, the **Demo** button plays a made-up night by itself: the crew's fighters spar,
+- **Demo.** With no night running, the **Demo** button plays a made-up night by itself: the crew's fighters fight,
   and every 9 to 16 seconds one of them wins. Nothing is saved or sent, and it stops when a real night starts, when
   the button is pressed again, or when the arena is closed.
-- **The code.** `arena.js` builds the room, the lights, the crowd and the cameras, runs the sparring, and slows
-  time as a strike lands. It wraps the duel stage of `fighter3d.js`, which still owns the fighters and their moves
-  (the parts marked "big" there; `lunge()` is one sparring strike). The words over the picture are `renderArena()`
-  in `index.html`, and the demo is `startDemo()` there. `arena.js` is loaded on demand and is not in the offline
-  shell of `sw.js`; the worker keeps a copy once it has been opened. The crowd is one instanced mesh of about
-  1,800 figures that a shader moves (swaying, clapping, arms up, glow sticks, phones).
+- **The fight** (from version 5.0) is the crew's fighting game, not a scripted spar. While a match is on, two computer
+  players of `game/engine.js` fight with everything the game has (combos, throws, counters, specials). Nobody can be
+  knocked out and nothing is decided there. When the result comes in from the phones, the winner ends it with their
+  super: its film (`game/cine/super_<winner>_<loser>.mp4`), the fall, the celebration. The film grows out of the fight: as
+  the blow lands time slows, the room goes dark and the camera swings round to the place the film's first picture was
+  taken from (`startCine()` in `engine.js`, `swing()` in `arena.js`), and its last picture is the game's own again. The big screen behind the ring
+  shows the two fighters' home grounds (`game/stages/`). **Sound on** plays the fight's own sounds; it is off until
+  asked for, because the room hears the real game.
+- **The code.** `arena.js` builds the room, the lights, the crowd and the cameras, and runs the game's engine on the
+  bodies that stand on the duel stage of `fighter3d.js` (`mount`, `meet()`, `act()`). That stage calls such a fighter
+  "driven": the engine moves the body, the stage keeps the belt, the shame gear, the fire and the bruises on it.
+  `decide()` is a result coming in, `show()` the film, `over()` the next pair. The words over the picture are
+  `renderArena()` in `index.html`, and the demo is `startDemo()` there. `arena.js` and `game/` are loaded on demand and
+  are not in the offline shell of `sw.js`; the worker keeps a copy once they have been opened. The
+  people around the ring are 27 groups of seven (`game/crowd/people_1..3.webp`, 24 pictures each: watching, arms going up,
+  cheering); `people()` decides for each group what it does.
+- **The `game/` folder.** `engine.js` (fighters, moves, rules, computer players), `grapple.js` (the throws: a choreography
+  for both bodies, with the limbs of the one thrown simulated), `fx.js` (the effects of the specials;
+  not the app's own `fx.js`), `sound.js`, `moves.json` (when and where each strike lands), `fx/` (fire, explosion, smoke
+  and dust pictures), `cine/` (twelve films, about 1 MB each), `sfx/`, `stages/`, `crowd/`. The engine is shared with the
+  phone game the owner is trying out, which is not in this repository.
   - The scoreboard sends two numbers with each fighter (`heat`, the wins in a row, and `hurt`, the losses tonight,
     in `spec3d()`), and `stakes(k)` for the fight that is on. `fx.js` turns the two numbers into the fire and the
     bruises, for the arena and for the phones (`wearFx()`, called for each fighter in every picture): the fighter
@@ -167,34 +182,18 @@ shows. Results are still declared on the phones, and the night rules are untouch
     the surface (the `fxBareAt` attribute), so that a light strand of hair or a tan sleeve is not skin. A body
     mark that lands on cloth is not shown at all.
   - The ribbons are `taleBefore()` and `taleAfter()` in `index.html`; their texts are the `tale…` strings.
-  - In the arena the stage blends the moves itself (`blend()` in `fighter3d.js`): moves follow each other faster
-    than three.js fades can be chained without the body jumping. Phones use the ordinary fades.
-- **The arena's fighters.** The arena loads `fighters/hq/<name>.glb` (`hq` in `fighters.js`), 1.6 to 2.5 MB each.
-  Phones never load them. They have 2048-pixel textures and, on top of the phone model's four moves:
-  - `spar1` to `spar7`: seven more strikes. `fighters.js` lists them under `spar` with the numbers of their `HIT`
-    lines: `hit`, `reach`, `side`, and `up` (how high it lands: a low one is taken on the body, a high one on the
-    head, and a low kick is never blocked);
-  - `hurt1` (hit on the head), `hurt2` (hit on the body), `block1` and `dodge1`: what the one struck answers
-    with. A model without them leans away instead;
-  - `stepf1`, `stepf2`, `stepb1`, `stepb2`: a short and a longer step forward and back. Every move across the floor
-    is one of these (or the dodge): the stage takes the travel out of the clip when it loads (`unroot()` in
-    `fighter3d.js`) and moves the fighter by exactly that much, so the planted foot stays where it is. A model
-    without them slides.
-
-  `tools/arena-fighters.ps1` builds all four from the private folder (Blender, then `build-fighter.mjs --tex=2048`)
-  and holds the recipe: which Mixamo move is which clip, and how each is cut. Run it whenever a fighter or a move
-  changes, look at the pictures it leaves, and copy the numbers it prints into `fighters.js`. At the end it gives
-  the fighters it built Tal's skin tone (see "Skin tone" under the 3D fighters).
-
-  | Fighter | spar1 | spar2 | spar3 | spar4 | spar5 | spar6 | spar7 |
-  |---|---|---|---|---|---|---|---|
-  | Avsha | Jab | Cross Punch | Uppercut | MMA Kick (high) | Side Kick | MMA Kick (low) | MMA Kick (spinning back) |
-  | Kiko | Jab | Cross Punch | Uppercut | Hook Punch | MMA Kick (high) | MMA Kick (low) | Thrust Kick |
-  | Idan | Jab | Cross Punch | Hook Punch | Uppercut | MMA Kick (roundhouse) | MMA Kick (low) | MMA Kick (spinning back) |
-  | Tal | Jab | Uppercut | MMA Kick (high) | MMA Kick (roundhouse) | Bencao | MMA Kick (low) | MMA Kick (spinning back) |
-
-  For everybody: `hurt1` is Medium Hit To Head, `hurt2` Hit To Body, `block1` Body Block, `dodge1` Dodging, and the
-  steps are the four `step forward/backward short/medium.fbx` files in the private folder.
+- **The arena's fighters.** The arena loads `fighters/hq/<name>.glb` (`hq` in `fighters.js`), 1.8 to 2.3 MB each, with
+  2048-pixel textures and every clip the game uses. Phones never load them. `tools/game-fighters.ps1` builds both kinds
+  from the private folder (Blender, then `build-fighter.mjs`) and holds the recipe: which Mixamo move is which clip. It
+  writes `game/moves.json` itself; the HIT line of a phone fighter's strike goes into `fighters.js` by hand.
+- **The locked files.** What shows the crew's faces (`fighters/*.glb`, `fighters/hq/*.glb`, `game/cine/*`) is in git only as
+  `<file>.bin`, encrypted with AES-256-GCM; `.gitignore` keeps the files themselves out. `node tools/lock.mjs` makes the
+  `.bin` files after any change. Its key is `look-key.txt` in the private folder: never commit it, print it or put it in a
+  chat. `vault.js` fetches and opens the files in the browser. A device keeps the key in its storage (`fnr.look`); it gets
+  it from the crew's data (`groups/<crew code>/keys/look`) or from an address that ends in `#look=<key>`, and a device that
+  was given the key that way hands it to the crew. Without the key the app shows photos or initials. On the PC that has
+  the plain files, the test server uses those when there is no key. To change the key, delete `look-key.txt`, run the tool
+  again, release, and open the new address once.
 - **Testing.** In a practice night in the preview at desktop size (1600 × 1000). A hidden preview pane runs a page
   at about one frame a second, so timed sequences are checked by stepping the clock by hand.
 
@@ -293,8 +292,8 @@ node build-fighter.mjs ../kiko-raw.glb ../fighters/kiko.glb tmp
 **Skin tone.** The owner asked for Avsha, Kiko and Idan to have Tal's darker tone ("none of us has light skin").
 `tools/skin-tone.py` does that in the colour texture inside a model file: it finds the bare skin the way the arena
 does for its bruises, and brings only that to the tone of the model named with `--like`. Eyes, brows, hair and
-clothes keep their colour. Run it on every phone model that is rebuilt (the arena models get it from
-`arena-fighters.ps1`). It needs Python with Pillow and numpy. Running it again changes nothing, and `--dry` only
+clothes keep their colour. Run it on every phone model that is rebuilt (the fighters of 5.0 had it set on the
+body itself, before their moves). It needs Python with Pillow and numpy. Running it again changes nothing, and `--dry` only
 measures.
 
 ```

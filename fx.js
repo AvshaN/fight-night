@@ -197,12 +197,14 @@ function dress(s) {
     const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
     U = { fxHeadC: { value: V(0, 0, 0) }, fxHeadR: { value: new THREE.Matrix3() }, fxHeadS: { value: 0 }, fxSkin: { value: new THREE.Vector4() }, fxMark: { value: v4(MARKS.length) }, fxTint: { value: v4(MARKS.length) }, fxLong: { value: MARKS.map(() => new THREE.Vector4(1, 0, 1, 0)) },
       fxScuff: { value: v4(SCUFFS.length) }, fxScuffA: { value: SCUFFS.map(() => 0) }, fxHeat: { value: 0 }, fxHot: { value: 0 }, fxTime: { value: 0 }, fxGain: { value: 1 }, fxRim: { value: 3 }, fxAny: { value: 0 } };
-    mat.onBeforeCompile = sh => {
+    const more = was.userData.extended ? was.onBeforeCompile : null;   // the arena's fight makes its fighters glow from inside: both show
+    mat.onBeforeCompile = (sh, r) => {
+      if (more) more(sh, r);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float fxBareAt; varying vec3 fxPos; varying vec3 fxRest; varying float fxBare;').replace('#include <project_vertex>', '#include <project_vertex>\nfxPos = (modelMatrix * vec4(transformed, 1.0)).xyz; fxRest = position; fxBare = fxBareAt;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + FX_VARS).replace('#include <map_fragment>', '#include <map_fragment>' + FX_SKIN).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + FX_GLOW);
     };
-    mat.customProgramCacheKey = () => 'fnr-fx';
+    mat.customProgramCacheKey = () => more ? 'fnr-fx-fight' : 'fnr-fx';
     mesh.material = mat;
   }
   // each fighter is marked on their own side: the same fighter always the same way

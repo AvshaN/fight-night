@@ -1,28 +1,31 @@
 // The arena screen: the night on a big screen (a PC or a TV next to the game), drawn with what a desktop graphics
 // card can do and a phone cannot: real shadows, a mirror floor, glow, a crowd, moving cameras and slow motion.
 // It wraps the duel stage of fighter3d.js, which still owns the fighters and their moves; this file builds the room
-// around them, has the two spar while a match is on, and directs the camera. Loaded only when the arena is opened.
+// around them, has the two fight while a match is on, and directs the camera. The fight is the fighting game itself
+// (game/engine.js): the two fight freely, nobody can win it, and the result still comes from the phones; then the winner
+// ends it with their super. Loaded only when the arena is opened.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createStage } from './fighter3d.js';
 import { newFx, wearFx } from './fx.js';
+import { createEngine, FIGHTERS as GAME } from './game/engine.js';
+import { Effects } from './game/fx.js';
+import { createSound } from './game/sound.js';
+import { open } from './vault.js';
 
-const SUN = 0xffd24a;
 const RING = 3.2;                   // radius of the ring, in metres
 const TURN = 1.25;                  // how far a fighter is turned from facing the camera towards the other one
 const RIM = 260;                    // strength of the coloured light behind each corner
-const SLOW = .2;                    // how fast time runs while a strike lands
+const SLOW = .25;                   // how fast time runs as a fight is decided
+const G = './game/';                 // the game's files: moves, effects, films, sounds, the fighters' home stages
 const FONT = 'Anton,Karantina,Impact,sans-serif';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 const rnd = (a, b) => a + Math.random() * (b - a);
-const any = a => a[Math.floor(Math.random() * a.length)];
-const other = n => n === 'l' ? 'r' : 'l';
 const fwd = n => n === 'l' ? 1 : -1;   // towards the other corner
 
 function canvasTex(w, h, draw) {
@@ -44,18 +47,24 @@ function matTex() {
     x.fillText('FIGHT', m, m - 88); x.fillText('NIGHT', m, m + 96);
   });
 }
-function glowTex() {
-  return canvasTex(128, 128, x => {
-    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  });
-}
 function beamTex() {
   return canvasTex(8, 256, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.5, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.fillRect(0, 0, w, h);
+  });
+}
+// The walls: old brick, darker toward the floor and the ceiling, with one lamp and its pool of light per repeat.
+function brickTex() {
+  return canvasTex(1024, 1024, (x, w, h) => {
+    let sd = 11; const rand = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    x.fillStyle = '#0c0a09'; x.fillRect(0, 0, w, h);
+    const bw = 64, bh = 26;
+    for (let j = 0; j * bh < h; j++) for (let i = -1; i * bw < w; i++) { const v = .55 + rand() * .6; x.fillStyle = `rgb(${46 * v | 0},${30 * v | 0},${25 * v | 0})`; const at = i * bw + (j % 2) * bw / 2; x.fillRect(at + 2, j * bh + 2, bw - 4, bh - 4); if (i < 0) x.fillRect(at + w + 2, j * bh + 2, bw - 4, bh - 4); }
+    const dark = x.createLinearGradient(0, 0, 0, h); dark.addColorStop(0, 'rgba(0,0,0,.96)'); dark.addColorStop(.3, 'rgba(0,0,0,.6)'); dark.addColorStop(.65, 'rgba(0,0,0,.66)'); dark.addColorStop(1, 'rgba(0,0,0,.93)'); x.fillStyle = dark; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'lighter';
+    const lamp = x.createRadialGradient(w / 2, h * .36, 4, w / 2, h * .5, h * .42); lamp.addColorStop(0, 'rgba(255,176,96,.55)'); lamp.addColorStop(.12, 'rgba(190,104,44,.28)'); lamp.addColorStop(1, 'rgba(60,24,8,0)'); x.fillStyle = lamp; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'source-over'; x.fillStyle = '#15161a'; x.fillRect(w / 2 - 34, h * .325, 68, 12); x.fillStyle = '#ffe0b0'; x.fillRect(w / 2 - 26, h * .337, 52, 8);
   });
 }
 // The lit boards between the floor and the first row: the night's name, all the way round.
@@ -69,109 +78,52 @@ function boardTex() {
   });
 }
 
-// One spectator, standing and facing +z: legs, trunk, head, hair, two arms that turn at the shoulder and bend at
-// the elbow, and something to hold up in the right hand.
-// part: 0 the body, 1 and 2 the left and right upper arm, 3 and 4 the left and right forearm with its hand.
-// tone: 0 shirt, 1 skin, 2 hair, 3 trousers, 4 what the hand holds.
-function fanGeo() {
-  const parts = [];
-  const put = (g, part, tone) => {
-    const n = g.attributes.position.count;
-    g.deleteAttribute('uv');
-    g.setAttribute('part', new THREE.Float32BufferAttribute(new Float32Array(n).fill(part), 1));
-    g.setAttribute('tone', new THREE.Float32BufferAttribute(new Float32Array(n).fill(tone), 1));
-    parts.push(g); return g;
-  };
-  const at = (g, x, y, z, sx = 1, sy = 1, sz = 1) => g.scale(sx, sy, sz).translate(x, y, z);
-  for (const sd of [-1, 1]) put(at(new THREE.CylinderGeometry(.078, .06, .86, 6), sd * .088, .43, 0), 0, 3);
-  put(at(new THREE.SphereGeometry(.17, 8, 5), 0, .88, 0, 1, .55, .68), 0, 3);
-  put(at(new THREE.CylinderGeometry(.195, .15, .5, 10), 0, 1.12, 0, 1, 1, .62), 0, 0);
-  put(at(new THREE.SphereGeometry(.2, 10, 6), 0, 1.37, 0, 1.03, .3, .64), 0, 0);
-  put(at(new THREE.CylinderGeometry(.045, .05, .1, 6), 0, 1.48, 0), 0, 1);
-  put(at(new THREE.SphereGeometry(.105, 10, 7), 0, 1.6, 0, .92, 1.1, 1), 0, 1);
-  put(at(new THREE.SphereGeometry(.113, 10, 5, 0, Math.PI * 2, 0, Math.PI * .56), 0, 1.612, -.014, .94, 1.08, 1.02), 0, 2);
-  for (const sd of [-1, 1]) {
-    const k = sd < 0 ? 1 : 2;
-    put(at(new THREE.CapsuleGeometry(.05, .2, 2, 6), sd * .235, 1.24, 0), k, 0);        // the sleeve
-    put(at(new THREE.CapsuleGeometry(.042, .2, 2, 6), sd * .235, .96, 0), k + 2, 1);
-    put(at(new THREE.SphereGeometry(.05, 6, 4), sd * .235, .8, 0), k + 2, 1);
-  }
-  put(at(new THREE.CylinderGeometry(.02, .02, .36, 6), .235, .62, .03), 4, 4);
-  return mergeGeometries(parts);
-}
-// The crowd is drawn in one go, and moved on the graphics card: everybody sways, arms go up and people jump as the
-// hall gets louder (cheer: for a winner, bump: as a strike lands, buzz: while a match is on), each in their own time.
-const CROWD_VS = `
-attribute float part; attribute float tone; attribute vec4 who; attribute vec3 shirt;
-uniform float time; uniform float cheer; uniform float bump; uniform float buzz; uniform float fans;
-varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying float vGlow; varying float vH;
-mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+// The people around the ring: groups of seven, each a curved strip that faces the ring and shows one sheet of 24 pictures
+// (game/crowd: 0-8 they watch, 9-14 the arms go up, 15-23 they cheer). The light comes from the ring: faces and shoulders
+// catch some, in their corner's colour toward the sides, the back rows and the legs stay in the dark. A strike that lands
+// lights them up for a moment.
+const PEOPLE_VS = `varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const PEOPLE_FS = `
+uniform sampler2D map; uniform vec3 cell; uniform float flip; uniform float flash; uniform float fogD; uniform float row;
+varying vec2 vUv; varying vec3 vW;
+vec4 at(float f) { vec2 u = vec2(flip > .5 ? 1. - vUv.x : vUv.x, clamp(vUv.y, .004, .996)); return texture2D(map, vec2((mod(f, 4.) + clamp(u.x, .003, .997)) / 4., 1. - (floor(f / 4.) + 1. - u.y) / 6.)); }
 void main() {
-  // who: a number of their own, how dark their skin is, which corner they stand behind (-1 blue .. 1 red),
-  // and what they hold up (0 nothing, 1 a glow stick in their corner's colour, 2 a phone)
-  float seed = who.x, ph = seed * 44., held = who.w;
-  vec3 p = position, n = normal;
-  float mine = fans == 0. ? 1. : (who.z * fans > .1 ? 1. : .15);          // the winner's side of the hall is the loud one
-  float alone = smoothstep(.9, 1., sin(time * (.19 + seed * .23) + ph)) * .7;   // now and then somebody gets going alone
-  float e = clamp(cheer * mine + bump * (.3 + .7 * fract(seed * 13.7)) + alone + buzz * fract(seed * 5.3), 0., 1.);
-  if (part > .5) {
-    float right = mod(part, 2.) < .5 ? 1. : 0., sd = right * 2. - 1., t1 = fract(seed * 3.1 + right * .37) * .75;
-    float up = smoothstep(t1, t1 + .25, e), wv = sin(time * (4. + seed * 4.) + ph + right * 1.7), a, b, bnd;
-    if (right > .5 && held > 1.5) { a = 1.2; bnd = 1.5 + .06 * wv; b = -.2; }                                   // filming: the phone in front of the face
-    else if (right > .5 && held > .5) { a = 2.45 + .3 * wv; bnd = .3; b = .22; }                              // a glow stick, waved overhead
-    else if (fract(seed * 7.7) > .62) { a = up * 1.05; bnd = .25 + up * 1.2; b = -(.2 + .2 * sin(time * 11. + ph)) * up; }   // clapping
-    else { a = up * (2.45 + .3 * wv); bnd = .25 + up * (.5 + .5 * sin(time * (5. + seed * 3.) + ph)); b = .3 * up; }   // arms up, pumping
-    b *= sd;
-    if (tone > 3.5) { if (held < .5) p = vec3(.235, .8, 0.); else if (held > 1.5) p.y = .8 - (.8 - p.y) * .4; }
-    vec3 el = vec3(sd * .235, 1.1, 0.), sh = vec3(sd * .235, 1.36, 0.);
-    if (part > 2.5) { p -= el; p.yz = rot(bnd) * p.yz; p += el; n.yz = rot(bnd) * n.yz; }
-    p -= sh; p.yz = rot(a) * p.yz; p.xy = rot(b) * p.xy; p += sh;
-    n.yz = rot(a) * n.yz; n.xy = rot(b) * n.xy;
-  }
-  p.xy = rot(sin(time * (1.1 + seed) + ph) * (.025 + .05 * e)) * p.xy;
-  p.y += abs(sin(time * (4.6 + seed * 2.2) + ph)) * .22 * smoothstep(.45, .9, e * (.55 + fract(seed * 9.1))) + sin(time * 2.3 + ph) * .01;
-  vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.);
-  vN = mat3(modelMatrix) * mat3(instanceMatrix) * n; vW = w.xyz; vH = p.y;
-  vec3 skin = mix(vec3(.6, .4, .3), vec3(.2, .12, .08), who.y);
-  vec3 hair = fract(seed * 17.3) < .1 ? skin : fract(seed * 23.1) < .16 ? shirt * .7 : mix(vec3(.015, .012, .01), vec3(.32, .2, .09), pow(fract(seed * 29.7), 3.));   // bald, a cap, or hair
-  vec3 legs = mix(vec3(.015, .02, .035), vec3(.07, .08, .11), fract(seed * 41.));
-  vec3 lit = held > 1.5 ? vec3(.8, .9, 1.) : who.z < 0. ? vec3(.2, .45, 1.) : vec3(1., .25, .18);
-  vCol = tone < .5 ? mix(vec3(dot(shirt, vec3(.3, .6, .1))), shirt, .75) : tone < 1.5 ? skin : tone < 2.5 ? hair : tone < 3.5 ? legs : lit;
-  vGlow = tone > 3.5 ? (held > 1.5 ? 2. : 2.8) : 0.;
-  gl_Position = projectionMatrix * viewMatrix * w;
-}`;
-// A crowd in the dark: what light there is comes from the ring, so the front rows catch some on their faces and
-// shoulders, edged in their corner's colour, and the back rows fade into the dark and the haze. A strike that
-// lands lights the hall up for a moment.
-const CROWD_FS = `
-uniform float flash; uniform float fogD; uniform vec3 fogCol;
-varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying float vGlow; varying float vH;
-void main() {
-  vec3 N = normalize(vN), toRing = normalize(vec3(0., 3.2, 0.) - vW), eye = normalize(cameraPosition - vW);
-  float d = max(dot(N, toRing), 0.), r = length(vW.xz), near = 1. / (1. + pow(max(r - 8., 0.) * .2, 2.));
-  float high = .35 + .65 * smoothstep(.5, 1.6, vH), edge = pow(1. - max(dot(N, eye), 0.), 3.);
-  vec3 side = mix(vec3(.2, .42, 1.), vec3(1., .28, .2), smoothstep(-5., 5., vW.x));
-  vec3 light = vec3(1., .92, .82) * d * near * high * (.16 + flash * .7) + side * near * (.012 + .05 * edge) + vec3(.004, .0045, .006);
-  vec3 c = vCol * light + vCol * vGlow;
-  float dist = length(cameraPosition - vW), f = 1. - exp(-fogD * fogD * dist * dist);
-  gl_FragColor = vec4(mix(c, fogCol, f), 1.);
+  vec4 a = at(cell.x), b = at(cell.y); float al = mix(a.a, b.a, cell.z); if (al < .35) discard;
+  vec3 c = mix(a.rgb * a.a, b.rgb * b.a, cell.z) / max(al, .01);
+  float legs = smoothstep(.0, .42, vUv.y), side = smoothstep(-6., 6., vW.x), far = 1. - row * .24;
+  vec3 tint = mix(vec3(.62, .78, 1.25), vec3(1.25, .74, .62), side);
+  c *= mix(vec3(1.05, .95, .85), tint, .6) * far * (.04 + .96 * legs) * (.21 + flash * .34);
+  float d = length(cameraPosition - vW); gl_FragColor = vec4(mix(vec3(.0012, .0014, .003), c, exp(-fogD * fogD * d * d)), 1.);
 }`;
 
 // What the night has done to a fighter shows on the fighter: fire for a run of wins, bruises for the losses. That is
 // fx.js, which the phones use as well. Here the fire also lights the ring and whoever stands near.
 export function createArena(canvas, opt = {}) {
-  let ctx = null, composer = null, bloom = null, mirror = null, wallTex = null, spark = null;
-  let ko = null, enter = null, flash = 0, jolt = 0, cheer = 0, bump = 0, buzz = 0, sparkK = 1, lastWall = 0, shots = 0, cut = true, stakes = 0;
+  let ctx = null, composer = null, bloom = null, mirror = null, wallTex = null;
+  let K = null, enter = null, flash = 0, jolt = 0, cheer = 0, bump = 0, buzz = 0, lastWall = 0, cut = true, stakes = 0;
   const fx = { l: { heat: 0, hot: 0, flames: null, light: null }, r: { heat: 0, hot: 0, flames: null, light: null } };
   const said = {};
   const own = [], twinkle = { time: { value: 0 }, boost: { value: 0 }, scale: { value: 1000 } }, rim = { l: null, r: null }, beams = [];
-  const crowdU = { time: { value: 0 }, cheer: { value: 0 }, bump: { value: 0 }, buzz: { value: 0 }, fans: { value: 0 }, flash: { value: 0 }, fogD: { value: .028 }, fogCol: { value: new THREE.Color(0x04050a) } };
+  const crowdU = { flash: { value: 0 }, fogD: { value: .028 } }, groups = [], mood = { fans: 0 };   // fans: the winner's side of the room, -1 blue .. 1 red
+  // what the people do: they watch, and as it gets loud the arms go up, group by group, each in their own time
+  function people(d) {
+    for (const g of groups) {
+      const mine = !mood.fans || g.side * mood.fans > .1 ? 1 : .25; g.lone -= d * (.4 + buzz); if (g.lone < -1.6) g.lone = 9 + Math.random() * 26;
+      const e = cheer * mine + bump * (.25 + .7 * g.seed) + (g.lone < 0 ? .7 : 0), want = e > .5 + g.seed * .12 ? 1 : 0;
+      g.up = Math.max(0, Math.min(1, g.up + (want ? d * (2.6 + g.seed) : -d * 1.5)));
+      g.at += d * (g.up > .98 ? 11 + g.seed * 4 : 4.5 + g.seed * 2 + buzz * 3);
+      let f; if (g.up > .98) { const p = g.at % 16; f = 15 + (p < 8 ? p : 16 - p); } else if (g.up > .02) f = 8.5 + g.up * 6.5; else { const p = g.at % 16; f = p < 8 ? p : 16 - p; }
+      g.u.cell.value.set(Math.floor(f), Math.min(23, Math.floor(f) + 1), f % 1);
+    }
+  }
+  const GLOW = { fire: 0xff7a2a, shadow: 0x9a5cff, thunder: 0x5aa8ff, gold: 0xffb52e }, tint = new THREE.Color(), night = {}, eyeAt = V(0, 1.6, 6);   // night: what darkens the room for a film
   const look = V(0, 1.05, 0), wantP = V(0, 1.6, 6), wantL = V(0, 1.05, 0), tmp = V(0, 0, 0);
   const add = o => { ctx.scene.add(o); own.push(o); return o; };
   const tell = (kind, d) => { if (opt.onEvent) try { opt.onEvent(kind, d || {}); } catch (e) {} };
 
   function build() {
     const { R, scene, cam, hemi, sun } = ctx;
+    begin();
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
     scene.background = new THREE.Color(0x04050a); scene.fog = new THREE.FogExp2(0x04050a, .028);
@@ -182,10 +134,10 @@ export function createArena(canvas, opt = {}) {
     const key = new THREE.SpotLight(0xfff0dc, 230, 40, .5, .7, 2);
     key.position.set(3.6, 7.6, 3.6); key.target.position.set(0, .9, 0); key.castShadow = true;
     key.shadow.mapSize.set(4096, 4096); key.shadow.camera.near = 4; key.shadow.camera.far = 16; key.shadow.bias = -.0005; key.shadow.normalBias = .02;
-    add(key); add(key.target);
+    add(key); add(key.target); night.key = key;
     const rimOf = (col, x) => { const s = new THREE.SpotLight(col, RIM, 30, .55, .8, 2); s.position.set(x, 5.2, -4.6); s.target.position.set(x * .12, 1.1, 0); add(s); add(s.target); return s; };
     rim.l = rimOf(0x3f80ff, -5.2); rim.r = rimOf(0xff4a38, 5.2);
-    const fill = new THREE.PointLight(0xffe6c4, 18, 12, 2); fill.position.set(0, 1.4, 4.2); add(fill);
+    const fill = night.fill = new THREE.PointLight(0xffe6c4, 18, 12, 2); fill.position.set(0, 1.4, 4.2); add(fill);
 
     // the ring: a mirror under a mat that lets some of it through, on a dark drum with a lit edge
     const drum = add(new THREE.Mesh(new THREE.CylinderGeometry(RING, RING * 1.05, .7, 96), new THREE.MeshStandardMaterial({ color: 0x0b0c11, roughness: .5, metalness: .5 })));
@@ -197,7 +149,7 @@ export function createArena(canvas, opt = {}) {
     mat.rotation.x = -Math.PI / 2; mat.position.y = .004; mat.receiveShadow = true;
     const edge = (col, turn) => {
       const g = new THREE.Group(), m = new THREE.Mesh(new THREE.TorusGeometry(RING + .03, .04, 12, 96, Math.PI), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(4), toneMapped: false }));
-      m.rotation.x = Math.PI / 2; g.add(m); g.rotation.y = turn; g.position.y = -.02; add(g);
+      m.rotation.x = Math.PI / 2; g.add(m); g.rotation.y = turn; g.position.y = -.02; add(g); (night.edges ||= []).push([m.material, m.material.color.clone()]);
     };
     edge(0x2f6dff, -Math.PI / 2); edge(0xff3b2b, Math.PI / 2);
     const floor = add(new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0x06070b, roughness: .4, metalness: .6, envMapIntensity: .25 })));
@@ -206,19 +158,23 @@ export function createArena(canvas, opt = {}) {
     // the big screen behind the ring, on a frame
     wallTex = canvasTex(2048, 512, () => {}); wallTex.anisotropy = 8;
     const wall = add(new THREE.Mesh(new THREE.PlaneGeometry(10.4, 2.6), new THREE.MeshBasicMaterial({ map: wallTex, toneMapped: false })));
-    wall.position.set(0, 3.5, -6.6);
+    wall.position.set(0, 3.45, -9.6);
     const steel = new THREE.MeshStandardMaterial({ color: 0x1a1c22, roughness: .4, metalness: .9, envMapIntensity: .3 });
-    for (const [w, h, x, y] of [[10.9, .14, 0, 4.87], [10.9, .14, 0, 2.13], [.14, 5.6, -5.4, 2.1], [.14, 5.6, 5.4, 2.1]]) { const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, .14), steel)); b.position.set(x, y, -6.65); }
+    for (const [w, h, x, y] of [[10.9, .14, 0, 4.82], [10.9, .14, 0, 2.08], [.14, 5.6, -5.4, 2.05], [.14, 5.6, 5.4, 2.05]]) { const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, .14), steel)); b.position.set(x, y, -9.65); }
     drawWall('');
 
     crowd();
+    // the dark the super's film comes out of: a black dome and a black floor that close around the two
+    const black = () => new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false, toneMapped: false, depthWrite: false });
+    night.dome = add(new THREE.Mesh(new THREE.SphereGeometry(6.3, 32, 20), black())); night.floor = add(new THREE.Mesh(new THREE.CircleGeometry(6.28, 64), black())); night.floor.rotation.x = -Math.PI / 2; night.floor.position.y = .009;
+    night.dome.renderOrder = 3; night.floor.renderOrder = 4; night.dome.visible = night.floor.visible = false;
 
     // beams of light through the haze, from the rig above
     const bt = beamTex();
     for (const [x, z, c] of [[-4.6, -3.4, 0x4a86ff], [4.6, -3.4, 0xff5040], [-3.2, 3.6, 0xffffff], [3.2, 3.6, 0xffffff]]) {
-      const geo = new THREE.ConeGeometry(1.9, 10, 40, 1, true); geo.translate(0, -5, 0);
-      const b = add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, map: bt, transparent: true, opacity: .09, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })));
-      b.position.set(x, 8.6, z); b.userData = { to: V(x * .1, 0, z * .1), sway: beams.length * 1.7 }; beams.push(b);
+      const geo = new THREE.ConeGeometry(1.15, 6.6, 40, 1, true); geo.translate(0, -3.3, 0);
+      const b = add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, map: bt, transparent: true, opacity: .07, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })));
+      b.position.set(x * 1.15, 5.75, z * 1.15); b.userData = { to: V(x * .1, 0, z * .1), sway: beams.length * 1.7 }; beams.push(b);
       const lamp = add(new THREE.Mesh(new THREE.SphereGeometry(.16, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(5), toneMapped: false }))); lamp.position.copy(b.position);
     }
     // a fighter on a run of wins burns: flames that climb them (fx.js), and their light
@@ -226,10 +182,6 @@ export function createArena(canvas, opt = {}) {
       const f = Object.assign(fx[n], newFx(twinkle.scale, 280));
       add(f.flames); f.light = add(new THREE.PointLight(0xff7a1f, 0, 5, 2));
     }
-    // the flash where a strike lands
-    spark = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(SUN).multiplyScalar(1.6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false })));
-    spark.visible = false;
-
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(R, rt); composer.setPixelRatio(R.getPixelRatio());
     composer.addPass(new RenderPass(scene, cam));
@@ -237,39 +189,35 @@ export function createArena(canvas, opt = {}) {
     composer.addPass(new OutputPass());
   }
 
-  // The hall around the ring: lit boards, steps all the way round, and on them a standing crowd. Many wear the colour
-  // of the corner they stand behind; some wave a glow stick in that colour, some hold up a phone.
+  // The room around the ring: a small fight club under the city. Lit boards, brick walls with a few lamps, pipes under the
+  // ceiling, and standing around the ring 27 groups of seven people in three staggered rows.
   function crowd() {
-    const ROWS = 13, R0 = 8.5, RUN = .85, RISE = .52, Y0 = -.62;
+    const R0 = 7.15, RUN = .82, Y0 = -.7, WALL_R = 11.2, HIGH = 6.6;
     let sd = 7; const rand = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    const bt = boardTex(); bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -8; bt.anisotropy = 8;   // seen from inside: turned round to read
-    const boards = add(new THREE.Mesh(new THREE.CylinderGeometry(R0 - .75, R0 - .75, .8, 128, 1, true), new THREE.MeshBasicMaterial({ map: bt, side: THREE.BackSide, toneMapped: false, color: 0xd8d8d8 })));
-    boards.position.y = -.3;
-    const prof = [new THREE.Vector2(R0 - .75, -.7), new THREE.Vector2(R0 - RUN / 2, -.7)];
-    for (let k = 0; k < ROWS; k++) prof.push(new THREE.Vector2(R0 + (k - .5) * RUN, Y0 + k * RISE), new THREE.Vector2(R0 + (k + .5) * RUN, Y0 + k * RISE));
-    prof.push(new THREE.Vector2(R0 + (ROWS - .5) * RUN, Y0 + ROWS * RISE + 2));
-    add(new THREE.Mesh(new THREE.LatheGeometry(prof, 96), new THREE.MeshBasicMaterial({ color: 0x030408, side: THREE.DoubleSide })));
+    const bt = boardTex(); bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -7; bt.anisotropy = 8;   // seen from inside: turned round to read
+    const boards = add(new THREE.Mesh(new THREE.CylinderGeometry(R0 - .6, R0 - .6, .7, 128, 1, true), new THREE.MeshBasicMaterial({ map: bt, side: THREE.BackSide, toneMapped: false, color: 0xb0b0b0 })));
+    boards.position.y = -.35;
+    const brick = brickTex(); brick.wrapS = THREE.RepeatWrapping; brick.repeat.x = 8; brick.anisotropy = 4;
+    const room = add(new THREE.Mesh(new THREE.CylinderGeometry(WALL_R, WALL_R, HIGH, 64, 1, true), new THREE.MeshBasicMaterial({ map: brick, side: THREE.BackSide, fog: false })));
+    room.position.y = Y0 + HIGH / 2;
+    const top = add(new THREE.Mesh(new THREE.CircleGeometry(WALL_R, 48), new THREE.MeshBasicMaterial({ color: 0x050608, fog: false }))); top.rotation.x = Math.PI / 2; top.position.y = Y0 + HIGH;
+    const pipe = new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: .5, metalness: .8, envMapIntensity: .35 });
+    for (const [x, r] of [[-5.2, .09], [-4.8, .05], [3.9, .11], [5.6, .06]]) { const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 20, 10), pipe)); m.rotation.x = Math.PI / 2; m.position.set(x, Y0 + HIGH - .35 - r, 0); }
+    for (const z of [-5, 0, 5]) { const m = add(new THREE.Mesh(new THREE.BoxGeometry(21, .28, .2), pipe)); m.position.set(0, Y0 + HIGH - .16, z); }
 
-    const seats = [];
-    for (let k = 0; k < ROWS; k++) {
-      const r = R0 + k * RUN, n = Math.floor(2 * Math.PI * r / .58);
-      for (let i = 0; i < n; i++) { const a = (i + (k % 2) * .5 + (rand() - .5) * .3) / n * Math.PI * 2, rr = r + (rand() - .5) * .22; seats.push([Math.sin(a) * rr, Y0 + k * RISE, Math.cos(a) * rr, a]); }
+    const lightsAt = [], seeds = [], sheets = [1, 2, 3].map(n => { const t = new THREE.TextureLoader().load(`${G}crowd/people_${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; });
+    const WIDE = 3.3, TALL = WIDE * 311 / 640, FROM = Y0 + .6; let order = 0;   // one group: metres across, down to the thighs
+    for (let k = 0; k < 3; k++) {
+      const r = R0 + k * RUN, arc = WIDE / r, n = 9;
+      const geo = new THREE.CylinderGeometry(r, r, TALL, 10, 1, true, -arc / 2, arc);
+      for (let i = 0; i < n; i++) {
+        const u = { map: { value: sheets[(order * 2 + k) % 3] }, cell: { value: V(0, 1, 0) }, flip: { value: (order + k) % 2 }, flash: crowdU.flash, fogD: crowdU.fogD, row: { value: k } }; order++;
+        const a = (i + k / 3 + (rand() - .5) * .16) / n * Math.PI * 2, m = add(new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: PEOPLE_VS, fragmentShader: PEOPLE_FS, side: THREE.BackSide })));
+        m.rotation.y = a; m.position.y = FROM + TALL / 2 + (rand() - .5) * .08 + k * .06; m.frustumCulled = false;
+        groups.push({ u, side: Math.sin(a), seed: rand(), at: rand() * 8, up: 0, lone: 4 + rand() * 20 });
+        if (rand() < .5) { const b = a + (rand() - .5) * arc * .8; lightsAt.push(Math.sin(b) * (r - .12), FROM + 1.0, Math.cos(b) * (r - .12)); seeds.push(rand()); }
+      }
     }
-    const SHIRTS = [[.75, .75, .78], [.06, .06, .07], [.5, .08, .06], [.07, .16, .5], [.55, .42, .08], [.1, .32, .14], [.3, .1, .4], [.4, .4, .42], [.6, .3, .1], [.12, .3, .38]];
-    const geo = fanGeo(), N = seats.length, who = new Float32Array(N * 4), shirt = new Float32Array(N * 3), lightsAt = [], seeds = [];
-    const people = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({ uniforms: crowdU, vertexShader: CROWD_VS, fragmentShader: CROWD_FS }), N);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0);
-    seats.forEach((s, i) => {
-      const h = .92 + rand() * .16, w = .9 + rand() * .25, sideX = s[0] / Math.hypot(s[0], s[2]);
-      q.setFromAxisAngle(up, s[3] + Math.PI + (rand() - .5) * .3); m4.compose(V(s[0], s[1], s[2]), q, V(w, h, w)); people.setMatrixAt(i, m4);
-      const c = rand() < .08 + .38 * Math.abs(sideX) ? (sideX < 0 ? [.05, .16, .62] : [.62, .07, .05]) : SHIRTS[Math.floor(rand() * SHIRTS.length)], j = .75 + rand() * .5, u = rand();
-      shirt.set([c[0] * j, c[1] * j, c[2] * j], i * 3);
-      who.set([rand(), rand(), sideX, u < .1 ? 1 : u < .17 ? 2 : 0], i * 4);
-      if (rand() < .07) { lightsAt.push(s[0] * .99, s[1] + 1.5 * h, s[2] * .99); seeds.push(rand()); }
-    });
-    geo.setAttribute('who', new THREE.InstancedBufferAttribute(who, 4)); geo.setAttribute('shirt', new THREE.InstancedBufferAttribute(shirt, 3));
-    people.instanceMatrix.needsUpdate = true; people.frustumCulled = false;
-    add(people);
     // cameras going off among them
     const pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.Float32BufferAttribute(lightsAt, 3)); pg.setAttribute('seed', new THREE.Float32BufferAttribute(seeds, 1));
@@ -280,15 +228,22 @@ export function createArena(canvas, opt = {}) {
     })));
   }
 
-  // The screen behind the ring: blue on the left corner's side and red on the right's, and all of the winner's colour
-  // while they celebrate. It carries no words: those are in the scoreboard that lies over the picture.
+  // The screen behind the ring: each fighter's home ground on their side, in their corner's colour, and all of the
+  // winner's colour while they celebrate. It carries no words: those are in the scoreboard that lies over the picture.
+  const home = {}, shown = { l: '', r: '' };
+  function homeOf(n, id) {
+    const k = (GAME[id] || {}).stage || ''; if (shown[n] === k) return; shown[n] = k;
+    if (k && !home[k]) { const im = home[k] = new Image(); im.onload = () => drawWall(K && K.hero ? K.w : ''); im.src = G + 'stages/' + k + '.jpg'; }
+    drawWall(K && K.hero ? K.w : '');
+  }
   function drawWall(win) {
     if (!wallTex) return;
     const c = wallTex.image, x = c.getContext('2d'), w = c.width, h = c.height;
     const wash = (x0, x1, col) => { const g = x.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), h); };
     x.fillStyle = '#05060a'; x.fillRect(0, 0, w, h);
-    if (win) { x.fillStyle = win === 'l' ? '#1d58cf' : '#d42a1f'; x.fillRect(0, 0, w, h); }
-    else { wash(0, w * .5, 'rgba(29,88,207,.95)'); wash(w, w * .5, 'rgba(212,42,31,.95)'); }
+    const put = (n, x0, wd) => { const im = home[shown[n]]; if (!im || !im.naturalWidth) return; const k = Math.max(wd / im.naturalWidth, h * 1.25 / im.naturalHeight), sw = wd / k, sh = h / k; x.globalAlpha = .8; x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) * .3, sw, sh, x0, 0, wd, h); x.globalAlpha = 1; };
+    if (win) { put(win, 0, w); x.fillStyle = win === 'l' ? 'rgba(29,88,207,.55)' : 'rgba(212,42,31,.55)'; x.fillRect(0, 0, w, h); }
+    else { put('l', 0, w / 2); put('r', w / 2, w / 2); wash(0, w * .5, 'rgba(29,88,207,.7)'); wash(w, w * .5, 'rgba(212,42,31,.7)'); x.fillStyle = 'rgba(0,0,0,.8)'; x.fillRect(w / 2 - 5, 0, 10, h); }
     x.fillStyle = 'rgba(0,0,0,.4)';   // the seams between its panels
     for (let i = 0; i < w; i += 64) x.fillRect(i, 0, 3, h);
     for (let j = 0; j < h; j += 64) x.fillRect(0, j, w, 3);
@@ -302,202 +257,84 @@ export function createArena(canvas, opt = {}) {
     return tmp.set(s.g.position.x, y, 0);
   }
 
-  // ---- sparring ----
-  // While a match is on the two do not stand and wait: they move about, and trade punches and kicks until the result
-  // comes in. Nothing is decided here. Each exchange is one strike (the model's strike or one of its spar clips), and
-  // the arena picks how it ends: it lands, it is blocked, or the other one gets out of its way. The one struck answers
-  // with a move of their own where their model has one (clips named hurt.., block.., dodge..), and by leaning where not.
-  // A strike that lands low is taken on the body (hurt2), a high one on the head (hurt1). One that lands may be
-  // followed by another from the same side, up to three in a row; one that misses is answered at once.
-  // They get about on their feet: a fighter is moved by whole steps (clips named step..), each as far as the step
-  // itself travels, so that a planted foot stays where it is. Where they stand is therefore only near where they
-  // were sent (goal), and a strike is thrown from within a step or two of its range.
-  const sp = { on: false, next: 0, last: 'r', row: 0, force: '', chain: false, ex: null, roamAt: 0, used: {}, seq: 0, shot: 0, side: 1, cutAt: 0 };
-  const mk = () => ({ goal: 0, slide: 0, fast: 0, back: 0, stun: 0, walk: null, lean: 0, vel: 0, to: 0, hold: 0, yaw: 0, yv: 0 });
-  const body = { l: mk(), r: mk() };
-  const ready = () => { const a = ctx.slots.l, b = ctx.slots.r; return !!(a && b && a.spec && b.spec && a.model && b.model && !a.react && !b.react); };
-  const xOf = n => ctx.base(ctx.slots[n]);
-  const at = n => ctx.slots[n].shove || 0;
-  const keysOf = (n, pre) => Object.keys(ctx.slots[n].acts).filter(k => k.startsWith(pre));
-  const ALONG = Math.sin(TURN);   // a metre walked the way a fighter faces is this much across the picture
-  // nobody leaves the mat, and they do not walk into each other
-  const keep = (n, g) => { const h = n === 'l' ? -hooks.apart : hooks.apart, lim = RING - .9; return Math.max(-lim, Math.min(lim, h + g)) - h; };
-  function tidy() {
-    const A = hooks.apart, lim = RING - .9;
-    let xl = Math.max(-lim, Math.min(lim, body.l.goal - A)), xr = Math.max(-lim, Math.min(lim, body.r.goal + A));
-    if (xr - xl < 1.4) { const m = (xl + xr) / 2; xl = m - .7; xr = m + .7; }
-    body.l.goal = xl + A; body.r.goal = xr - A;
+  // ---- the fight ----
+  // While a match is on the two fight: the fighting game's own computer players, at their best, with every move, grab,
+  // counter, special and super of the game. Nobody can be knocked out, and nothing is decided here. When the result comes
+  // in, both finish what they are doing, and the winner ends it with their super: its film where there is one, the fall,
+  // and the winner's celebration. With no match on they stand in their corners.
+  const sp = { on: false, seq: 0, shot: 0, side: 1, cutAt: 0 }, sound = createSound(G);
+  let E = null, gfx = null, acc = 0, film = null, posed = 0;
+  const pair = { l: null, r: null }, want = {};   // the fighters of the game who stand in the ring; want: who comes next, while a knockout plays
+  const other = n => n === 'l' ? 'r' : 'l', name = f => f.slot ? 'r' : 'l';
+  const ready = () => !!(E && pair.l && pair.r);
+  const jump = (f, j, b) => { flash = Math.max(flash, f); jolt = Math.max(jolt, j); bump = Math.max(bump, b); };
+  function begin() {
+    gfx = new Effects(ctx.scene, '', G);
+    E = createEngine({
+      scene: ctx.scene, fx: gfx, opt: { wall: RING - .75, moves: G + 'moves.json', receive: true },
+      on: {
+        play: sound.play, voice: sound.voice, roar() { sound.roar(); bump = 1; }, flash(a) { flash = Math.max(flash, a); },
+        hit(f, o, A) { const big = !A || A.heavy; jump(big ? .3 : .12, big ? .45 : .12, big ? 1 : .4); },
+        film: (f, o) => filmReady(f, o), cine: (f, o, done) => show(f, o, done),
+        ko(f, o) { if (!K) return; K.hit = ctx.now(); cut = true; if (E.game.cam.film) jump(.1, .15, 1); else jump(1, 1, 1); tell('hit', { w: K.w, l: K.l }); },
+        cheer() { if (!K) return; K.hero = ctx.now(); cut = true; cheer = 1; drawWall(K.w); tell('cheer', { w: K.w }); },
+        over() { over(); }
+      }
+    });
+    E.loadMoves().then(meet).catch(() => {});
   }
-  // The steps a fighter's model has, and how far each takes them across the picture (forwards is more than nothing).
-  function stepsOf(n) {
-    const s = ctx.slots[n], m = s && s.model; if (!m) return [];
-    if (!m.userData.steps) m.userData.steps = keysOf(n, 'step').map(key => ({ key, c: ctx.travel(n, key) })).filter(o => o.c && Math.abs(o.c.end) > .1).map(o => ({ key: o.key, c: o.c, x: o.c.end * ALONG }));
-    return m.userData.steps;
+  // both corners have their model: they become the game's fighters, on the bodies that stand there
+  function meet() {
+    if (!E || K) return;
+    const s = ['l', 'r'].map(n => ctx.slots[n]);
+    if (!s.every(x => x && x.model && x.gltf && x.spec && GAME[x.spec.id])) return;
+    E.loadMoves().then(() => {
+      if (K || !s.every(x => x.model)) return;
+      const f = s.map((x, i) => { x.pose.scale.setScalar(1); x.pose.position.set(0, 0, 0); const b = E.makeBody(x.gltf, x.spec.id, { root: x.model, group: x.g }); x.driven = true; return E.newFighter(i, x.spec.id, b, true); });
+      pair.l = f[0]; pair.r = f[1]; fetchFilm(f[0].id, f[1].id); fetchFilm(f[1].id, f[0].id); E.exhibit(f[0], f[1]); E.game.quiet = !sp.on; acc = 0; cut = true;
+    }).catch(() => {});
   }
-  // A move that carries the fighter starts (a step, or a dodge back): from here they are moved by what it travels.
-  function carry(n, key, c, fade, rate, step) {
-    const s = ctx.slots[n], a = s.acts[key];
-    ctx.settle(n); if (fade >= 0) ctx.play(n, key, fade, true);   // fade under nothing: it is playing already
-    a.timeScale = rate;
-    if (step) a.time = Math.max(0, c.from - .03);   // a step starts where its travelling does
-    body[n].walk = { a, c, step, from: at(n), f0: c.at(a.time) };
-    body[n].slide = 0;
+  function part() { for (const n of ['l', 'r']) { pair[n] = null; if (ctx.slots[n]) ctx.slots[n].driven = false; } if (E) E.game.on = false; }
+  // a result came in
+  function decide(w) {
+    const l = other(w);
+    K = { t: ctx.now(), w, l, hit: 0, hero: 0 }; enter = null; tell('ko', { w, l });
+    if (ready()) { E.game.quiet = false; E.game.result = { w: w === 'l' ? 0 : 1 }; return; }
+    // no model in one of the corners: the result is shown without a fight
+    K.hit = K.hero = ctx.now(); cut = true; jump(1, 1, 1); cheer = 1; drawWall(w); tell('hit', { w, l }); setTimeout(() => { if (K) tell('cheer', { w }); }, 900); setTimeout(over, 4200);
   }
-  // The step that takes a fighter nearest to want metres forwards of where they stand: none if that is less than
-  // most of a step away, or if it would bring the two too close.
-  function pick(n, want) {
-    const far = Math.abs(xOf('r') - xOf('l')); let best = null;
-    for (const o of stepsOf(n)) {
-      if (o.x * want <= 0 || Math.abs(want) < Math.abs(o.x) * .55 || (o.x > 0 && far - o.x < .95)) continue;
-      if (!best || Math.abs(Math.abs(o.x) - Math.abs(want)) < Math.abs(Math.abs(best.x) - Math.abs(want))) best = o;
-    }
-    return best;
+  function over() {
+    if (!K) return; K = null; drawWall(''); cut = true;
+    for (const n of ['l', 'r']) if (n in want) { const v = want[n]; delete want[n]; stage0.set(n, v); }
+    if (ready()) { E.exhibit(pair.l, pair.r); E.game.quiet = !sp.on; } else meet();
+    tell('over');
   }
-  // One step towards where the fighter was sent, if there is one to take.
-  function stride(n, T, want = (body[n].goal - at(n)) * fwd(n), fade = .14) {
-    const o = pick(n, want);
-    if (o) carry(n, o.key, o.c, fade, T < body[n].fast ? 1.55 : 1.2, true);
-    return !!o;
+  // The film of a super, over the picture: who does it to whom. It is fetched as soon as the two have met, and its first
+  // picture is ready when the game swings into it. Without one the game plays its own flurry.
+  const reel = {};
+  function fetchFilm(a, b) {
+    const k = a + '_' + b; if (a === b || reel[k]) return; const r = reel[k] = { ok: false }, src = `${G}cine/super_${k}`;
+    Promise.all([open(src + '.mp4', 'video/mp4'), open(src + '.m4a', 'audio/mp4')]).then(([v, m]) => {
+      const el = document.createElement('video'); el.className = 'ar-film'; el.muted = true; el.playsInline = true; el.preload = 'auto'; el.oncanplay = () => { r.ok = true; }; el.onerror = () => { delete reel[k]; }; el.src = v; r.el = el; r.sound = m;
+    }).catch(() => { delete reel[k]; });
   }
-  // where the step a fighter is taking ends: they are sent no further
-  const halt = n => { const b = body[n], w = b.walk; b.goal = w ? w.from + fwd(n) * ALONG * (w.c.end - w.f0) : at(n); };
-  // The two keep to the middle of the ring. A fighter moves the way they face, which is a little towards the camera:
-  // were the pair to wander off to one side, one would end up in front of the other. middle: how far off they are.
-  const middle = () => (xOf('l') + xOf('r')) / 2;
-  function roam(T) {
-    sp.roamAt = T + rnd(1.3, 2.8);
-    const mid = rnd(-.3, .3), gap = rnd(1.3, 2.05);
-    body.l.goal = mid - gap / 2 + hooks.apart; body.r.goal = mid + gap / 2 - hooks.apart; tidy();
-  }
-  function answer(n, pre, T, want) {
-    const ks = keysOf(n, pre); if (!ks.length) return '';
-    const k = ks.includes(want) ? want : any(ks); ctx.play(n, k, .08, true); body[n].walk = null;
-    body[n].back = T + Math.max(.3, Math.min(1.2, ctx.slots[n].acts[k].getClip().duration - .15)); return k;
-  }
-  function begin(T) {
-    // off to one side, it is mostly the one with less room behind them who comes forward
-    const m = middle(), cornered = Math.abs(m) > .3 ? (m > 0 ? 'r' : 'l') : '';
-    const att = sp.force || (cornered && Math.random() < .8 ? cornered : Math.random() < .7 ? other(sp.last) : sp.last), def = other(att), s = ctx.slots[att];
-    const chain = sp.chain && att === sp.last; sp.force = ''; sp.chain = false;
-    if (T < body[att].stun) { sp.next = T + .1; return; }   // still taking the last one
-    ctx.settle(att); ctx.settle(def);                       // the tail of the last strike is over
-    const moves = ['strike', ...Object.keys(s.spec.spar || {})].filter(k => s.acts[k]);
-    if (!moves.length) { sp.next = T + 2; return; }
-    let key = any(moves); if (key === sp.used[att] && moves.length > 1) key = moves[(moves.indexOf(key) + 1) % moves.length];
-    sp.used[att] = key; sp.row = att === sp.last ? sp.row + 1 : 1; sp.last = att;
-    const mv = key === 'strike' ? s.spec : s.spec.spar[key], far = Math.abs(xOf(def) - xOf(att)), up = mv.up || 1.3, u = Math.random();
-    // the striker walks to where the strike reaches: with steps to walk with, to just short of it, so that the strike
-    // itself carries them a hand's breadth only; without, as far as a long lunge still covers
-    const walks = stepsOf(att).length > 0, range = Math.hypot(mv.reach || .9, mv.side || 0) + hooks.gap, want = walks ? range + .15 : Math.min(far, range + .7);
-    if (!chain) { body[att].goal = keep(att, at(att) + fwd(att) * (far - want)); body[att].fast = T + 2; }
-    halt(def);
-    // a low kick goes under a guard: it lands, or the other one steps out of it
-    sp.ex = { att, def, key, phase: 0, t: T, want, up, out: u < .45 ? 'hit' : u < .65 ? (up < .95 ? 'hit' : 'block') : 'dodge' };
-    if (chain) launch(T);   // straight out of the last one
-  }
-  function launch(T) {
-    const ex = sp.ex, r = ctx.lunge(ex.att, ex.key);
-    if (!r) { sp.ex = null; sp.next = T + 1; return; }
-    body[ex.att].walk = null; body[ex.att].goal = at(ex.att);
-    if (r.short > .12) ex.out = 'miss';   // thrown from too far away: it falls short, and nobody has to do anything about it
-    ex.phase = 1; ex.tHit = T + r.hit; ex.tEnd = T + Math.min(r.len, r.hit + .6);
-  }
-  function land(ex, T) {
-    const d = body[ex.def], away = -fwd(ex.def);
-    if (ex.out === 'miss') return;
-    if (ex.out === 'dodge') { bump = Math.max(bump, .25); return; }
-    const hard = ex.out === 'hit';
-    if (hard) {
-      if (answer(ex.def, 'hurt', T, ex.up < 1 || (ex.up < 1.3 && Math.random() < .25) ? 'hurt2' : 'hurt1')) d.stun = T + .6;
-      else { d.vel += 5.5; d.yv += 7; }
-    } else if (!ex.braced) d.vel += 2;
-    if (sp.row < 3 && Math.random() < (hard ? .45 : .3)) { ex.more = true; ex.tEnd = Math.min(ex.tEnd, T + .34); }   // and another
-    // it knocks them back a little: the one push across the floor that is not a step
-    if (!d.walk) { ctx.settle(ex.def); const p = at(ex.def); d.goal = keep(ex.def, p + away * (hard ? rnd(.12, .22) : .06)); d.slide = d.goal - p; }
-    flash = Math.max(flash, hard ? .45 : .2); jolt = Math.max(jolt, hard ? .5 : .2); bump = Math.max(bump, hard ? 1 : .45);
-    bodyOf(ex.def, 1.38); spark.position.set(tmp.x - away * .18, Math.max(.45, Math.min(1.5, ex.up)), tmp.z + .25);
-    spark.material.color.set(hard ? SUN : 0xdfe8ff).multiplyScalar(1.6); sparkK = hard ? .7 : .45; spark.visible = true;
-  }
-  // The one struck at gets out of the way: ducks back under a high one, steps back out of a low one.
-  function evade(ex, T) {
-    const n = ex.def, b = body[n], low = ex.up < .95, k = low ? '' : answer(n, 'dodge', T), c = k ? ctx.travel(n, k) : null;
-    b.fast = T + .6;
-    if (c) { carry(n, k, c, -1, 1, false); b.goal = keep(n, at(n) + fwd(n) * ALONG * (c.end - b.walk.f0)); return; }
-    if (!k && !b.back && !b.walk && T >= b.stun && stride(n, T, -.45, .1)) { b.goal = at(n) + fwd(n) * b.walk.c.end * ALONG; return; }
-    if (b.walk) return;                                                                      // already on their way out of it
-    if (!k) { b.to = low ? .12 : .32; b.hold = ex.tHit + .25; }                                // nothing to do it with: they lean out of it,
-    ctx.settle(n); const p = at(n); b.goal = keep(n, p - fwd(n) * .45); b.slide = b.goal - p;                 // and are moved back
-  }
-  function finish(T) {
-    const ex = sp.ex, s = ctx.slots[ex.att];
-    sp.ex = null; sp.roamAt = T + rnd(.2, .9);
-    if (ex.more) { sp.force = ex.att; sp.chain = true; sp.next = T; return; }                         // one more from the same side, out of this one
-    ctx.settle(ex.att);                                                                            // they stay where the strike carried them
-    if (s && !s.react) ctx.play(ex.att, 'idle', .3);
-    if ((ex.out === 'dodge' || ex.out === 'miss') && Math.random() < .6) { sp.force = ex.def; sp.next = T + .1; }      // a miss is answered at once
-    else if (Math.abs(middle()) > .3) { sp.next = T + rnd(.9, 1.5); roam(T); }                     // off to one side: they step back to the middle first
-    else sp.next = T + rnd(.3, 1.3);
+  function filmReady(f, o) { const r = reel[f.id + '_' + o.id]; return !!(K && r && r.ok && canvas.parentNode); }   // only the one that ends a match: the others stay in the ring
+  function show(f, o, done) {
+    if (!filmReady(f, o)) return false;
+    const r = reel[f.id + '_' + o.id], v = r.el, snd = sound.on ? new Audio(r.sound) : null; let ended = false;
+    const end = ok => { if (ended) return; ended = true; clearTimeout(guard); v.classList.remove('on'); setTimeout(() => { v.pause(); v.remove(); try { v.currentTime = 0; } catch (e) {} if (snd) snd.pause(); }, 260); film = null; done(ok); };
+    const guard = setTimeout(() => end(v.currentTime > 1), 7500); film = { end };
+    v.onended = () => end(true); v.currentTime = 0;
+    canvas.after(v); v.play().then(() => { const on = () => { if (!ended) v.classList.add('on'); }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(on); setTimeout(on, 140); if (snd) snd.play().catch(() => {}); }).catch(() => end(false));
+    return true;
   }
   function act(T, d) {
-    const live = sp.on && !ko && ready() && !(enter && T - enter.t < 2.2), ex = sp.ex;
-    if (!live) {
-      sp.ex = null; sp.force = ''; sp.chain = false;
-      if (!ko) { body.l.goal = body.r.goal = 0; sp.next = Math.max(sp.next, T + .9); }   // back to their corners (a knockout is played out where they stand)
-    } else if (ex) {
-      if (!ex.phase) {
-        // the striker walks up, a step at a time, for as long as the strike would fall short from where they stand
-        const a = body[ex.att];
-        if (T > ex.t && !a.walk) {
-          const need = Math.abs(xOf(ex.def) - xOf(ex.att)) - ex.want;
-          a.goal = keep(ex.att, at(ex.att) + fwd(ex.att) * need);
-          if (!pick(ex.att, (a.goal - at(ex.att)) * fwd(ex.att)) || T > ex.t + 2.6) launch(T);
-        }
-      }
-      else {
-        const b = body[ex.def];
-        if (!ex.braced && (ex.out === 'block' || ex.out === 'dodge') && T >= ex.tHit - (ex.out === 'dodge' ? .36 : .3)) {
-          ex.braced = true;
-          if (ex.out === 'dodge') evade(ex, T);
-          else if (!answer(ex.def, 'block', T)) { b.to = -.14; b.hold = ex.tHit + .2; }
-        }
-        if (!ex.landed && T >= ex.tHit) { ex.landed = true; land(ex, T); }
-        if (T >= ex.tEnd) finish(T);
-      }
-    } else {
-      if (T >= sp.roamAt) roam(T);   // they keep moving: a step in, a step out, a little to one side of the ring and the other
-      if (T >= sp.next) begin(T);
-    }
-    for (const n of ['l', 'r']) {
-      const s = ctx.slots[n], b = body[n]; if (!s) continue;
-      const w = b.walk, free = !!s.model && !s.react && !s.strike;
-      if (w) {
-        if (s.cur !== w.a || !free) b.walk = null;   // something else took over (a strike, a hit, a result): they stay where the step got them
-        else if (w.a.time >= Math.min(w.c.to + .03, w.c.len - .02)) { b.walk = null; if (w.step && !stride(n, T)) ctx.play(n, 'idle', .22); }   // it is done: the next step, if there is still some way to go
-      } else if (b.slide) { const v = Math.max(-2.4 * d, Math.min(2.4 * d, b.slide)); s.shove = at(n) + v; b.slide = Math.abs(b.slide - v) < 1e-4 ? 0 : b.slide - v; }
-      else if (s.model && !stepsOf(n).length) { const v = (T < b.fast ? 2.4 : .5) * d; s.shove = at(n) + Math.max(-v, Math.min(v, b.goal - at(n))); }   // a model with no steps is moved as it stands
-      else if (free && !b.back && T >= b.stun && s.cur === s.acts.idle) stride(n, T);
-      if (b.back && T >= b.back) { b.back = 0; if (!s.react && s.model && !(b.walk && b.walk.step) && !(sp.ex && sp.ex.att === n && sp.ex.phase)) ctx.play(n, 'idle', .25); }
-      if (T > b.hold) b.to = 0;
-      b.vel += ((b.to - b.lean) * 120 - b.vel * 14) * d; b.lean += b.vel * d;
-      b.yv += (-b.yaw * 90 - b.yv * 11) * d; b.yaw += b.yv * d;
-    }
-  }
-  // Called for each fighter once their move has been moved on for the picture.
-  // A body that has no move of its own for being hit leans away from it, and its head turns: on top of whatever
-  // move is playing, and measured in the room, so it works whichever way the model's bones lie.
-  const AXZ = V(0, 0, 1), AXY = V(0, 1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
-  const turnBone = (bone, axis, ang) => { bone.parent.getWorldQuaternion(qa); qb.setFromAxisAngle(axis, ang); bone.quaternion.premultiply(qa.clone().invert().multiply(qb).multiply(qa)); };
-  function bend(s) {
-    const b = body[s.name]; if (!b) return;
-    // a fighter who is stepping stands where the step has carried them: read here, after the step has been moved on
-    // for this picture, so that the floor and the feet agree
-    const w = b.walk; if (w && s.cur === w.a) s.shove = w.from + fwd(s.name) * ALONG * (w.c.at(w.a.time) - w.f0);
-    if (Math.abs(b.lean) < .003 && Math.abs(b.yaw) < .003) return;
-    let f = s.model.userData.bend;
-    if (!f) { f = s.model.userData.bend = {}; s.model.traverse(o => { if (o.isBone && !f.spine && /spine/i.test(o.name)) f.spine = o; }); }   // the first spine bone met is the lowest
-    const sd = s.name === 'l' ? 1 : -1;
-    if (f.spine) turnBone(f.spine, AXZ, b.lean * sd);
-    if (s.head) { turnBone(s.head, AXZ, b.lean * .4 * sd); turnBone(s.head, AXY, -b.yaw * sd); }
+    if (!ready()) return;
+    const slow = K && K.hit && T - K.hit < .16 ? SLOW : 1;
+    acc = Math.min(acc + d * slow, .12);
+    while (acc >= 1 / 60) { acc -= 1 / 60; E.tick(); }
+    E.apply(); posed++;
+    for (const [n, i] of [['l', 0], ['r', 1]]) if (pair[n] && E.game.p[i].state === 'win' && !K && E.game.p[i].t > 200) E.setState(E.game.p[i], 'idle');
   }
 
   // Each picture, once the fighters stand where they stand: how hot and how hurt each one looks (fx.js), and the
@@ -509,51 +346,58 @@ export function createArena(canvas, opt = {}) {
     if (s && s.model && s.hips) f.light.position.set(f.flames.position.x + fwd(n) * .25, 1.1, f.flames.position.z + .9);
   }
 
-  // The camera: a slow walk around the front of the ring; a look at a fighter who walks in; while the two spar it
-  // follows them, and now and then cuts to the ringside or looks down from above; and for a result a close shot of
-  // the strike, the fall, and then the winner from below.
+  // The camera: a slow walk around the front of the ring; a look at a fighter who walks in; while the two fight it
+  // follows them, leans in for a grab or a special, and now and then cuts to the ringside or looks down from above; and
+  // for a result it is face to face with the winner as the super wakes, follows the fall, and then shows the winner from below.
   function direct(T, d) {
     const cam = ctx.cam, wide = Math.max(1, Math.min(1.3, 1.6 / cam.aspect));   // a tall window stands further back
+    const px = n => ctx.slots[n] ? ctx.slots[n].g.position.x : 0, m = (px('l') + px('r')) / 2, c = E ? E.game.cam : null;
     let k = 2.2;
-    if (ko) {
-      const u = T - ko.t, c = ko.cam, m = ko.mid, wx = ctx.slots[ko.w] ? ctx.slots[ko.w].g.position.x : 0;
-      if (u >= ko.until) { ko = null; ctx.setSpeed(1); drawWall(''); tell('over'); }
-      else if (u < ko.hit + .3) {
-        const p = ease(u / Math.max(.2, ko.hit));
-        wantP.set(m + c * (1.5 - .5 * p), 1.32, (3.9 - .7 * p) * wide); wantL.set(m, 1.12, 0); k = 5;
-        ctx.setSpeed(ko.hit > 0 && u > ko.hit - .17 && u < ko.hit + .13 ? SLOW : 1);
-      } else if (u < Math.max(ko.len + .7, ko.hit + 1.6)) {
-        ctx.setSpeed(1);
-        bodyOf(ko.l, 1); wantL.set(m + (tmp.x - m) * .75, Math.max(.75, tmp.y), 0); wantP.set(m + c * 2.1, 1.05, 4.7 * wide); k = 2.6;
-      } else {
-        if (!ko.hero) { ko.hero = T; cut = true; cheer = 1; drawWall(ko.w); tell('cheer', { w: ko.w }); }
-        const a = (T - ko.hero) * .22 * -Math.sign(wx || 1);
-        wantP.set(wx * .35 + Math.sin(a) * 3.5, .6, Math.cos(a) * 3.5 * wide); wantL.set(wx, 1.3, 0); k = 3;
-      }
+    if (K && K.hero) {
+      const x = px(K.w), a = (T - K.hero) * .22 * -Math.sign(x || 1);
+      wantP.set(x + Math.sin(a) * 3.5, .6, Math.cos(a) * 3.5 * wide); wantL.set(x, 1.3, 0); k = 3;
+    } else if (K && K.hit) { bodyOf(K.l, 1); wantL.set(m + (tmp.x - m) * .75, Math.max(.6, tmp.y), 0); wantP.set(m + (K.w === 'l' ? .9 : -.9), 1.05, 4.5 * wide); k = 2.6; }
+    else if (E && ready() && E.game.freeze) {
+      // the super wakes: face to face with the one who throws it
+      const f = E.game.freeze.f; wantP.set(f.x + f.dir * 1.15, 1.42, 1.75 * wide); wantL.set(f.x + f.dir * .12, 1.36, 0); k = 9;
+    } else if (enter && T - enter.t < 2.4) { const x = enter.name === 'l' ? -1 : 1; wantP.set(x * 1.9, 1.35, 4.5 * wide); wantL.set(x * .55, 1.08, 0); k = 2.6; }
+    else if ((sp.on || K) && ready()) {
+      const far = Math.max(0, Math.abs(px('l') - px('r')) - 1.6) * .8;
+      if (T > sp.cutAt && c.zoom < .08 && !K) { sp.seq++; sp.shot = sp.seq % 2 ? 0 : sp.seq % 4 ? 1 : 2; sp.side = Math.random() < .5 ? -1 : 1; sp.cutAt = T + (sp.shot ? rnd(4, 6) : rnd(8, 13)); cut = true; }
+      if (c.zoom > .08) { const z = (4.5 + far) * (1 - c.zoom * .42) * wide; wantP.set(m + Math.sin(c.yaw) * z, 1.25 + c.lift, Math.cos(c.yaw) * z); wantL.set(m, 1.08 + c.lift * .5, 0); k = 4.5; sp.shot = 0; }   // a grab, a throw, a special: closer
+      else if (sp.shot === 1) { wantP.set(m + sp.side * 2.9, .8, (3.3 + far) * wide); wantL.set(m - sp.side * .2, 1.12, 0); }        // from the ringside, low
+      else if (sp.shot === 2) { wantP.set(m * .6 + sp.side * 1.2, 3.1, (5.3 + far) * wide); wantL.set(m, .95, 0); }           // from above
+      else { const a = Math.sin(T * .16) * .42; wantP.set(m * .8 + Math.sin(a) * (4.5 + far) * wide, 1.4 + Math.sin(T * .17) * .12, Math.cos(a) * (4.5 + far) * wide); wantL.set(m, 1.08, 0); }
+      if (k < 4) k = 3;
     }
-    if (!ko) {
-      if (enter && T - enter.t < 2.4) { const x = enter.name === 'l' ? -1 : 1; wantP.set(x * 1.9, 1.35, 4.5 * wide); wantL.set(x * .55, 1.08, 0); k = 2.6; }
-      else if (sp.on && ready()) {
-        const m = (ctx.slots.l.g.position.x + ctx.slots.r.g.position.x) / 2;
-        if (T > sp.cutAt && !sp.ex) {
-          sp.seq++; sp.shot = sp.seq % 2 ? 0 : sp.seq % 4 ? 1 : 2; sp.side = Math.random() < .5 ? -1 : 1;
-          sp.cutAt = T + (sp.shot ? rnd(4, 6) : rnd(8, 13)); cut = true;
-        }
-        if (sp.shot === 1) { wantP.set(m + sp.side * 2.9, .8, 3.3 * wide); wantL.set(m - sp.side * .2, 1.12, 0); }        // from the ringside, low
-        else if (sp.shot === 2) { wantP.set(m * .6 + sp.side * 1.2, 3.1, 5.3 * wide); wantL.set(m, .95, 0); }           // from above
-        else { const a = Math.sin(T * .16) * .5; wantP.set(m * .7 + Math.sin(a) * 5 * wide, 1.45 + Math.sin(T * .17) * .12, Math.cos(a) * 5 * wide); wantL.set(m, 1.08, 0); }
-        k = 3;
-      }
-      else { const a = Math.sin(T * .11) * .42; wantP.set(Math.sin(a) * 5.6 * wide, 1.5 + Math.sin(T * .17) * .14, Math.cos(a) * 5.6 * wide); wantL.set(0, 1.05, 0); }
-    }
+    else { const a = Math.sin(T * .11) * .42; wantP.set(Math.sin(a) * 5.6 * wide, 1.5 + Math.sin(T * .17) * .14, Math.cos(a) * 5.6 * wide); wantL.set(0, 1.05, 0); }
     const f = cut ? 1 : 1 - Math.exp(-d * k); cut = false;
-    cam.position.lerp(wantP, f); look.lerp(wantL, f);
+    eyeAt.lerp(wantP, f); look.lerp(wantL, f); cam.position.copy(eyeAt);
+    swing(c && c.film, wide); if (c && c.film) return;
     if (jolt > 0) { const j = jolt * .07; cam.position.x += (Math.random() - .5) * j; cam.position.y += (Math.random() - .5) * j; }
     cam.lookAt(look);
   }
 
+  // Into a film and out of it: the camera goes round to where the film's own picture was taken, the room goes dark, and the
+  // lights turn with the camera and take the colour of the super, so that the film starts from the picture on the screen.
+  let dimmed = false;
+  function swing(F, wide) {
+    const cam = ctx.cam, w = F ? F.w : 0; if (!F && !dimmed) return; dimmed = !!F;
+    const a = F ? F.turn * w : 0, turn = (o, x, y, z) => o.position.set(Math.cos(a) * x + Math.sin(a) * z + (F ? F.x * w : 0), y, -Math.sin(a) * x + Math.cos(a) * z);
+    turn(night.key, 3.6, 7.6, 3.6); turn(rim.l, -5.2, 5.2, -4.6); turn(rim.r, 5.2, 5.2, -4.6); turn(night.fill, 0, 1.4, 4.2);
+    rim.l.color.setHex(0x3f80ff); rim.r.color.setHex(0xff4a38); if (F) { tint.setHex(GLOW[F.fx]); rim.l.color.lerp(tint, w); rim.r.color.lerp(tint, w); }
+    night.key.intensity = 230 * (1 - .35 * w); night.fill.intensity = 18 * (1 - .6 * w);
+    for (const n of ['dome', 'floor']) { night[n].visible = w > .01; night[n].material.opacity = Math.min(1, w * 1.06) * (n === 'floor' ? .97 : 1); }
+    for (const [m, c] of night.edges) m.color.copy(c).multiplyScalar(1 - w);
+    night.dim = w;
+    const fov = 30 + ((F ? 2 * Math.atan(Math.tan(F.fov * Math.PI / 360) * Math.min(1, (16 / 9) / cam.aspect)) * 180 / Math.PI : 30) - 30) * w; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    if (!F) return;
+    const x = eyeAt.x - F.x, yaw = Math.atan2(x, eyeAt.z), r = Math.hypot(x, eyeAt.z), mix = (p, q) => p + (q - p) * w, y = mix(yaw, F.yaw), q = mix(r, F.dist);
+    cam.position.set(F.x + Math.sin(y) * q, mix(eyeAt.y, F.h), Math.cos(y) * q); cam.lookAt(mix(look.x, F.x), mix(look.y, F.look), 0);
+  }
+
   const hooks = {
-    apart: .9, turn: TURN, gap: .1, fwd: .85, back: .3, reach: .45, ease: .2, hold: 4.4,   // fwd, back: the most a strike carries the striker at a result; reach, ease: while sparring
+    apart: .9, turn: TURN,
     init(c) { ctx = c; build(); },
     layout(w, h) {
       if (!composer) return;
@@ -562,55 +406,47 @@ export function createArena(canvas, opt = {}) {
       mirror.getRenderTarget().setSize(Math.round(w * pr), Math.round(h * pr));
       twinkle.scale.value = h * pr / (2 * Math.tan(ctx.cam.fov * Math.PI / 360));
     },
-    act, bend,
+    act,
+    mount(s, gltf) { s.gltf = gltf; homeOf(s.name, s.spec && s.spec.id); if (pair[s.name]) part(); meet(); },
+    unmount(s) { s.gltf = null; s.driven = false; if (E && s.model && s.model.userData.fight) E.dropBody(s.model.userData.fight); part(); },
     frame(T) {
       const wall = performance.now() / 1000, d = Math.min(.1, lastWall ? wall - lastWall : .016); lastWall = wall;
       flash = Math.max(0, flash - d * 3.2); jolt = Math.max(0, jolt - d * 2.4); bump = Math.max(0, bump - d * 1.6);
-      cheer = ko && ko.hero ? 1 : Math.max(0, cheer - d * .45);
+      cheer = K && K.hero ? 1 : Math.max(0, cheer - d * .45);
       // the hall is livelier the more there is at stake in the fight, and for a fighter who burns
-      buzz += ((sp.on && !ko && ready() ? .2 + .22 * stakes + .12 * Math.max(fx.l.heat, fx.r.heat) : .03) - buzz) * Math.min(1, d * 1.5);
+      buzz += ((sp.on && !K && ready() ? .2 + .22 * stakes + .12 * Math.max(fx.l.heat, fx.r.heat) : .03) - buzz) * Math.min(1, d * 1.5);
       direct(T, d);
       wear('l', d, wall); wear('r', d, wall);
       twinkle.time.value = wall; twinkle.boost.value = Math.min(.5, flash * .5 + cheer * .35);
-      crowdU.time.value = wall; crowdU.cheer.value = cheer; crowdU.bump.value = bump; crowdU.buzz.value = buzz; crowdU.flash.value = flash;
-      if (ko && ko.hero) crowdU.fans.value = ko.w === 'l' ? -1 : 1; else if (cheer <= 0) crowdU.fans.value = 0;
+      crowdU.flash.value = flash + cheer * .25; if (K && K.hero) mood.fans = K.w === 'l' ? -1 : 1; else if (cheer <= 0) mood.fans = 0;
+      people(d);
       bloom.strength = .5 + flash * .5; ctx.R.toneMappingExposure = 1.1 + flash * .25;
-      for (const b of beams) { const u = b.userData, a = wall * .23 + u.sway; tmp.set(u.to.x + Math.sin(a) * 1.3, 0, u.to.z + Math.cos(a * 1.3) * 1.1).sub(b.position).normalize(); b.quaternion.setFromUnitVectors(V(0, -1, 0), tmp); b.material.opacity = .08 + cheer * .06; }
-      for (const n of ['l', 'r']) rim[n].intensity = RIM * (ko && ko.hero && ko.w === n ? 2 : 1) + (enter && enter.name === n ? Math.max(0, 1 - (T - enter.t) / 1.6) * RIM * 3 : 0);
-      if (spark.visible) { const u = 1 - flash; spark.scale.setScalar((.25 + u * .9) * sparkK); spark.material.opacity = flash * .8; if (flash <= 0) spark.visible = false; }
+      for (const b of beams) { const u = b.userData, a = wall * .23 + u.sway; tmp.set(u.to.x + Math.sin(a) * 1.3, 0, u.to.z + Math.cos(a * 1.3) * 1.1).sub(b.position).normalize(); b.quaternion.setFromUnitVectors(V(0, -1, 0), tmp); b.material.opacity = (.07 + cheer * .02) * (1 - (night.dim || 0)); }
+      for (const n of ['l', 'r']) rim[n].intensity = RIM * (K && K.hero && K.w === n ? 2 : 1) + (enter && enter.name === n ? Math.max(0, 1 - (T - enter.t) / 1.6) * RIM * 3 : 0);
     },
     render() { composer.render(); },
     event(kind, d) {
-      const T = ctx.now(), S = ctx.slots;
-      if (kind === 'ko') {
-        // a result: whatever the two were doing ends here, and the knockout is played out where they stand
-        sp.ex = null; sp.force = ''; sp.chain = false;
-        for (const n of ['l', 'r']) { const b = body[n]; b.goal = S[n] ? S[n].shove || 0 : 0; b.back = 0; b.stun = 0; b.to = 0; b.fast = 0; b.slide = 0; b.walk = null; }
-        const mid = S.l && S.r ? (ctx.base(S.l) + ctx.base(S.r)) / 2 : 0;
-        ko = { t: T, w: d.w, l: d.l, hit: d.hit, len: d.len, until: d.until, cam: shots++ % 2 ? -1 : 1, hero: 0, there: d.there, mid };
-        enter = null; cut = true; bump = 1; tell('ko', { w: d.w, l: d.l });
-        if (!d.hit) { flash = .6; cheer = 1; }
-      } else if (kind === 'hit') {
-        flash = 1; jolt = 1; bump = 1;
-        if (ko) { bodyOf(ko.l, 1.42); spark.position.set(tmp.x + fwd(ko.l) * .2, Math.max(1, tmp.y), tmp.z + .25); spark.material.color.set(SUN).multiplyScalar(1.6); sparkK = 1; spark.visible = true; }
-        tell('hit', ko ? { w: ko.w, l: ko.l } : {});
-      } else if (kind === 'enter') {
-        Object.assign(body[d.name] || {}, mk());
-        if (d.id && said[d.name] !== d.id && T > 1 && !ko) { enter = { t: T, name: d.name }; sp.next = Math.max(sp.next, T + 2.6); }
-        said[d.name] = d.id;
-      }
+      const T = ctx.now();
+      if (kind === 'enter') { homeOf(d.name, d.id); if (d.id && said[d.name] !== d.id && T > 1 && !K) enter = { t: T, name: d.name }; said[d.name] = d.id; }
     },
     dispose() {
-      wallTex = null;
+      wallTex = null; if (film) film.end(true); sound.dispose(); E = null;
       for (const o of own) { ctx.scene.remove(o); o.traverse && o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
       if (mirror) mirror.dispose();
       if (composer) composer.dispose();
     }
   };
 
-  const stage = createStage(canvas, { mode: 'duel', arena: hooks, onLost: opt.onLost });
+  const stage = createStage(canvas, { mode: 'duel', arena: hooks, onLost: opt.onLost }), stage0 = { set: stage.set };
+  // who stands in a corner. While a knockout plays out, a new fighter waits for its end.
+  stage.set = (n, spec) => { const s = ctx.slots[n]; if (K && (spec ? spec.id : null) !== (s && s.spec ? s.spec.id : null)) { want[n] = spec; return; } delete want[n]; stage0.set(n, spec); };
+  // a result: w and l are the corners of the winner and the loser
+  stage.ko = w => { if (!K) decide(w); };
+  // a night that is over: the champion celebrates, last place goes down
+  stage.react = (n, kind) => { const f = pair[n]; if (f) { E.setState(f, kind === 'win' ? 'win' : 'ko'); if (kind === 'win') { cheer = 1; mood.fans = 0; } } };
   // spar(true): a match is on, and the two fight it out until the result comes in. spar(false): they stand in their corners.
-  stage.spar = on => { on = !!on; if (on && !sp.on) { sp.next = ctx.now() + 1.2; sp.cutAt = ctx.now() + rnd(6, 10); } sp.on = on; };
+  stage.spar = on => { on = !!on; if (on && !sp.on) sp.cutAt = ctx.now() + rnd(6, 10); sp.on = on; if (E && !K) E.game.quiet = !on; };
+  stage.sound = v => sound.set(v);
   // stakes(k): how much is at stake in the fight that is on, 0 to 1 (a tie-breaker, a nemesis, a streak on the line).
   stage.stakes = k => { stakes = Math.max(0, Math.min(1, +k || 0)); };
   return stage;

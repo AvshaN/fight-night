@@ -1,6 +1,6 @@
 // Offline cache for Fight Night Referee. Bump VERSION whenever the app files change.
-const VERSION = 'fnr-v12';
-const SHELL = ['./', './index.html', './config.js', './fighters/fighters.js', './recap.js', './fighter3d.js', './fx.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'fnr-v13';
+const SHELL = ['./', './index.html', './config.js', './fighters/fighters.js', './recap.js', './fighter3d.js', './fx.js', './vault.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

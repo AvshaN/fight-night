@@ -1,0 +1,139 @@
+{
+ "punch": [
+  "punch_1.m4a",
+  "punch_2.m4a",
+  "punch_3.m4a",
+  "punch_4.m4a"
+ ],
+ "kick": [
+  "kick_1.m4a",
+  "kick_2.m4a",
+  "kick_3.m4a",
+  "kick_4.m4a"
+ ],
+ "block": [
+  "block_1.m4a",
+  "block_2.m4a",
+  "block_3.m4a",
+  "block_4.m4a"
+ ],
+ "whoosh": [
+  "whoosh_1.m4a",
+  "whoosh_2.m4a",
+  "whoosh_3.m4a",
+  "whoosh_4.m4a"
+ ],
+ "fire": [
+  "fire_1.m4a",
+  "fire_2.m4a"
+ ],
+ "ko": [
+  "ko_1.m4a"
+ ],
+ "crowd": [
+  "crowd.m4a"
+ ],
+ "sp_avsha": [
+  "sp_avsha.m4a"
+ ],
+ "sp_kiko": [
+  "sp_kiko.m4a"
+ ],
+ "sp_idan": [
+  "sp_idan.m4a"
+ ],
+ "sp_tal": [
+  "sp_tal.m4a"
+ ],
+ "im_avsha": [
+  "im_avsha.m4a"
+ ],
+ "im_kiko": [
+  "im_kiko.m4a"
+ ],
+ "im_idan": [
+  "im_idan.m4a"
+ ],
+ "im_tal": [
+  "im_tal.m4a"
+ ],
+ "grab": [
+  "grab_1.m4a",
+  "grab_2.m4a"
+ ],
+ "parry": [
+  "parry.m4a"
+ ],
+ "vo_avsha": [
+  "vo_avsha_1.m4a",
+  "vo_avsha_2.m4a"
+ ],
+ "vo_kiko": [
+  "vo_kiko_1.m4a",
+  "vo_kiko_2.m4a"
+ ],
+ "vo_idan": [
+  "vo_idan_1.m4a"
+ ],
+ "vo_tal": [
+  "vo_tal_1.m4a",
+  "vo_tal_2.m4a"
+ ],
+ "hu_avsha": [
+  "hu_avsha_1.m4a",
+  "hu_avsha_2.m4a",
+  "hu_avsha_3.m4a",
+  "hu_avsha_4.m4a"
+ ],
+ "fa_avsha": [
+  "fa_avsha.m4a"
+ ],
+ "hu_kiko": [
+  "hu_kiko_1.m4a",
+  "hu_kiko_2.m4a",
+  "hu_kiko_3.m4a",
+  "hu_kiko_4.m4a"
+ ],
+ "fa_kiko": [
+  "fa_kiko.m4a"
+ ],
+ "hu_idan": [
+  "hu_idan_1.m4a",
+  "hu_idan_2.m4a",
+  "hu_idan_3.m4a",
+  "hu_idan_4.m4a",
+  "hu_idan_5.m4a"
+ ],
+ "fa_idan": [
+  "fa_idan.m4a"
+ ],
+ "hu_tal": [
+  "hu_tal_1.m4a",
+  "hu_tal_2.m4a",
+  "hu_tal_3.m4a",
+  "hu_tal_4.m4a",
+  "hu_tal_5.m4a"
+ ],
+ "fa_tal": [
+  "fa_tal.m4a"
+ ],
+ "perfect": [
+  "perfect.m4a"
+ ],
+ "su_avsha": [
+  "su_avsha.m4a"
+ ],
+ "su_kiko": [
+  "su_kiko.m4a"
+ ],
+ "su_idan": [
+  "su_idan.m4a"
+ ],
+ "su_tal": [
+  "su_tal.m4a"
+ ],
+ "cheer": [
+  "cheer_1.m4a",
+  "cheer_2.m4a"
+ ]
+}
