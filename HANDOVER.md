@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-15, version 5.2.1 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-16, version 5.3 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -64,7 +64,22 @@ The app files:
 
 ## Current state
 
-Version 5.2.1 (`fnr-v16` in `sw.js`, `APP_V='5.2.1'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner
+Version 5.3 (`fnr-v17`, `APP_V='5.3'`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It was built
+after the second fight night and brings:
+
+- the arena screen rebuilt around the numbers: a large table, a head-to-head table, and a panel with everything between the two who
+  fight, with the fight itself in a smaller window (see `SETUP.md`, "The arena screen");
+- a perfect for the one who lost the match (0 to 2 rounds), asked for and approved like the winner's;
+- **Yes, I lost** on the same side as **I lost**;
+- a night that was opened again by mistake is closed by the one who opened it, alone, while nothing was played since;
+- in `sw.js`: opening another file of the site by hand no longer puts that file in the place of the app.
+
+Two things on the crew's real data wait for this version, on the owner's own phone: the night the owner opened again by mistake closes by
+itself when the new version opens there (the owner's vote is already in), and Tal's perfect over Idan in that night's last match is
+asked for in its log (Table, Nights, Log, **Perfect** beside the match) and approved by two others. Nothing was written into the crew's
+data from here.
+
+Version 5.2.1 (`fnr-v16` in `sw.js`, `APP_V='5.2.1'` in `index.html`) was pushed to `main` on 2026-12-15 after the owner
 said "Yes, release it". The owner had reported that the game zooms in on Idan's and Tal's iPhones, while Kiko's Samsung is fine. Two thumbs
 that tap fast are a pinch or a double tap to an iPhone. The game now takes those touches away from the phone, and its picture
 fits the screen even when the page is zoomed (see `SETUP.md`, "No zoom"). The fight itself is unchanged, so 5.2 and 5.2.1 can
@@ -157,6 +172,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.3 | 2026-12-16 | The arena screen is about the numbers: large tables, head to head, and the two who fight compared. Perfects for the one who lost the match. "Yes, I lost" stands where "I lost" stood. Whoever opens a finished night again by mistake can close it alone. |
 | 5.2.1 | 2026-12-15 | The game no longer zooms in on iPhones. |
 | 5.2 | 2026-12-15 | Fights between two phones. |
 | 5.1 | 2026-12-15 | The fighting game, playable in the app against the computer. |
@@ -174,6 +190,11 @@ never pushed.
 
 ## Not confirmed yet
 
+- The 5.3 arena on the owner's own screen, read from the sofa, and through a real night. Checked in headless Chrome with made-up
+  nights at 1024 × 768 to 2560 × 1440 and ultra-wide, in English and Hebrew, with four and six fighters: 60 pictures a second at
+  1920 × 1200.
+- The 5.3 perfect of the loser and the closing of a reopened night on real phones. Checked with `tools/check-rules.mjs` and at
+  375 × 812 with every fighter on a phone of their own imitated.
 - The 5.0 arena at full speed on the real screen. Checked in the preview with a hand-stepped clock: a demo night of seven
   matches, every change of fighters, a film at each result, the belt, the skirt, the bruises and the fire on the new
   bodies. A picture took 2.7 ms at 1440 × 810 on the owner's PC. Nobody has heard its sounds, and a night with real phones
@@ -266,7 +287,9 @@ Do not change these without asking the owner:
   start nights just to see what happens."
 - **Results.** The line does not move until the loser approves the loss. "I lost" from the loser's own phone counts
   at once. Any other report waits for the loser, or goes to a jury vote if the loser disputes it.
-- **Ending a night.** Ending needs two checked-in fighters ("2 at least"). Every phone then shows a sign-off with the
+- **Ending a night.** Ending needs two checked-in fighters ("2 at least"). One exception from 5.3: the owner opened a finished night
+  again by mistake after the others had left (2026-12-16, "please end the night"), so whoever opens one again can close it
+  alone while nothing was played since. Every phone then shows a sign-off with the
   final score, and the champion picks the shame gear for last place there.
 - **Fight screen.** It must make it obvious where to declare a win or a loss, while keeping the surrounding information
   one tap away.
@@ -293,6 +316,10 @@ Do not change these without asking the owner:
   also go on the last finished night until the next one starts; older nights stay as they were.
   Then: "I don't want them to start marking perfects, from now on clicking on perfect requires 2 other players to
   approve, like when voting to change a match's result". With fewer than two other fighters in, all of them approve.
+  On 2026-12-16: "on the last match idan defeated tal but tal won the 2nd round perfect, there was no option to register a perfect
+  for the overall loser, only the winner". From 5.3 both can have one, with the same approvals.
+- **Where "I lost" stands** (2026-12-16, the crew): "the button "i lost" is on the right side but the request to confirm switches to
+  the left which is confusing". Both stand on the same side.
 - **Whose phone.** Once every fighter has their own profile, the cards of the other fighters do not offer "This is
   me" any more ("which isn't necessary now that each have his correct profile"). Changing whose phone it is lives
   in the menu.
@@ -343,6 +370,11 @@ Do not change these without asking the owner:
     more for each fighter, and the sparring code. The fire and the bruises were recommended first, and the owner
     said "yes, do it": they are on the phones from 4.5. Sparring on the phones and the ribbons there were not
     asked for and are not built.
+  - On 2026-12-16, after a night with it: "the tables should be larger, especially the numbers, reduce the models size if needed, coz we
+    need another table of wins/loses of each player vs each other player, as in the app, also when a match begins, another table shows
+    of the opponents tonight's stats vs each other, all time stats and any other data worthy to present, nemesis, perfects", and
+    "basically the arena screen appeal will be more about clear and well presented data and less about the models fighting although
+    i'd like to keep that". That is the 5.3 layout.
 - **The fighting game** (the owner, 2026-12-15): "I want to implement the new models in the app and arena screen, and
   whatever else is importable and can improve the existing, new animations, new backgrounds, the arena screen can actually
   "play" the game instead of the current more limited setup". That is 5.0. The result still comes only from the phones.

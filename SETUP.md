@@ -79,7 +79,8 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
 
 **Perfect rounds** (from version 4.6) are asked for from any fighter's phone, in one of three places:
 
-- under the last result on the Fight tab: **Perfect rounds for** the winner, 0 to 3, one tap;
+- under the last result on the Fight tab: **Perfect rounds for** the winner, 0 to 3, and (from version 5.3) for the one
+  who lost the match, 0 to 2, one tap;
 - in the **Match log** on Ringside (Details on the last result leads there): **Perfect** beside any result of
   tonight;
 - in the log of the **last finished night** (Table, Nights, Log), until the next night starts: for a perfect nobody
@@ -93,12 +94,16 @@ Two rejections out of three end it, and the fighter who asked can take it back. 
 announced and every table counts it.
 
 In the log these are three events: `perfask` (with the voters, the checked-in fighters other than the one asking),
-`pvote` and `pcancel`; `fold()` works them out next to the contests. The older `perf` event (the perfect set at once)
+`pvote` and `pcancel`; `fold()` works them out next to the contests. A perfect of the one who lost the match is asked for
+with `lperfask`, an event of its own: a phone with an older version passes over it, where it would have given a
+`perfask` to the winner. In a match of `fold()`, `pf` are the winner's perfect rounds and `lf` the loser's. The older `perf` event (the perfect set at once)
 still counts on nights from before 4.7 (`v` below 5), but only when it was written before 4.7 came out
 (`PERF_VOTES` in `fold1()`), so an older version of the app can no longer set a perfect at once. Nights from 4.7 on
 carry `v:5`. Older nights than the last one cannot be changed from the app (`perfOpen()` in `index.html`).
 
-A night nobody ended closes itself after five quiet hours (it can be reopened from Ringside for 12 hours).
+A night nobody ended closes itself after five quiet hours (it can be reopened from Ringside for 12 hours). A night that was
+opened again by mistake is closed by the fighter who opened it, alone, as long as nothing was played since (`s.re` in
+`fold1()`, from version 5.3). It then ends at the time it had really ended.
 
 ### The arena screen (from version 4.5)
 
@@ -117,8 +122,20 @@ shows. Results are still declared on the phones, and the night rules are untouch
   - Add `-Live` to make the shortcut open the published app instead. Use this on fight night.
   - The window keeps its own data (in `%LOCALAPPDATA%\FightNightArena`), apart from the everyday browser, so the
     crew code is asked for once, the first time, and once more after switching between the two kinds.
-- **What it shows.** The two fighters in a ring with a crowd around it; their names, tonight's records and
-  streaks; the match number; who is up next; tonight's table; the last result. While a match is on the two spar:
+- **The layout** (from version 5.3: the numbers come first, the fight has a window of its own). Everything is measured in
+  `em`, and 1em follows the window (`.arena` in `index.html`), so it fills a PC screen and a TV alike.
+  - *Top left, the fight*: the ring, with the two names, tonight's records, streaks and the match number over it.
+  - *Bottom left, this match* (`tapeHtml()`): it comes in row by row when a new pair steps in, and stays. Between the two
+    tonight and all time, their perfects on each other, win % of all time, each one's nemesis (red when it is the other
+    one), the chance to win by rating, and who won the last six meetings. The better number of a pair is bright. Its title
+    says what is at stake, and after the result what it changed. After a night it is **The night in short**; with no night
+    on, the crew's records.
+  - *Top right, the table* (`arTableHtml()`): tonight's, or of all time when no night is on. A number that changes lights up.
+  - *Bottom right, head to head* (`arH2hHtml()`): the row's fighter against the column's, all time large and tonight in
+    yellow under it. The fight that is on has a yellow frame, and the one who leads a pair is bright.
+  - *The strip below*: who is up next, and the last result.
+  - With more than four fighters the two tables get smaller (`arSize()`).
+- **The fight in it.** While a match is on the two spar:
   they move about and trade punches and kicks, which land, are blocked or are dodged, sometimes two or three in a
   row. It is only a show: what happens there is random and decides nothing. A result plays, from wherever they
   stand, as a close shot of the strike in slow motion, "K.O.", the fall, and then the winner from below with the
@@ -135,7 +152,7 @@ shows. Results are still declared on the phones, and the night rules are untouch
     the body as well. They show on bare skin only (hair, glasses, clothes and gloves stay clean), they stay on the
     same patch of skin however the fighter moves, and nothing is stuck on: no plaster and no bandage. Each fighter
     is always marked on the same side.
-  - *Ribbons.* When two step in, a ribbon says what is at stake: **For the lead** or **Tie-breaker** (they are
+  - *What is at stake.* When two step in, the title over their numbers says it (a ribbon over the ring before 5.3): **For the lead** or **Tie-breaker** (they are
     level on wins and losses), **Nemesis** (the all-time record between them, from the card), **On fire** (three
     wins in a row or more), **Due a win** (three losses in a row or more), **Decider**, **Rematch**. After the
     result: **Streak broken**, **Nemesis beaten**, **At last** (a losing streak ended), **New leader**,
@@ -181,7 +198,7 @@ shows. Results are still declared on the phones, and the night rules are untouch
     in their own texture, decides for every point of the mesh whether it has that colour, and smooths that over
     the surface (the `fxBareAt` attribute), so that a light strand of hair or a tan sleeve is not skin. A body
     mark that lands on cloth is not shown at all.
-  - The ribbons are `taleBefore()` and `taleAfter()` in `index.html`; their texts are the `tale…` strings.
+  - What is at stake and what a result changed are `taleBefore()` and `taleAfter()` in `index.html`; their texts are the `tale…` strings.
 - **The arena's fighters.** The arena loads `fighters/hq/<name>.glb` (`hq` in `fighters.js`), 1.8 to 2.3 MB each, with
   2048-pixel textures and every clip the game uses. A phone loads them only when somebody plays the game. `tools/game-fighters.ps1` builds both kinds
   from the private folder (Blender, then `build-fighter.mjs`) and holds the recipe: which Mixamo move is which clip. It
@@ -247,10 +264,10 @@ the match card is dropped meanwhile, so a phone never draws both.
   in. If someone in a corner is not there, anyone can sit them out.
 - **Results need the loser.** **I lost** from the loser's own phone counts at once. Any other report waits, and the
   two fighters stay on screen, until the loser taps **Yes, I lost** or **No, that's wrong** (which opens a jury
-  vote). Whoever reported it can take it back. If the loser's phone is dead, another checked-in fighter (not the
+  vote). **Yes, I lost** stands on the same side as **I lost**. Whoever reported it can take it back. If the loser's phone is dead, another checked-in fighter (not the
   winner) can confirm after 30 seconds.
-- **Ending takes two.** Two checked-in fighters have to ask (one is enough while nothing was played, or when only
-  one fighter is checked in). A new result or **Keep playing** cancels the request.
+- **Ending takes two.** Two checked-in fighters have to ask (one is enough while nothing was played, when only
+  one fighter is checked in, or for the one who opened a finished night again and nothing was played since). A new result or **Keep playing** cancels the request.
 - **Sign-off.** When the night ends, every phone shows the final score: champion, belt, trophy, table and last
   place. The champion picks the shame gear there, and the sign-off comes up once more on every phone when they do.
 - **Sitting out.** A fighter who sits out keeps their place in the night and is skipped; **Back in** puts them at

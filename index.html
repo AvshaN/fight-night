@@ -369,6 +369,8 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .hub .more{display:grid;gap:10px}
 .hub .pf{gap:6px 10px}
 .hub .pf .seg button{min-width:42px}
+.hub-row.pf+.hub-row.pf{margin-top:8px}
+.hub-row.pf .lbl2{min-width:152px}
 .hubx{display:flex;gap:6px;margin-inline-start:auto}
 .roster li{flex-wrap:wrap}
 .roster li>span.rb{flex:none;display:flex;gap:6px;justify-content:flex-end;margin-inline-start:auto}
@@ -398,61 +400,123 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .call .strip .end{margin-inline-start:auto}
 .call .mini .av{margin-inline-end:6px}
 .so-notes li span{flex:1 1 auto}
-/* The arena screen (a big screen next to the game): the 3D room fills the window and the scoreboard lies over it.
+/* The arena screen (a big screen next to the game): the numbers of the night, large enough to read from the sofa, and the
+   fight in a window of its own. Left: the fight, and under it the two who fight, side by side. Right: the table and who
+   beat whom. Everything is measured in em, and 1em follows the window, so it fills a PC screen and a TV alike.
    Display only: results are still declared on the phones. Left is blue and right is red in both languages, as on the TV. */
-.arena{position:fixed;inset:0;z-index:12;background:#04050a;color:#fff;overflow:hidden;font-size:clamp(11px,1.1vw,30px);line-height:1.2;user-select:none}
+.arena{--pn:#12141c;--ln:rgba(255,255,255,.1);--dim:#a6abb8;position:fixed;inset:0;z-index:12;background:#07080d;color:#fff;overflow:hidden;font-size:clamp(8px,min(1.04vw,1.75vh),44px);line-height:1.2;user-select:none;direction:ltr;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(42em,1fr);grid-template-rows:minmax(0,1fr) auto;gap:1em;padding:1em}
 .arena.idle{cursor:none}
-.arena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .arena .tg{margin:0;font-size:.62em}
 .arena .av{width:1.9em;height:1.9em;font-size:.85em;box-shadow:0 0 0 .12em var(--c)}
-.ar-top{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:1.5em;direction:ltr;padding:1.3em 1.8em 3.2em;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0))}
-.ar-plate{display:flex;flex-direction:column;gap:.45em;align-items:flex-start}
+.ar-col{display:grid;gap:1em;min-height:0}
+.ar-main{grid-template-rows:minmax(0,1fr) auto}
+.ar-side{grid-template-rows:auto minmax(0,1fr)}
+.ar-ring{position:relative;overflow:hidden;border-radius:.8em;background:#04050a}
+.ar-ring canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ar-top{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:1em;padding:1em 1.2em 2.4em;background:linear-gradient(rgba(4,5,10,.88),rgba(4,5,10,0))}
+.ar-plate{display:flex;flex-direction:column;gap:.4em;align-items:flex-start}
 .ar-plate.red{align-items:flex-end}
-.ar-plate .nm{display:flex;align-items:center;gap:.22em;font:400 5em/1 var(--disp);text-transform:uppercase;text-shadow:0 .04em .22em rgba(0,0,0,.8)}
+.ar-plate .nm{display:flex;align-items:center;gap:.22em;max-width:100%;font:400 3.7em/1.05 var(--disp);text-transform:uppercase;text-shadow:0 .04em .22em rgba(0,0,0,.8)}
+.ar-plate .nm>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ar-plate.red .nm{flex-direction:row-reverse}
-.ar-plate .nm .e{font-size:.42em;opacity:.6}
-.ar-plate .bar{height:.42em;width:24em;max-width:100%;border-radius:.12em;background:linear-gradient(90deg,#3f80ff,rgba(63,128,255,0));box-shadow:0 0 1.4em var(--blue)}
-.ar-plate.red .bar{background:linear-gradient(270deg,#ff4a38,rgba(255,74,56,0));box-shadow:0 0 1.4em var(--red)}
-.ar-plate .ln{display:flex;align-items:center;gap:.7em;min-height:1.6em;font-size:1.3em;font-weight:600;text-shadow:0 .05em .3em #000}
+.ar-plate .nm .e{font-size:.5em;opacity:.6}
+.ar-plate .bar{height:.36em;width:17em;max-width:100%;border-radius:.12em;background:linear-gradient(90deg,#3f80ff,rgba(63,128,255,0))}
+.ar-plate.red .bar{background:linear-gradient(270deg,#ff4a38,rgba(255,74,56,0))}
+.ar-plate .ln{display:flex;align-items:center;gap:.6em;min-height:1.5em;font-size:1.6em;font-weight:700;text-shadow:0 .05em .3em #000}
 .ar-plate.red .ln{flex-direction:row-reverse}
-.ar-plate .streak{font-size:.82em;padding:.18em .7em}
-.ar-mid{text-align:center;padding-top:.5em;text-shadow:0 .05em .3em #000}
-.ar-mid b{display:block;font:400 2.4em/1 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
-.ar-mid small{display:block;margin-top:.5em;font-size:1em;font-weight:500;opacity:.85}
-.ar-mid .pend{display:inline-block;margin-top:.8em;padding:.35em 1em;border-radius:99em;background:var(--sun);color:#221a00;font-weight:700;font-size:1.15em;text-shadow:none;animation:arPulse 1.4s ease-in-out infinite}
-.ar-panel{position:absolute;bottom:1.6em;width:19em;padding:.9em 1.1em 1em;border-radius:.7em;background:rgba(8,9,14,.66);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px)}
-#arQueue{left:1.8em}
-#arTable{right:1.8em}
-.ar-panel h4{margin:0 0 .6em;font:400 1.2em/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--sun)}
-.ar-panel ol{list-style:none;margin:0;padding:0;display:grid;gap:.5em}
-.ar-panel li{display:flex;align-items:center;gap:.6em;font-size:1.2em;font-weight:600}
-.ar-panel li .pos{width:1.1em;font-weight:700;opacity:.55;text-align:center}
-.ar-panel li .tg{font-size:.8em}
-.ar-panel li b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
-.ar-panel li.top{color:var(--sun)}
-.ar-last{position:absolute;left:50%;bottom:1.6em;transform:translateX(-50%);width:max-content;max-width:calc(100% - 46em);padding:.6em 1.3em;border-radius:.7em;text-align:center;background:rgba(8,9,14,.66);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px)}
-.ar-last h4{margin:0 0 .3em;font:400 .95em/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--sun)}
-.ar-last p{margin:0;font-size:1.25em;font-weight:700}
-.ar-last small{display:block;margin-top:.2em;font-size:1em;font-weight:500;opacity:.8}
-.ar-call{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:.4em;pointer-events:none;text-align:center;text-transform:uppercase}
-.ar-call.ko{place-items:end center;align-content:end;padding-bottom:13vh}
-.ar-call b{font:400 11em/1 var(--disp);letter-spacing:.02em;color:var(--sun);text-shadow:.03em .03em 0 var(--red),0 0 .35em rgba(255,210,74,.6);transform:rotate(-4deg);animation:arSlam .32s cubic-bezier(.2,1.5,.4,1) both,arGone .35s 1.5s ease-in forwards}
-.ar-call.win{place-items:end center;align-content:end;padding-bottom:5vh}
-.ar-call.win b{font-size:7.5em;color:#fff;transform:none;text-shadow:0 0 .3em var(--k),0 .04em .2em #000;animation:arRise .5s ease-out both}
-.arena.calling .ar-last{visibility:hidden}
-.ar-call.win span{font:400 2.4em/1 var(--disp);letter-spacing:.06em;color:var(--sun);text-shadow:0 .05em .3em #000;animation:arRise .5s .12s ease-out both}
-.ar-tale{position:absolute;left:50%;top:17%;transform:translateX(-50%) skewX(-8deg);display:flex;align-items:baseline;gap:1em;max-width:88%;padding:.5em 2.4em;white-space:nowrap;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,14,0),rgba(8,9,14,.88) 14%,rgba(8,9,14,.88) 86%,rgba(8,9,14,0));border-block:.14em solid var(--tk,var(--sun));animation:arTale .45s cubic-bezier(.2,1.3,.4,1) both}
+.ar-plate .streak{text-shadow:none;font-size:.75em;padding:.18em .7em}
+.ar-mid{text-align:center;padding-top:.3em;text-shadow:0 .05em .3em #000}
+.ar-mid b{display:block;font:400 2.3em/1 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
+.ar-mid small{display:block;margin-top:.4em;font-size:1.05em;font-weight:500;opacity:.85}
+.ar-mid .pend{position:absolute;left:50%;top:7em;transform:translateX(-50%);white-space:nowrap;padding:.35em 1em;border-radius:99em;background:var(--sun);color:#221a00;font-weight:700;font-size:1.3em;text-shadow:none;animation:arPulse 1.4s ease-in-out infinite}
+.ar-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:.9em 1.2em 1em;border-radius:.8em;background:var(--pn);border:1px solid var(--ln)}
+:root[dir=rtl] .ar-panel,:root[dir=rtl] .ar-foot{direction:rtl}
+.ar-panel h4{flex:none;display:flex;align-items:baseline;gap:.7em;margin:0 0 .35em;font:400 1.75em/1.1 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
+.ar-panel h4 small{margin-inline-start:auto;font:600 .62em/1.2 Barlow,Heebo,sans-serif;letter-spacing:0;text-transform:none;color:var(--dim)}
+.ar-panel h4 small b{color:var(--sun)}
+.ar-t{flex:1 1 auto;width:100%;height:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.ar-t th,.ar-t td{padding:0 .3em;text-align:center;white-space:nowrap;border:0;border-top:1px solid var(--ln);background:none;color:inherit}
+.ar-t tr:first-child th{border-top:0;height:1.4em;padding-bottom:.15em;font:600 1.3em/1.15 Barlow,Heebo,sans-serif;text-transform:none;letter-spacing:0;color:var(--dim)}
+.ar-t .who{width:34%;text-align:start}
+.ar-t .who>div{display:flex;align-items:center;gap:.5em;font:400 2.3em/1.1 var(--disp);text-transform:uppercase}
+.ar-t .who>div>span:not(.av):not(.tg){overflow:hidden;text-overflow:ellipsis}
+.ar-t .who .av{width:1.5em;height:1.5em;font-size:.82em}
+.ar-t .pos{width:1.4em;font:400 1.7em/1 var(--disp);color:var(--dim)}
+.ar-t .num{font:400 3.6em/1.16 var(--disp)}
+.ar-t .sm{font:400 2.4em/1 var(--disp)}
+.ar-t .zero{color:#6d7280}
+.ar-t tr.ld .who,.ar-t tr.ld .pos{color:var(--sun)}
+.ar-t .bump{animation:arBump 2.6s ease-out}
+.ar-h2h .who{width:27%}
+.ar-h2h .who>div{font-size:1.9em}
+.ar-h2h th .cn{display:block;font:400 1.4em/1.15 var(--disp);text-transform:uppercase;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.ar-h2h td.cell{border-inline-start:1px solid var(--ln);color:var(--dim)}
+.ar-h2h td.cell b{display:block;font:400 2.75em/1.1 var(--disp)}
+.ar-h2h td.cell i{display:block;font:700 1.55em/1.1 Barlow,Heebo,sans-serif;color:var(--sun)}
+.ar-h2h td.won{color:#fff;background:rgba(255,210,74,.13)}
+.ar-h2h td.cur{box-shadow:inset 0 0 0 .18em var(--sun)}
+.ar-h2h td.self{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 .35em,transparent .35em .8em)}
+.ar-tape h4{--tk:var(--sun);color:var(--tk)}
+.ar-tape.fire h4{--tk:#ff9a3c}
+.ar-tape.ice h4{--tk:#7fd0ff}
+.ar-tape.blood h4{--tk:#ff7a6a}
+.ar-tape h4 small{margin-inline-start:0;font-size:.78em;color:#fff}
+.ar-vs{display:grid;gap:0;margin:0;direction:ltr}
+.ar-vs>div{display:grid;grid-template-columns:minmax(0,1fr) 17em minmax(0,1fr);align-items:center;min-height:2.7em;border-top:1px solid var(--ln)}
+.ar-vs dt{text-align:center;font-size:1.4em;font-weight:600;color:var(--dim);direction:ltr}
+:root[dir=rtl] .ar-vs dt{direction:rtl}
+.ar-vs>div{font-size:1em}.ar-vs dt{grid-column:2;grid-row:1}
+.ar-vs dd{margin:0;text-align:center;font:400 2em/1.1 var(--disp);font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.ar-vs dd.hi,.ar-vs .names dd{color:#fff}
+.ar-vs dd.hi::after{content:"";display:inline-block;width:.34em;height:.34em;margin-inline-start:.32em;border-radius:50%;vertical-align:middle;background:var(--k)}
+.ar-vs dd:first-of-type{grid-column:1}
+.ar-vs dd:last-of-type{grid-column:3}
+.ar-vs .lead dt{color:#fff}
+.ar-vs .lead dd{font-size:3.3em;line-height:1.16}
+.ar-vs .wide dt{grid-column:1}
+.ar-vs .wide dd{grid-column:2/4;overflow:visible}
+.ar-odds{display:flex;gap:.12em;height:1.5em;border-radius:.2em;overflow:hidden;font-size:1em}
+.ar-odds span{display:flex;align-items:center;padding:0 .5em;background:#1d58cf;color:#fff}
+.ar-odds span+span{justify-content:flex-end;background:#d42a1f}
+.ar-run{display:inline-flex;gap:.35em;vertical-align:middle}
+.ar-run i{display:grid;place-items:center;min-width:1.45em;height:1.45em;padding:0 .25em;border-radius:.2em;font:400 .85em/1 var(--disp);font-style:normal;color:#fff;background:#1d58cf}
+.ar-run i.r{background:#d42a1f}
+.ar-run i:last-child{box-shadow:0 0 0 .12em #fff}
+.ar-tape.fresh{animation:arGlow 2.4s ease-out}
+.ar-tape.fresh .ar-vs>div{animation:arIn .5s calc(.12s*var(--i)) cubic-bezier(.2,1,.4,1) both}
+.ar-tiles{display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin:.3em 0 0;padding:0;list-style:none}
+.ar-tiles li{padding:.7em .9em;border-radius:.5em;background:rgba(255,255,255,.05)}
+.ar-tiles span{display:block;font-size:1.15em;font-weight:600;color:var(--dim)}
+.ar-tiles b{display:block;margin-top:.15em;font:400 1.85em/1.15 var(--disp);overflow-wrap:anywhere}
+.ar-foot{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1em}
+.ar-foot section{display:flex;align-items:center;gap:1.1em;min-height:4.2em;padding:.4em 1.2em;border-radius:.8em;background:var(--pn);border:1px solid var(--ln);white-space:nowrap;overflow:hidden}
+.ar-foot h4{flex:none;margin:0;font:400 1.5em/1 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
+.ar-foot ol{display:flex;gap:1.6em;margin:0;padding:0;list-style:none}
+.ar-foot li{display:flex;align-items:center;gap:.45em;font:400 2em/1 var(--disp);text-transform:uppercase}
+.ar-foot li .pos{color:var(--dim)}
+.ar-foot li .av{width:1.5em;height:1.5em;font-size:.8em}
+.ar-foot p{flex:0 1 auto;margin:0;font-size:1.75em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.ar-foot small{flex:0 1.6 auto;font-size:1.25em;font-weight:500;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.ar-call{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:.3em;pointer-events:none;text-align:center;text-transform:uppercase}
+.ar-call.ko{place-items:end center;align-content:end;padding-bottom:3em}
+.ar-call b{font:400 8em/1 var(--disp);letter-spacing:.02em;color:var(--sun);text-shadow:.03em .03em 0 var(--red),0 0 .35em rgba(255,210,74,.6);transform:rotate(-4deg);animation:arSlam .32s cubic-bezier(.2,1.5,.4,1) both,arGone .35s 1.5s ease-in forwards}
+.ar-call.win{place-items:end center;align-content:end;padding-bottom:1.2em}
+.ar-call.win b{font-size:5em;color:#fff;transform:none;text-shadow:0 0 .3em var(--k),0 .04em .2em #000;animation:arRise .5s ease-out both}
+.ar-call.win span{font:400 1.9em/1 var(--disp);letter-spacing:.06em;color:var(--sun);text-shadow:0 .05em .3em #000;animation:arRise .5s .12s ease-out both}
+.ar-tale{position:absolute;left:50%;top:8.2em;transform:translateX(-50%) skewX(-8deg);display:flex;align-items:baseline;gap:.9em;width:max-content;max-width:96%;padding:.45em 2em;white-space:nowrap;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,14,0),rgba(8,9,14,.88) 14%,rgba(8,9,14,.88) 86%,rgba(8,9,14,0));border-block:.14em solid var(--tk,var(--sun));animation:arTale .45s cubic-bezier(.2,1.3,.4,1) both}
 .ar-tale>*{transform:skewX(8deg)}
-.ar-tale b{font:400 2.5em/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--tk,var(--sun));text-shadow:0 0 .45em var(--tk,var(--sun))}
-.ar-tale span{font-size:1.45em;font-weight:600;text-shadow:0 .05em .3em #000}
+.ar-tale b{font:400 2em/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--tk,var(--sun))}
+.ar-tale span{font-size:1.4em;font-weight:600;text-shadow:0 .05em .3em #000}
 .ar-tale.fire{--tk:#ff8a1f}
 .ar-tale.ice{--tk:#7fd0ff}
 .ar-tale.blood{--tk:#ff5a48}
 .ar-tale.out{animation:arGone .4s ease-in forwards}
-.ar-plate .streak.hot{background:linear-gradient(90deg,#ff5a1f,#ffb21f);color:#1c0d00;box-shadow:0 0 1.2em rgba(255,120,30,.85);animation:arPulse 1s ease-in-out infinite}
-.ar-panel .fn{margin:.7em 0 0;font-size:.85em;font-weight:500;opacity:.7}
+.ar-plate .streak.hot{background:linear-gradient(90deg,#ff5a1f,#ffb21f);color:#1c0d00;animation:arPulse 1s ease-in-out infinite}
+@keyframes arBump{0%,45%{color:#221a00;background:var(--sun)}}
+@keyframes arGlow{0%,40%{border-color:var(--sun);box-shadow:0 0 0 .15em var(--sun)}}
+@keyframes arIn{from{transform:translateY(.8em);opacity:0}}
 @keyframes arTale{from{transform:translateX(-50%) skewX(-8deg) scaleX(.2);opacity:0}}
-.ar-bar{position:absolute;top:.8em;left:50%;transform:translateX(-50%);display:flex;gap:.6em;transition:opacity .3s}
+.ar-bar{position:absolute;bottom:1em;left:50%;transform:translateX(-50%);display:flex;gap:.6em;transition:opacity .3s}
 .arena.idle .ar-bar{opacity:0;pointer-events:none}
 .ar-bar button{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:6px 14px;font:600 14px/1.2 Barlow,Heebo,sans-serif;cursor:pointer}
 .ar-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0}
@@ -463,7 +527,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 @keyframes arGone{to{opacity:0}}
 @keyframes arPulse{50%{opacity:.6}}
 body.arena-on .app{visibility:hidden}
-body.arena-on .bubble{top:auto;bottom:22vh;max-width:min(60vw,1100px);font-size:clamp(16px,1.5vw,34px);padding:.6em 1em;border-radius:.6em}
+body.arena-on .bubble{top:auto;bottom:60vh;left:27vw;max-width:46vw;border:.12em solid var(--sun);font-size:clamp(16px,1.5vw,34px);padding:.6em 1em;border-radius:.6em}
 body.arena-on .bubble q{font-size:1.25em}
 body.arena-on .bubble .stamp{font-size:1.2em}
 body.arena-on .bubble .stamp.big{font-size:1.8em}
@@ -616,18 +680,25 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 <div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="toastUndo" data-t="undo"></button></div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="arena idle" id="arena" hidden>
-  <canvas id="arenaCv" aria-hidden="true"></canvas>
-  <div class="ar-load" id="arLoad" data-t="arLoad"></div>
-  <div class="ar-top">
-    <div class="ar-plate blue" id="arL"><div class="nm"></div><div class="bar"></div><div class="ln"><span class="rc"></span><span class="streak" hidden></span></div></div>
-    <div class="ar-mid"><b id="arMid"></b><small id="arSub"></small><span class="pend" id="arPend" hidden></span></div>
-    <div class="ar-plate red" id="arR"><div class="nm"></div><div class="bar"></div><div class="ln"><span class="rc"></span><span class="streak" hidden></span></div></div>
+  <div class="ar-col ar-main">
+    <div class="ar-ring">
+      <canvas id="arenaCv" aria-hidden="true"></canvas>
+      <div class="ar-load" id="arLoad" data-t="arLoad"></div>
+      <div class="ar-top">
+        <div class="ar-plate blue" id="arL"><div class="nm"></div><div class="bar"></div><div class="ln"><span class="rc"></span><span class="streak" hidden></span></div></div>
+        <div class="ar-mid"><b id="arMid"></b><small id="arSub"></small><span class="pend" id="arPend" hidden></span></div>
+        <div class="ar-plate red" id="arR"><div class="nm"></div><div class="bar"></div><div class="ln"><span class="rc"></span><span class="streak" hidden></span></div></div>
+      </div>
+      <div class="ar-call" id="arCall" role="status" hidden></div>
+      <div class="ar-tale" id="arTale" role="status" hidden></div>
+    </div>
+    <section class="ar-panel ar-tape" id="arTape" hidden></section>
   </div>
-  <section class="ar-panel" id="arQueue" hidden></section>
-  <section class="ar-panel" id="arTable" hidden></section>
-  <div class="ar-last" id="arLast" hidden></div>
-  <div class="ar-call" id="arCall" role="status" hidden></div>
-  <div class="ar-tale" id="arTale" role="status" hidden></div>
+  <div class="ar-col ar-side">
+    <section class="ar-panel" id="arTable" hidden></section>
+    <section class="ar-panel" id="arH2h" hidden></section>
+  </div>
+  <div class="ar-foot" id="arFoot" hidden></div>
   <div class="ar-bar"><button type="button" id="arDemoBtn" hidden></button><button type="button" id="arSnd"></button><button type="button" id="arFull" data-t="arFull"></button><button type="button" id="arExit" data-t="close"></button></div>
 </div>
 <input type="file" id="photoInput" accept="image/*" hidden>
@@ -636,7 +707,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.2.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.3',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -693,7 +764,7 @@ en:{
   vYes:'Overturn',vNo:'Stands',sYes:'Overturn',sNo:'Stands',notVoted:'Not voted',withdraw:'Withdraw contest',contestStamp:'Contest',
   waitingTwo:'Waiting for two players.',
   beat:(w,l)=>`${w} beat ${l}`,overturned:'overturned by the jury',reportedBy:p=>'reported by '+p,confirmedOk:l=>`✓ ${l} confirmed`,waitConfirm:l=>`Waiting for ${l} to confirm`,cRejected:s=>'contest rejected '+s,juryVote:s=>'jury vote '+s,
-  perfFor:w=>'Perfect rounds for '+w,perfAria:'Perfect rounds',perfect:'Perfect',perfEarlier:'Perfect in an earlier match?',perfHint:'Missed a perfect? Tap Perfect beside the match.',perfLate:'This night is over. The request goes into its log with your name and the time, and every table counts the perfect once it is approved.',perfBack:'Back to the log',tPerfClosed:"Perfects go on tonight's matches, or on the last night's until the next night starts.",nLate:'after the night ended',perfAskStamp:'Perfect?',perfAskLine:(p,k,w,l,m)=>(p?`<b>${p}</b> asks: `:'')+(k?`${k>1?k+' perfect rounds':'a perfect'} for <b>${w}</b> over ${l}, match ${m}.`:`no perfect for <b>${w}</b> over ${l}, match ${m}.`),perfAskNote:(need,n,y)=>`It counts once ${need} of ${n} approve. Approved so far: ${y}.`,pYes:'Approve',pNo:'Reject',pYesS:'approves',pNoS:'rejects',perfTakeBack:'Take the request back',perfNeed:k=>k===1?'It counts once one other fighter approves.':`It counts once ${k} other fighters approve.`,tPerfAsked:k=>k===1?'Asked. It counts once one other fighter approves.':`Asked. It counts once ${k} other fighters approve.`,tPerfWaiting:'A perfect for this match is already waiting for approval.',tPerfSame:'It is already marked like that.',tPVoteIn:y=>y?'Vote in: approve.':'Vote in: reject.',tPerfTakenBack:'Request taken back.',tAskClosed:'Voting on that perfect is closed.',sayPerfAsk:(w,l)=>`Perfect for ${w} over ${l}? Vote now.`,lPerfAsk:(p,m,k)=>`${p?p+' asked for':'Asked for'} ${k} perfect round${k===1?'':'s'} on match ${m}`,lPVote:(p,y,m)=>`${p} ${y?'approved':'rejected'} the perfect on match ${m}`,lPCancel:m=>`The perfect request on match ${m} was taken back`,nAskOpen:(y,need)=>`waiting · ${y} of ${need} approvals`,nAskOk:'approved',nAskNo:'not approved',nAskBack:'taken back',nPerfOld:'from an older version of the app, not counted',fAskWhere:d=>`Night of ${d}. The vote is at the top of Ringside.`,fPerfLate:(w,l,m,d,k)=>k?`<b>Perfect added afterwards:</b> ${w} on ${l}, match ${m} on the night of ${d}`+(k>1?` (${k} rounds).`:'.'):`<b>Perfect taken off</b> match ${m} on the night of ${d} (${w} v ${l}).`,confirmMine:'Confirm I lost',confirmLocal:l=>`${l} confirms the loss`,contest:'Contest',ringside:'Ringside:',
+  perfFor:w=>'Perfect rounds for '+w,perfAria:'Perfect rounds',perfect:'Perfect',perfOf:p=>`Perfect: ${p}`,lPerfAskL:(p,m,k,l)=>`${p?p+' asked for':'Asked for'} ${k} perfect round${k===1?'':'s'} for ${l} on match ${m}`,stPerfL:(l,w,n)=>n>1?`${l} lost the match, but won ${n} rounds without a scratch.`:`${l} lost the match, but won a round without a scratch.`,perfEarlier:'Perfect in an earlier match?',perfHint:'Missed a perfect? Tap Perfect beside the match.',perfLate:'This night is over. The request goes into its log with your name and the time, and every table counts the perfect once it is approved.',perfBack:'Back to the log',tPerfClosed:"Perfects go on tonight's matches, or on the last night's until the next night starts.",nLate:'after the night ended',perfAskStamp:'Perfect?',perfAskLine:(p,k,w,l,m)=>(p?`<b>${p}</b> asks: `:'')+(k?`${k>1?k+' perfect rounds':'a perfect'} for <b>${w}</b> over ${l}, match ${m}.`:`no perfect for <b>${w}</b> over ${l}, match ${m}.`),perfAskNote:(need,n,y)=>`It counts once ${need} of ${n} approve. Approved so far: ${y}.`,pYes:'Approve',pNo:'Reject',pYesS:'approves',pNoS:'rejects',perfTakeBack:'Take the request back',perfNeed:k=>k===1?'It counts once one other fighter approves.':`It counts once ${k} other fighters approve.`,tPerfAsked:k=>k===1?'Asked. It counts once one other fighter approves.':`Asked. It counts once ${k} other fighters approve.`,tPerfWaiting:'A perfect for this match is already waiting for approval.',tPerfSame:'It is already marked like that.',tPVoteIn:y=>y?'Vote in: approve.':'Vote in: reject.',tPerfTakenBack:'Request taken back.',tAskClosed:'Voting on that perfect is closed.',sayPerfAsk:(w,l)=>`Perfect for ${w} over ${l}? Vote now.`,lPerfAsk:(p,m,k)=>`${p?p+' asked for':'Asked for'} ${k} perfect round${k===1?'':'s'} on match ${m}`,lPVote:(p,y,m)=>`${p} ${y?'approved':'rejected'} the perfect on match ${m}`,lPCancel:m=>`The perfect request on match ${m} was taken back`,nAskOpen:(y,need)=>`waiting · ${y} of ${need} approvals`,nAskOk:'approved',nAskNo:'not approved',nAskBack:'taken back',nPerfOld:'from an older version of the app, not counted',fAskWhere:d=>`Night of ${d}. The vote is at the top of Ringside.`,fPerfLate:(w,l,m,d,k)=>k?`<b>Perfect added afterwards:</b> ${w} on ${l}, match ${m} on the night of ${d}`+(k>1?` (${k} rounds).`:'.'):`<b>Perfect taken off</b> match ${m} on the night of ${d} (${w} v ${l}).`,confirmMine:'Confirm I lost',confirmLocal:l=>`${l} confirms the loss`,contest:'Contest',ringside:'Ringside:',
   stPerf1:(w,l)=>[`PERFECT. ${l} never laid a finger on ${w}.`,`PERFECT. Somebody check on ${l}.`,`PERFECT. ${l} was only there for the walkout.`],stPerfN:(n,l)=>`${n} perfect rounds. ${l} may need a minute.`,
   stBreak:(w,l,n)=>`${w} snapped ${l}'s ${n}-win streak.`,stMil:{3:w=>`${w} is heating up: 3 in a row.`,5:w=>`${w}: 5 straight. Somebody stop this.`,7:w=>`7 in a row. ${w} owns the controller now.`,10:w=>`10 straight. ${w} should start charging rent.`},
   stLoss:(l,n)=>[`${l} has lost ${n} in a row.`,`That's ${n} straight losses for ${l}.`],stDom:(w,l,s)=>`${w} leads ${l} ${s} tonight.`,stRev:(w,l)=>`Revenge: ${w} pays ${l} back.`,
@@ -763,7 +834,7 @@ en:{
   pWait:(w,l)=>`${w} beat ${l}? Waiting for ${l} to confirm.`,pWaitSub:by=>`${by?'Reported by '+by+'. ':''}The line moves once it is confirmed.`,takeBack:'Take it back',witness:l=>`Confirm for ${l}`,witnessNote:l=>`${l} can't get to their phone? Anyone who wasn't in the fight can confirm.`,
   tWaitOk:l=>`Reported. Waiting for ${l} to confirm.`,tPendFirst:'Settle the result that is waiting first.',sayPend:(w,l)=>`Reported: ${w} beat ${l}. ${l}, confirm on your phone.`,pendStamp:'Confirm?',bPend:(w,l)=>`${w} beat ${l}? ${l}, check your phone.`,
   hSelf:l=>`✓ reported by ${l}`,hWit:p=>`✓ confirmed by ${p}`,lastRes:'Last result',details:'Details',less:'Less',nPending:l=>`waiting for ${l} to confirm`,nNeverConf:'never confirmed, not counted',lConfirmWit:(by,p,m)=>`${by} confirmed match ${m} for ${p}`,
-  endRule2:'Two fighters who checked in have to ask before the night ends.',endRule0:'This night was started on an older version of the app, so one tap ends it.',endRule1:'One tap ends it for now: nothing was played yet, or only one fighter is checked in.',
+  endRule2:'Two fighters who checked in have to ask before the night ends.',endRule0:'This night was started on an older version of the app, so one tap ends it.',endRuleRe:'This night was over and you opened it again. Nothing was played since, so one tap closes it.',endRule1:'One tap ends it for now: nothing was played yet, or only one fighter is checked in.',
   endAsked:(x,k,n)=>`${x} asked to end the night. ${k} of ${n}.`,endAskSub:'It ends when one more fighter agrees. A new result cancels the request.',endWaitRes:'Enough votes. It ends once the waiting result is settled.',
   endNo:'Keep playing',endAs:p=>`End the night as ${p}`,tEndAsked:'Asked. One more fighter has to agree.',tEndVoted:'You already asked.',tEndNotIn:'Only fighters who checked in can end the night.',tStay:'Playing on.',tNoEnd:'Nobody is asking to end the night.',
   endStamp:'End?',bEnd:p=>`${p} wants to end the night.`,lEnd:p=>`${p} asked to end the night`,lStay:'Request to end the night dropped',lIn:p=>`${p} checked in`,lBench:p=>`${p} sits out`,lBack:p=>`${p} is back in the line`,lMove:(p,up)=>`${p} moved ${up?'up':'down'} the line`,
@@ -782,7 +853,7 @@ en:{
   gmNoConn:'The two phones could not reach each other. Try again with both on the same Wi-Fi.',gmTaken:'That fight is gone. Somebody was faster, or it was called off.',gmOldVersion:'One of the two apps is older. Close and reopen both, then try again.',
   gmReady:'Ready',gmNotReady:'Wait',gmOtherReady:'is ready',gmOtherPicks:'is choosing a fighter',gmHold:p=>`Waiting for ${p}…`,gmOtherPaused:p=>`${p} paused the fight.`,gmLeave:'Leave the fight',gmLeft:p=>`${p} left the fight.`,gmLost:p=>`The connection to ${p} was lost.`,gmOk:'OK',gmAsked:'Waiting for an answer…',gmWantsAgain:p=>`${p} wants a rematch.`,
   gmUp:o=>`You're up, against ${o}.`,gmNeeds:'Fight night needs an answer from this phone.',gmGo:'Go to the night',gmKeep:'Keep playing',
-  mArena:'Arena screen',mArenaNote:'The night on this big screen, next to the game',arenaOpen:'Open',arFull:'Full screen',arLoad:'Lights on…',arFail:'The arena could not start on this screen.',arKo:'K.O.',arWins:w=>`${w} wins`,arNoNight:'No night running. Start one from a phone.',arDemoBtn:'Demo',arDemoStop:'Stop demo',arSndOn:'Sound on',arSndOff:'Sound off',arDemoNote:'Demo · nothing counts',taleTie:'Tie-breaker',taleTieSub:(a,b,s)=>`${a} and ${b} are level at ${s}`,taleLead:'For the lead',taleLeadSub:(a,b,s)=>`${a} and ${b} share first place at ${s}`,taleNem:'Nemesis',taleNemSub:(a,b,s)=>`${b} leads ${a} ${s} all time`,taleHot:'On fire',taleHotSub:(a,n)=>`${a} has won ${n} in a row`,taleCold:'Due a win',taleColdSub:(a,n)=>`${a} has lost ${n} in a row`,taleDec:'Decider',taleDecSub:(a,b,s)=>`${a} and ${b} are ${s} tonight`,taleRem:'Rematch',taleRemSub:(a,b)=>`${b} beat ${a} last time`,taleBreak:'Streak broken',taleBreakSub:(w,l,n)=>`${w} ends ${l}'s ${n} wins in a row`,taleSlay:'Nemesis beaten',taleSlaySub:(w,l)=>`${w} gets one over ${l}`,taleEnd:'At last',taleEndSub:(w,n)=>`${w} wins after ${n} losses in a row`,taleTop:'New leader',taleTopSub:w=>`${w} goes top of the table`,taleRev:'Revenge',taleRevSub:(w,l)=>`${w} pays ${l} back`,taleDom:'One-way traffic',taleDomSub:(w,l,s)=>`${w} leads ${l} ${s} tonight`,taleTb:'Tie-break',taleTbH2h:(a,b,s)=>`${a} finishes above ${b}: ${s} in the fights between them`,taleTbBelt:(a,b)=>`${a} finishes above ${b} as the belt holder`,arTieNote:'= level on wins and losses: the fights between them decide'
+  mArena:'Arena screen',mArenaNote:'The night on this big screen, next to the game',arenaOpen:'Open',arFull:'Full screen',arLoad:'Lights on…',arFail:'The arena could not start on this screen.',arKo:'K.O.',arWins:w=>`${w} wins`,arNoNight:'No night running. Start one from a phone.',arDemoBtn:'Demo',arDemoStop:'Stop demo',arSndOn:'Sound on',arSndOff:'Sound off',arDemoNote:'Demo · nothing counts',taleTie:'Tie-breaker',taleTieSub:(a,b,s)=>`${a} and ${b} are level at ${s}`,taleLead:'For the lead',taleLeadSub:(a,b,s)=>`${a} and ${b} share first place at ${s}`,taleNem:'Nemesis',taleNemSub:(a,b,s)=>`${b} leads ${a} ${s} all time`,taleHot:'On fire',taleHotSub:(a,n)=>`${a} has won ${n} in a row`,taleCold:'Due a win',taleColdSub:(a,n)=>`${a} has lost ${n} in a row`,taleDec:'Decider',taleDecSub:(a,b,s)=>`${a} and ${b} are ${s} tonight`,taleRem:'Rematch',taleRemSub:(a,b)=>`${b} beat ${a} last time`,taleBreak:'Streak broken',taleBreakSub:(w,l,n)=>`${w} ends ${l}'s ${n} wins in a row`,taleSlay:'Nemesis beaten',taleSlaySub:(w,l)=>`${w} gets one over ${l}`,taleEnd:'At last',taleEndSub:(w,n)=>`${w} wins after ${n} losses in a row`,taleTop:'New leader',taleTopSub:w=>`${w} goes top of the table`,taleRev:'Revenge',taleRevSub:(w,l)=>`${w} pays ${l} back`,taleDom:'One-way traffic',taleDomSub:(w,l,s)=>`${w} leads ${l} ${s} tonight`,taleTb:'Tie-break',taleTbH2h:(a,b,s)=>`${a} finishes above ${b}: ${s} in the fights between them`,taleTbBelt:(a,b)=>`${a} finishes above ${b} as the belt holder`,arTieNote:'= level on wins and losses: the fights between them decide',arTape:'This match',arFirst:'They have never met before',arVsTon:'Between them, tonight',arVsAll:'Between them, all time',arVsPerf:'Perfects on each other',arWinAll:'Win %, all time',arOdds:'Chance to win, by rating',arVsLast:n=>n===1?'Last meeting won by':`Last ${n} meetings won by`,arAwards:'The night in short'
 },
 he:{
   h1:'שופט ערב הקרבות',connecting:'מתחברים…',annLabel:'כרוז',annTitle:'הכרוז מקריא תוצאות ועקיצות בקול',matchAria:'הקרב הנוכחי',langBtn:'English',inviteBtn:'הזמנה',
@@ -811,7 +882,7 @@ he:{
   vYes:'להפוך',vNo:'להשאיר',sYes:'בעד להפוך',sNo:'בעד להשאיר',notVoted:'טרם הצבעה',withdraw:'ביטול הערעור',contestStamp:'ערעור',
   waitingTwo:'מחכים לשני שחקנים.',
   beat:(w,l)=>`ניצחון ${le(w)} על ${l}`,overturned:'התהפך בהצבעה',reportedBy:p=>'דווח ע״י '+p,confirmedOk:()=>'✓ ההפסד אושר',waitConfirm:l=>`מחכים לאישור של ${l}`,cRejected:s=>'הערעור נדחה '+s,juryVote:s=>'הצבעה '+s,
-  perfFor:w=>'סיבובי פרפקט '+le(w),perfAria:'סיבובי פרפקט',perfect:'פרפקט',perfEarlier:'פרפקט בקרב קודם?',perfHint:'פספסתם פרפקט? לוחצים על ״פרפקט״ ליד הקרב.',perfLate:'הערב הזה נגמר. הבקשה נכנסת ליומן שלו עם השם שלך והשעה, וכל הטבלאות סופרות את הפרפקט אחרי שהוא מאושר.',perfBack:'חזרה ליומן',tPerfClosed:'פרפקט אפשר לסמן בקרבות של הערב, או בקרבות של הערב האחרון עד שהערב הבא מתחיל.',nLate:'אחרי סוף הערב',perfAskStamp:'פרפקט?',perfAskLine:(p,k,w,l,m)=>(p?`בקשה של <b>${p}</b>: `:'')+(k?`${k>1?k+' סיבובי פרפקט':'פרפקט'} ${le('<b>'+w+'</b>')} על ${l}, קרב ${m}.`:`בלי פרפקט ${le('<b>'+w+'</b>')} על ${l}, קרב ${m}.`),perfAskNote:(need,n,y)=>`נספר כש-${need} מתוך ${n} מאשרים. אישרו עד עכשיו: ${y}.`,pYes:'לאשר',pNo:'לדחות',pYesS:'בעד',pNoS:'נגד',perfTakeBack:'לבטל את הבקשה',perfNeed:k=>k===1?'נספר כשעוד לוחם מאשר.':`נספר כש-${k} לוחמים אחרים מאשרים.`,tPerfAsked:k=>k===1?'הבקשה נשלחה. היא נספרת כשעוד לוחם מאשר.':`הבקשה נשלחה. היא נספרת כש-${k} לוחמים אחרים מאשרים.`,tPerfWaiting:'בקשת פרפקט לקרב הזה כבר מחכה לאישור.',tPerfSame:'כבר מסומן כך.',tPVoteIn:y=>y?'ההצבעה נקלטה: בעד.':'ההצבעה נקלטה: נגד.',tPerfTakenBack:'הבקשה בוטלה.',tAskClosed:'ההצבעה על הפרפקט הזה נסגרה.',sayPerfAsk:(w,l)=>`פרפקט ${le(w)} על ${l}? מצביעים עכשיו.`,lPerfAsk:(p,m,k)=>`בקשת פרפקט${p?' של '+p:''} בקרב ${m}: ${k}`,lPVote:(p,y,m)=>`${p}: ${y?'בעד':'נגד'} הפרפקט בקרב ${m}`,lPCancel:m=>`בקשת הפרפקט בקרב ${m} בוטלה`,nAskOpen:(y,need)=>`ממתין · ${y} מתוך ${need} אישורים`,nAskOk:'אושר',nAskNo:'לא אושר',nAskBack:'בוטל',nPerfOld:'מגרסה ישנה של האפליקציה, לא נספר',fAskWhere:d=>`הערב של ${d}. ההצבעה בראש היציע.`,fPerfLate:(w,l,m,d,k)=>k?`<b>פרפקט שנוסף אחרי הערב:</b> ${w} על ${l}, קרב ${m} בערב של ${d}`+(k>1?` (${k} סיבובים).`:'.'):`<b>פרפקט הוסר</b> מקרב ${m} בערב של ${d} (${w} מול ${l}).`,confirmMine:'לאשר את ההפסד שלי',confirmLocal:l=>`אישור הפסד של ${l}`,contest:'ערעור',ringside:'מהיציע:',
+  perfFor:w=>'סיבובי פרפקט '+le(w),perfAria:'סיבובי פרפקט',perfect:'פרפקט',perfOf:p=>`פרפקט: ${p}`,lPerfAskL:(p,m,k,l)=>`בקשת פרפקט ${le(l)}${p?', מאת '+p:''}, בקרב ${m}: ${k}`,stPerfL:(l,w,n)=>n>1?`הקרב הלך ${le(w)}, אבל ${n} סיבובים נגמרו בפרפקט של ${l}.`:`הקרב הלך ${le(w)}, אבל סיבוב אחד נגמר בפרפקט של ${l}.`,perfEarlier:'פרפקט בקרב קודם?',perfHint:'פספסתם פרפקט? לוחצים על ״פרפקט״ ליד הקרב.',perfLate:'הערב הזה נגמר. הבקשה נכנסת ליומן שלו עם השם שלך והשעה, וכל הטבלאות סופרות את הפרפקט אחרי שהוא מאושר.',perfBack:'חזרה ליומן',tPerfClosed:'פרפקט אפשר לסמן בקרבות של הערב, או בקרבות של הערב האחרון עד שהערב הבא מתחיל.',nLate:'אחרי סוף הערב',perfAskStamp:'פרפקט?',perfAskLine:(p,k,w,l,m)=>(p?`בקשה של <b>${p}</b>: `:'')+(k?`${k>1?k+' סיבובי פרפקט':'פרפקט'} ${le('<b>'+w+'</b>')} על ${l}, קרב ${m}.`:`בלי פרפקט ${le('<b>'+w+'</b>')} על ${l}, קרב ${m}.`),perfAskNote:(need,n,y)=>`נספר כש-${need} מתוך ${n} מאשרים. אישרו עד עכשיו: ${y}.`,pYes:'לאשר',pNo:'לדחות',pYesS:'בעד',pNoS:'נגד',perfTakeBack:'לבטל את הבקשה',perfNeed:k=>k===1?'נספר כשעוד לוחם מאשר.':`נספר כש-${k} לוחמים אחרים מאשרים.`,tPerfAsked:k=>k===1?'הבקשה נשלחה. היא נספרת כשעוד לוחם מאשר.':`הבקשה נשלחה. היא נספרת כש-${k} לוחמים אחרים מאשרים.`,tPerfWaiting:'בקשת פרפקט לקרב הזה כבר מחכה לאישור.',tPerfSame:'כבר מסומן כך.',tPVoteIn:y=>y?'ההצבעה נקלטה: בעד.':'ההצבעה נקלטה: נגד.',tPerfTakenBack:'הבקשה בוטלה.',tAskClosed:'ההצבעה על הפרפקט הזה נסגרה.',sayPerfAsk:(w,l)=>`פרפקט ${le(w)} על ${l}? מצביעים עכשיו.`,lPerfAsk:(p,m,k)=>`בקשת פרפקט${p?' של '+p:''} בקרב ${m}: ${k}`,lPVote:(p,y,m)=>`${p}: ${y?'בעד':'נגד'} הפרפקט בקרב ${m}`,lPCancel:m=>`בקשת הפרפקט בקרב ${m} בוטלה`,nAskOpen:(y,need)=>`ממתין · ${y} מתוך ${need} אישורים`,nAskOk:'אושר',nAskNo:'לא אושר',nAskBack:'בוטל',nPerfOld:'מגרסה ישנה של האפליקציה, לא נספר',fAskWhere:d=>`הערב של ${d}. ההצבעה בראש היציע.`,fPerfLate:(w,l,m,d,k)=>k?`<b>פרפקט שנוסף אחרי הערב:</b> ${w} על ${l}, קרב ${m} בערב של ${d}`+(k>1?` (${k} סיבובים).`:'.'):`<b>פרפקט הוסר</b> מקרב ${m} בערב של ${d} (${w} מול ${l}).`,confirmMine:'לאשר את ההפסד שלי',confirmLocal:l=>`אישור הפסד של ${l}`,contest:'ערעור',ringside:'מהיציע:',
   stPerf1:(w,l)=>[`פרפקט. אפס פגיעות של ${l}.`,`פרפקט. שמישהו יבדוק מה שלום ${l}.`,`פרפקט. ${le(l)} היה רק תפקיד של ניצב.`],stPerfN:(n,l)=>`${n} סיבובי פרפקט. תנו ${le(l)} רגע.`,
   stBreak:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}.`,stMil:{3:w=>`3 ברצף ${le(w)}. מתחמם פה.`,5:w=>`5 ברצף ${le(w)}. שמישהו יעצור את זה.`,7:w=>`7 ברצף. השלט כבר רשום על שם ${w}.`,10:w=>`10 ברצף. ${le(w)} מגיע לגבות שכירות על השלט.`},
   stLoss:(l,n)=>[`${n} הפסדים ברצף ${le(l)}.`,`עוד הפסד ${le(l)}, ${n} ברצף.`],stDom:(w,l,s)=>`${w} מול ${l}: ${s} הערב.`,stRev:(w,l)=>`נקמה מתוקה: ${w} מול ${l}, החשבון נסגר.`,
@@ -881,7 +952,7 @@ he:{
   pWait:(w,l)=>`ניצחון ${le(w)} על ${l}? מחכים לאישור של ${l}.`,pWaitSub:by=>`${by?'דווח ע״י '+by+'. ':''}התור ממשיך אחרי האישור.`,takeBack:'ביטול הדיווח',witness:l=>`אישור בשם ${l}`,witnessNote:l=>`${l} לא ליד הטלפון? כל מי שלא השתתף בקרב יכול לאשר.`,
   tWaitOk:l=>`דווח. מחכים לאישור של ${l}.`,tPendFirst:'קודם סוגרים את התוצאה שמחכה לאישור.',sayPend:(w,l)=>`דווח ניצחון ${le(w)} על ${l}. ${l}, לאשר בטלפון.`,pendStamp:'לאשר?',bPend:(w,l)=>`ניצחון ${le(w)} על ${l}? ${l}, לטלפון.`,
   hSelf:l=>`✓ דווח ע״י ${l}`,hWit:p=>`✓ אושר ע״י ${p}`,lastRes:'התוצאה האחרונה',details:'פרטים',less:'פחות',nPending:l=>`מחכה לאישור של ${l}`,nNeverConf:'לא אושר, לא נספר',lConfirmWit:(by,p,m)=>`אישור של ${by} בשם ${p} לקרב ${m}`,
-  endRule2:'כדי לסיים את הערב צריך בקשה של שני לוחמים שאישרו הגעה.',endRule0:'הערב הזה נפתח בגרסה ישנה של האפליקציה, ולכן לחיצה אחת מסיימת אותו.',endRule1:'כרגע לחיצה אחת מסיימת: עוד לא שוחק קרב, או שרק לוחם אחד אישר הגעה.',
+  endRule2:'כדי לסיים את הערב צריך בקשה של שני לוחמים שאישרו הגעה.',endRule0:'הערב הזה נפתח בגרסה ישנה של האפליקציה, ולכן לחיצה אחת מסיימת אותו.',endRuleRe:'הערב הזה כבר נגמר ונפתח מחדש מהטלפון הזה. לא שוחק קרב מאז, ולכן לחיצה אחת סוגרת אותו.',endRule1:'כרגע לחיצה אחת מסיימת: עוד לא שוחק קרב, או שרק לוחם אחד אישר הגעה.',
   endAsked:(x,k,n)=>`בקשה לסיים את הערב: ${x}. ${k} מתוך ${n}.`,endAskSub:'הערב מסתיים כשעוד לוחם מסכים. תוצאה חדשה מבטלת את הבקשה.',endWaitRes:'יש מספיק קולות. הערב יסתיים כשהתוצאה שמחכה תיסגר.',
   endNo:'ממשיכים לשחק',endAs:p=>`סיום הערב בשם ${p}`,tEndAsked:'הבקשה נרשמה. צריך הסכמה של עוד לוחם.',tEndVoted:'הבקשה שלך כבר רשומה.',tEndNotIn:'רק מי שאישר הגעה יכול לסיים את הערב.',tStay:'ממשיכים.',tNoEnd:'אין בקשה פתוחה לסיום הערב.',
   endStamp:'לסיים?',bEnd:p=>`בקשה של ${p} לסיים את הערב.`,lEnd:p=>`בקשה של ${p} לסיים את הערב`,lStay:'הבקשה לסיום הערב בוטלה',lIn:p=>`אישור הגעה: ${p}`,lBench:p=>`הפסקה: ${p}`,lBack:p=>`חזרה לתור: ${p}`,lMove:(p,up)=>`הזזה בתור: ${p} ${up?'למעלה':'למטה'}`,
@@ -900,7 +971,7 @@ he:{
   gmNoConn:'שני הטלפונים לא הצליחו להתחבר. נסו שוב כששניהם באותה רשת Wi-Fi.',gmTaken:'הקרב הזה כבר לא פנוי. מישהו הקדים, או שהוא בוטל.',gmOldVersion:'באחד הטלפונים האפליקציה ישנה. סגרו ופתחו אותה בשניהם, ונסו שוב.',
   gmReady:'אפשר להתחיל',gmNotReady:'רגע',gmOtherReady:'בפנים',gmOtherPicks:'עוד בבחירת לוחם',gmHold:p=>`מחכים ${le(p)}…`,gmOtherPaused:p=>`הקרב בהפסקה, לבקשת ${p}.`,gmLeave:'יציאה מהקרב',gmLeft:p=>`הקרב נגמר: ${p} בחוץ.`,gmLost:p=>`החיבור אל ${p} נותק.`,gmOk:'אישור',gmAsked:'מחכים לתשובה…',gmWantsAgain:p=>`${p} רוצה קרב חוזר.`,
   gmUp:o=>`תורך עכשיו, מול ${o}.`,gmNeeds:'הערב מחכה לתשובה מהטלפון הזה.',gmGo:'חזרה לערב',gmKeep:'להמשיך לשחק',
-  mArena:'מסך הזירה',mArenaNote:'הערב על המסך הגדול הזה, ליד המשחק',arenaOpen:'פתיחה',arFull:'מסך מלא',arLoad:'מדליקים אורות…',arFail:'הזירה לא הצליחה לעלות במסך הזה.',arKo:'נוקאאוט',arWins:w=>`ניצחון ${le(w)}`,arNoNight:'אין ערב פעיל. מתחילים ערב מהטלפון.',arDemoBtn:'הדגמה',arDemoStop:'עצירת ההדגמה',arSndOn:'הפעלת צליל',arSndOff:'השתקה',arDemoNote:'הדגמה · שום דבר לא נספר',taleTie:'שובר שוויון',taleTieSub:(a,b,s)=>`${a} מול ${b}: שוויון, ${s}`,taleLead:'קרב על הפסגה',taleLeadSub:(a,b,s)=>`${a} מול ${b}: שוויון במקום הראשון, ${s}`,taleNem:'האויב המושבע',taleNemSub:(a,b,s)=>`${b} מול ${a}: ${s} בכל הזמנים`,taleHot:'בוער',taleHotSub:(a,n)=>`${n} ניצחונות ברצף ${le(a)}`,taleCold:'מחכה לניצחון',taleColdSub:(a,n)=>`${n} הפסדים ברצף ${le(a)}`,taleDec:'קרב מכריע',taleDecSub:(a,b,s)=>`${a} מול ${b}: ${s} הערב`,taleRem:'קרב חוזר',taleRemSub:(a,b)=>`בפעם הקודמת: ניצחון ${le(b)} על ${a}`,taleBreak:'הרצף נשבר',taleBreakSub:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}`,taleSlay:'האויב המושבע נפל',taleSlaySub:(w,l)=>`ניצחון ${le(w)} על ${l}`,taleEnd:'סוף סוף',taleEndSub:(w,n)=>`ניצחון ${le(w)} אחרי ${n} הפסדים ברצף`,taleTop:'מקום ראשון חדש',taleTopSub:w=>`${w} בראש הטבלה`,taleRev:'נקמה',taleRevSub:(w,l)=>`${w} מול ${l}: החשבון נסגר`,taleDom:'חד־צדדי',taleDomSub:(w,l,s)=>`${w} מול ${l}: ${s} הערב`,taleTb:'שובר שוויון',taleTbH2h:(a,b,s)=>`${a} מעל ${b}: ${s} בקרבות ביניהם`,taleTbBelt:(a,b)=>`${a} מעל ${b} בזכות החגורה`,arTieNote:'= שוויון בניצחונות ובהפסדים: הקרבות ביניהם מכריעים'
+  mArena:'מסך הזירה',mArenaNote:'הערב על המסך הגדול הזה, ליד המשחק',arenaOpen:'פתיחה',arFull:'מסך מלא',arLoad:'מדליקים אורות…',arFail:'הזירה לא הצליחה לעלות במסך הזה.',arKo:'נוקאאוט',arWins:w=>`ניצחון ${le(w)}`,arNoNight:'אין ערב פעיל. מתחילים ערב מהטלפון.',arDemoBtn:'הדגמה',arDemoStop:'עצירת ההדגמה',arSndOn:'הפעלת צליל',arSndOff:'השתקה',arDemoNote:'הדגמה · שום דבר לא נספר',taleTie:'שובר שוויון',taleTieSub:(a,b,s)=>`${a} מול ${b}: שוויון, ${s}`,taleLead:'קרב על הפסגה',taleLeadSub:(a,b,s)=>`${a} מול ${b}: שוויון במקום הראשון, ${s}`,taleNem:'האויב המושבע',taleNemSub:(a,b,s)=>`${b} מול ${a}: ${s} בכל הזמנים`,taleHot:'בוער',taleHotSub:(a,n)=>`${n} ניצחונות ברצף ${le(a)}`,taleCold:'מחכה לניצחון',taleColdSub:(a,n)=>`${n} הפסדים ברצף ${le(a)}`,taleDec:'קרב מכריע',taleDecSub:(a,b,s)=>`${a} מול ${b}: ${s} הערב`,taleRem:'קרב חוזר',taleRemSub:(a,b)=>`בפעם הקודמת: ניצחון ${le(b)} על ${a}`,taleBreak:'הרצף נשבר',taleBreakSub:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}`,taleSlay:'האויב המושבע נפל',taleSlaySub:(w,l)=>`ניצחון ${le(w)} על ${l}`,taleEnd:'סוף סוף',taleEndSub:(w,n)=>`ניצחון ${le(w)} אחרי ${n} הפסדים ברצף`,taleTop:'מקום ראשון חדש',taleTopSub:w=>`${w} בראש הטבלה`,taleRev:'נקמה',taleRevSub:(w,l)=>`${w} מול ${l}: החשבון נסגר`,taleDom:'חד־צדדי',taleDomSub:(w,l,s)=>`${w} מול ${l}: ${s} הערב`,taleTb:'שובר שוויון',taleTbH2h:(a,b,s)=>`${a} מעל ${b}: ${s} בקרבות ביניהם`,taleTbBelt:(a,b)=>`${a} מעל ${b} בזכות החגורה`,arTieNote:'= שוויון בניצחונות ובהפסדים: הקרבות ביניהם מכריעים',arTape:'הקרב הזה',arFirst:'עוד לא נפגשו אף פעם',arVsTon:'ביניהם, הערב',arVsAll:'ביניהם, כל הזמנים',arVsPerf:'פרפקטים ביניהם',arWinAll:'% ניצחון, כל הזמנים',arOdds:'הסיכוי לנצח, לפי הדירוג',arVsLast:n=>n===1?'מי ניצח בקרב האחרון':`מי ניצח ב-${n} האחרונים`,arAwards:'הערב בקצרה'
 }};
 let lang=LS.get('fnr.lang');if(lang!=='he'&&lang!=='en')lang=(navigator.language||'').toLowerCase().startsWith('he')?'he':'en';
 function t(k,...a){const v=STR[lang][k]!==undefined?STR[lang][k]:STR.en[k];return typeof v==='function'?v(...a):v;}
@@ -969,11 +1040,13 @@ function fold1(n,dead){
   // Perfect rounds. From 4.7 a perfect is a request (perfask) that two other fighters approve (pvote), all of them
   // when fewer are in, and the one who asked can take it back (pcancel). A plain perf counts only on nights from
   // before 4.7 (v below 5) and only if it was written before 4.7 came out, so old nights replay as they were played.
+  // From 5.3 the one who lost the match can have won a round of it perfect too: that request is an event of its own
+  // (lperfask), because an older app would give a perfask to the winner whatever else it says.
   const pv5=!!(n&&n.v>=5),PERF_VOTES=1797079573347,asks={},askOf={},askOk={};
   ev.forEach((e,i)=>{
-    if(e.k==='perfask'){const tg=ix[e.of];if(tg===undefined||ev[tg].k!=='win'||(V&&(!e.p||e.p!==e.bp))||(askOf[tg]||[]).some(ai=>asks[ai].status==='open')){ignored[i]=1;return;}
+    if(e.k==='perfask'||e.k==='lperfask'){const tg=ix[e.of],lo=e.k==='lperfask';if(tg===undefined||ev[tg].k!=='win'||(V&&(!e.p||e.p!==e.bp))||(askOf[tg]||[]).some(ai=>asks[ai].status==='open'&&asks[ai].lo===lo)){ignored[i]=1;return;}
       const vs=[...new Set((e.voters||[]).filter(p=>p&&p!==e.p))];
-      asks[i]={ai:i,id:e.id,of:tg,n:Math.max(0,Math.min(3,e.n|0)),p:e.p||null,voters:vs,need:Math.min(2,vs.length),votes:{},status:vs.length?'open':'no',at:vs.length?-1:i,t:e.t};
+      asks[i]={ai:i,id:e.id,of:tg,lo,n:Math.max(0,Math.min(lo?2:3,e.n|0)),p:e.p||null,voters:vs,need:Math.min(2,vs.length),votes:{},status:vs.length?'open':'no',at:vs.length?-1:i,t:e.t};
       (askOf[tg]||(askOf[tg]=[])).push(i);}
     else if(e.k==='pvote'){const a=asks[ix[e.of]];if(!a||a.status!=='open'||!a.voters.includes(e.p)||(V&&e.bp!==e.p)){ignored[i]=1;return;}
       a.votes[e.p]=!!e.yes;const vv=Object.values(a.votes),y=vv.filter(Boolean).length;
@@ -987,17 +1060,17 @@ function fold1(n,dead){
     else if(e.k==='undo'){const top=stack[stack.length-1];if(top!==undefined&&ix[e.of]===top){stack.pop();undoneBy[top]=i;const x=ev[top];if(x.k==='win'&&liveM[x.m]===top)delete liveM[x.m];}else ignored[i]=1;}
   });
   // settle: the place in the log where a reported result was agreed to, and how
-  const verdict={},perf={},perfAt={},confirmed={},settle={};
+  const verdict={},perf={},perfAt={},lperf={},lperfAt={},confirmed={},settle={};
   for(const c of Object.values(contests)){if(c.of in undoneBy||c.of in ignored){if(c.status==='open')c.status='moot';continue;}if(c.status==='upheld'&&c.claim==='flip')verdict[c.of]=c;
     if(c.at>=0&&(c.status==='upheld'||c.status==='rejected')&&!(settle[c.of]&&settle[c.of].at<=c.at))settle[c.of]={at:c.at,how:'jury',by:null};}
   ev.forEach((e,i)=>{const tg=ix[e.of];
-    if(askOk[i]){perf[askOk[i].of]=askOk[i].n;perfAt[askOk[i].of]=i;}
+    if(askOk[i]){const a=askOk[i];(a.lo?lperf:perf)[a.of]=a.n;(a.lo?lperfAt:perfAt)[a.of]=i;}
     if(e.k==='perf'&&tg!==undefined){if(pv5||e.t>=PERF_VOTES){ignored[i]=1;return;}perf[tg]=Math.max(0,Math.min(3,e.n|0));perfAt[tg]=i;}
     else if(e.k==='confirm'&&tg!==undefined){(confirmed[tg]||(confirmed[tg]={}))[e.p||'']=1;
       const w=ev[tg];if(w.k==='win'&&(!V||(e.bp&&e.bp!==w.w))&&!(settle[tg]&&settle[tg].at<=i))settle[tg]={at:i,how:V&&e.bp!==w.l?'wit':'conf',by:e.bp||null};}
     else if(e.k==='win'&&e.bp&&e.bp===e.l)settle[i]={at:i,how:'self',by:e.bp};
   });
-  const s={p1:null,p2:null,queue:[],active:[],all:[],bench:[],here:{},matches:[],voided:{},ignored,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,asks,askOf,pv5,ix,started:false,strict,dead:-1,startBy:null,last:null,pend:null,open:null,end:null,meet:{},lastUndoable:-1,lastUndoableId:null};
+  const s={p1:null,p2:null,queue:[],active:[],all:[],bench:[],here:{},matches:[],voided:{},ignored,re:null,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,asks,askOf,pv5,ix,started:false,strict,dead:-1,startBy:null,last:null,pend:null,open:null,end:null,meet:{},lastUndoable:-1,lastUndoableId:null};
   const R=p=>s.rec[p]||(s.rec[p]={w:0,l:0,cur:0,best:0,lcur:0,lbest:0,form:[],pd:0,pt:0,ts:0,tr:0});
   const fill=()=>{if(!s.p1&&s.queue.length)s.p1=s.queue.shift();if(!s.p2&&s.queue.length)s.p2=s.queue.shift();};
   const enter=p=>{if(!s.all.includes(p))s.all.push(p);R(p);};
@@ -1005,22 +1078,24 @@ function fold1(n,dead){
   const applyWin=(e,i)=>{
       const v=verdict[i],side=v?3-e.side:e.side,st=settle[i]||{};
       const w=side===1?s.p1:s.p2,l=side===1?s.p2:s.p1;
-      const pf=v&&perfAt[i]<v.at?0:(perf[i]||0);
+      const pf=v&&perfAt[i]<v.at?0:(perf[i]||0),lf=v&&lperfAt[i]<v.at?0:(lperf[i]||0);   // lf: perfect rounds of the one who lost the match
       const m=s.matchNo++,rw=R(w),rl=R(l),W=nm(w),L=nm(l),notes=[];
       if(pf)notes.push(pf>1?t('stPerfN',pf,L):pick(t('stPerf1',W,L),m));
+      if(lf)notes.push(t('stPerfL',L,W,lf));
       if(rl.cur>=3)notes.push(t('stBreak',W,L,rl.cur));
       const pk=[w,l].sort().join('|'),prev=s.meet[pk];s.meet[pk]=w;
-      rw.w++;rw.cur++;rw.best=Math.max(rw.best,rw.cur);rw.lcur=0;rw.form.push(1);rw.pd+=pf;
-      rl.l++;rl.cur=0;rl.lcur++;rl.lbest=Math.max(rl.lbest,rl.lcur);rl.form.push(0);rl.pt+=pf;
+      rw.w++;rw.cur++;rw.best=Math.max(rw.best,rw.cur);rw.lcur=0;rw.form.push(1);rw.pd+=pf;rw.pt+=lf;
+      rl.l++;rl.cur=0;rl.lcur++;rl.lbest=Math.max(rl.lbest,rl.lcur);rl.form.push(0);rl.pt+=pf;rl.pd+=lf;
       const h=s.h2h[w]||(s.h2h[w]={});h[l]=(h[l]||0)+1;
       const mil=t('stMil')[rw.cur];if(mil)notes.push(mil(W));
       if(rl.lcur>=3)notes.push(pick(t('stLoss',L,rl.lcur),m));
       if(h[l]>=3&&!((s.h2h[l]||{})[w]))notes.push(t('stDom',W,L,sc(h[l],0)));
       else if(prev===l)notes.push(t('stRev',W,L));
-      s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,by:e.by||null,bp:e.bp||null,conf:!!(confirmed[i]&&confirmed[i][l]),how:st.how||'',cb:st.by||null,at:strict&&st.at!==undefined?st.at:i,flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
+      s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,lf,by:e.by||null,bp:e.bp||null,conf:!!(confirmed[i]&&confirmed[i][l]),how:st.how||'',cb:st.by||null,at:strict&&st.at!==undefined?st.at:i,flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
       s.queue.push(l);const nx=s.queue.shift();if(side===1)s.p2=nx;else s.p1=nx;
-      s.end=null;                                  // a new result means the night is still going
+      s.end=s.re=null;                             // a new result means the night is still going
   };
+  const need=()=>strict&&s.matches.length?Math.max(1,Math.min(2,s.active.filter(p=>s.here[p]).length)):1;
   const out=p=>{if(s.p1===p)s.p1=null;else if(s.p2===p)s.p2=null;else s.queue=s.queue.filter(x=>x!==p);};
   ev.forEach((e,i)=>{
     // the waiting result goes on the board at the moment it is agreed to, not before
@@ -1032,7 +1107,7 @@ function fold1(n,dead){
       if(i in voided){s.voided[i]=voided[i];return;}
       if((e.p1&&(e.p1!==s.p1||e.p2!==s.p2))||!s.p1||!s.p2||(strict&&!(s.here[s.p1]&&s.here[s.p2]))){ignored[i]=1;if(s.dead<0)s.dead=i;return;}
       const st=settle[i];
-      if(strict&&!(st&&st.at<=i)){s.pend={i,id:e.id,m:e.m,side:e.side,w:e.side===1?s.p1:s.p2,l:e.side===1?s.p2:s.p1,t:e.t,by:e.by||null,bp:e.bp||null};return;}
+      if(strict&&!(st&&st.at<=i)){s.re=null;s.pend={i,id:e.id,m:e.m,side:e.side,w:e.side===1?s.p1:s.p2,l:e.side===1?s.p2:s.p1,t:e.t,by:e.by||null,bp:e.bp||null};return;}
       applyWin(e,i);
     }
     else if(e.k==='in'){if(!s.active.includes(e.p)||s.here[e.p]||(V&&e.bp!==e.p)){ignored[i]=1;return;}s.here[e.p]=1;}
@@ -1045,13 +1120,16 @@ function fold1(n,dead){
     else if(e.k==='swap'){if(s.pend||(e.p1&&(e.p1!==s.p1||e.p2!==s.p2))){ignored[i]=1;return;}const x=s.p1;s.p1=s.p2;s.p2=x;}
     // asking to end the night: it takes two fighters who checked in (one, while nothing has been played)
     else if(e.k==='end'){if(!e.p||(V&&e.bp!==e.p)||(s.matches.length&&!(s.active.includes(e.p)&&s.here[e.p]))){ignored[i]=1;return;}(s.end||(s.end={by:{},t:0})).by[e.p]=e.t;s.end.t=Math.max(s.end.t,e.t);}
-    else if(e.k==='stay'||e.k==='reopen')s.end=null;
+    else if(e.k==='stay')s.end=null;
+    // re: the night was closed and somebody opened it again, and nothing has been played since. They can close it again
+    // on their own, and it then ends when it really ended (t, when that was voted).
+    else if(e.k==='reopen'){s.re={by:e.bp||null,t:s.end&&Object.keys(s.end.by).length>=need()?s.end.t:0};s.end=null;}
   });
   for(let k=stack.length-1;k>=0;k--){if(!(stack[k] in ignored)){s.lastUndoable=stack[k];s.lastUndoableId=ev[stack[k]].id||null;break;}}
   s.last=s.matches[s.matches.length-1]||null;
   const tg=s.pend||s.last;
   if(tg)s.open=(contestOf[tg.i]||[]).map(ci=>contests[ci]).find(c=>c.status==='open')||null;
-  s.endNeed=strict&&s.matches.length?Math.max(1,Math.min(2,s.active.filter(p=>s.here[p]).length)):1;
+  s.endNeed=s.re&&s.end&&(!V||s.end.by[s.re.by])?1:need();
   s.endOk=!!s.end&&Object.keys(s.end.by).length>=s.endNeed;
   return s;
 }
@@ -1067,7 +1145,7 @@ function allTime(F){
     if(!s.matches.length)continue;
     const top=Math.max(0,...s.all.map(p=>s.rec[p].w)),tops=s.all.filter(p=>top>0&&s.rec[p].w===top);
     tops.forEach(p=>A[p].top++);
-    past.push({n,count:s.matches.length,tops,top,perfects:s.matches.reduce((a,m)=>a+m.pf,0)});
+    past.push({n,count:s.matches.length,tops,top,perfects:s.matches.reduce((a,m)=>a+m.pf+m.lf,0)});
     for(const w in s.h2h)for(const l in s.h2h[w]){const hw=H[w]||(H[w]={});hw[l]=(hw[l]||0)+s.h2h[w][l];}
   }
   return{rows:Object.values(A).filter(a=>a.w+a.l>0),A,H,past,bestPd};
@@ -1286,7 +1364,8 @@ function autoEnd(){
   const last=Math.max(ms(n.created),...(n.events||[]).map(e=>e.t||0));
   if(Date.now()-last<STALE_MS)return;
   closing[n.id]=1;
-  store.patch('nights',n.id,{ended:new Date(last+60000).toISOString(),auto:true});
+  const re=fold(n).re;
+  store.patch('nights',n.id,{ended:new Date(re&&re.t||last+60000).toISOString(),auto:true});
   toast(t('tAutoEnded'));
 }
 // The night ends once enough fighters have asked. Every phone that sees the votes writes the same closing time,
@@ -1298,7 +1377,7 @@ function closeIfVoted(){
   if(!s.endOk||s.pend||s.open){delete ending[n.id];return;}
   if(ending[n.id]===s.end.t)return;
   ending[n.id]=s.end.t;
-  store.patch('nights',n.id,{ended:new Date(s.end.t).toISOString(),auto:false});
+  store.patch('nights',n.id,{ended:new Date(s.re&&s.re.t||s.end.t).toISOString(),auto:false});
 }
 function resumeNight(id){
   if(readOnly||current())return;
@@ -1344,23 +1423,26 @@ function undo(targetId){
 // A perfect can go on any match tonight, and on the last finished night's until the next night starts
 // (nobody had time to enter it before the next fight). It goes into that night's log like any other event.
 const perfOpen=n=>!!n&&(n.ended?!current()&&nights[0]===n:n===current());
-const perfSeg=pf=>`<div class="seg" role="group" aria-label="${esc(t('perfAria'))}">${[0,1,2,3].map(k=>`<button type="button" data-perf="${k}" aria-pressed="${pf===k}">${k}</button>`).join('')}</div>`;
-const openAsk=(s,i)=>(s.askOf[i]||[]).map(ai=>s.asks[ai]).find(a=>a.status==='open')||null;
+// lo: the one who lost the match. In a first-to-three they can have won two rounds at most.
+const perfSeg=(pf,lo)=>`<div class="seg" role="group" aria-label="${esc(t('perfAria'))}">${(lo?[0,1,2]:[0,1,2,3]).map(k=>`<button type="button" data-perf="${k}"${lo?' data-lo="1"':''} aria-pressed="${pf===k}">${k}</button>`).join('')}</div>`;
+const perfRows=m=>[[m.w,m.pf,0],[m.l,m.lf,1]].map(([p,k,lo])=>`<div class="hub-row pf"><span class="lbl2">${esc(t('perfFor',nm(p)))}</span>${perfSeg(k,lo)}</div>`).join('');
+const perfBy=(a,m)=>a.lo?[m.l,m.w]:[m.w,m.l];   // whose perfect a request is about, and over whom
+const openAsk=(s,i,lo)=>(s.askOf[i]||[]).map(ai=>s.asks[ai]).find(a=>a.status==='open'&&a.lo===!!lo)||null;
 const openAsks=s=>Object.values(s.asks).filter(a=>a.status==='open');
 const askById=(s,id)=>Object.values(s.asks).find(a=>a.id===id)||null;
 const perfVoters=(s,p)=>s.active.filter(x=>x!==p&&(!s.strict||s.here[x]));
 // From 4.7 tapping a perfect asks for it: it counts once two other fighters approve, like a contested result.
-function askPerf(winId,k,nid){
+function askPerf(winId,k,nid,lo){
   const n=nid?nights.find(x=>x.id===nid):current();if(!n)return null;
   if(!perfOpen(n)){toast(t('tPerfClosed'));return null;}
   if(needIdentity())return null;
   const s=fold(n),m=s.matches.find(x=>x.id===winId);if(!m){toast(t('tGone'));return null;}
-  if(openAsk(s,m.i)){toast(t('tPerfWaiting'));return null;}
-  if(m.pf===k){toast(t('tPerfSame'));return null;}
+  if(openAsk(s,m.i,lo)){toast(t('tPerfWaiting'));return null;}
+  if((lo?m.lf:m.pf)===k){toast(t('tPerfSame'));return null;}
   const p=myPid()||null,voters=perfVoters(s,p);
   if(!voters.length){toast(t('tNoVoters'));return null;}
-  return pushTo(n,x=>{const y=x.matches.find(z=>z.id===winId);return !y?t('tGone'):openAsk(x,y.i)?t('tPerfWaiting'):'';},
-    {k:'perfask',of:winId,n:k,p,voters},t('tPerfAsked',Math.min(2,voters.length)),false);
+  return pushTo(n,x=>{const y=x.matches.find(z=>z.id===winId);return !y?t('tGone'):openAsk(x,y.i,lo)?t('tPerfWaiting'):'';},
+    {k:lo?'lperfask':'perfask',of:winId,n:k,p,voters},t('tPerfAsked',Math.min(2,voters.length)),false);
 }
 function votePerf(nid,askId,voter,yes){
   pushTo(nights.find(x=>x.id===nid),x=>{const a=askById(x,askId);return !a||a.status!=='open'?t('tAskClosed'):!a.voters.includes(voter)?t('tNotJury'):'';},
@@ -1378,8 +1460,9 @@ function askAct(b){
 }
 function askHtml(a,s,nid){
   const mp=myPid(),V=verified(),ro=readOnly,m=s.matches.find(x=>x.i===a.of);if(!m)return '';
+  const [by,on]=perfBy(a,m);
   const y=Object.values(a.votes).filter(Boolean).length,at=` data-ask="${esc(a.id)}" data-night="${esc(nid)}"`;
-  return `<div class="contest"><div><span class="stamp">${esc(t('perfAskStamp'))}</span> ${t('perfAskLine',a.p?esc(nm(a.p)):'',a.n,esc(nm(m.w)),esc(nm(m.l)),m.m)}</div>
+  return `<div class="contest"><div><span class="stamp">${esc(t('perfAskStamp'))}</span> ${t('perfAskLine',a.p?esc(nm(a.p)):'',a.n,esc(nm(by)),esc(nm(on)),m.m)}</div>
   <p class="note" style="margin:0">${esc(t('perfAskNote',a.need,a.voters.length,y))}</p>
   <ul class="jury">${a.voters.map(v=>{const val=a.votes[v],canV=!ro&&(!V||v===mp);
     return `<li>${av(v,'sm')}<b>${esc(nm(v))}</b>${val===true?`<span class="yes">${esc(t('pYesS'))}</span>`:val===false?`<span>${esc(t('pNoS'))}</span>`:`<span class="muted">${esc(t('notVoted'))}</span>`}${canV?`<span class="vb"><button type="button" class="mini" data-pv="1" data-v="${esc(v)}"${at}>${esc(t('pYes'))}</button><button type="button" class="mini" data-pv="0" data-v="${esc(v)}"${at}>${esc(t('pNo'))}</button></span>`:''}</li>`;}).join('')}</ul>
@@ -1405,11 +1488,13 @@ function endVoter(s){
   if(verified())return mp&&can(mp)?mp:null;
   return (mp&&s.active.includes(mp)&&can(mp)?mp:s.active.find(can))||null;
 }
+// True when this phone's fighter opened the night again and nothing was played since: their own tap closes it.
+const endSolo=s=>!!s.re&&(!verified()||(!!s.re.by&&s.re.by===myPid()));
 function voteEnd(){
   const n=current();if(!n||needIdentity())return;
   const s=fold(n),p=endVoter(s);
   if(!p){toast(t(s.end&&s.end.by[myPid()]?'tEndVoted':'tEndNotIn'));return;}
-  const done=Object.keys(s.end?s.end.by:{}).length+1>=s.endNeed;
+  const done=endSolo(s)||Object.keys(s.end?s.end.by:{}).length+1>=s.endNeed;
   push(x=>x.pend||x.open?t('tPendFirst'):x.matches.length&&!(x.active.includes(p)&&x.here[p])?t('tEndNotIn'):'',{k:'end',p},done?'':t('tEndAsked'),false);
 }
 function keepPlaying(){push(x=>x.end?'':t('tNoEnd'),{k:'stay'},t('tStay'),false);}
@@ -1487,8 +1572,8 @@ function react(n,fresh){
     if(e.k==='undo')clr=true;
     if(e.k==='win'){const P=s.pend;if(!m&&P&&P.i===i){say.push(t('sayPend',nm(P.w),nm(P.l)));bub=`<span class="stamp">${esc(t('pendStamp'))}</span><span>${esc(t('bPend',nm(P.w),nm(P.l)))}</span>`;if(mp===P.l)buzz([90,60,90]);}}
     else if(e.k==='perf'&&e.n>0){const x=s.matches.find(y=>y.id===e.of);if(x){say.push(t('sayPerf',nm(x.w),nm(x.l)));bub=`<span class="stamp big">${esc(t('perfect'))}</span><span>${t('bPerf',esc(nm(x.w)),esc(nm(x.l)),e.n)}</span>`;}}
-    else if(e.k==='perfask'){const a=s.asks[i],x=a&&s.matches.find(y=>y.i===a.of);if(x&&a.status==='open'){say.push(t('sayPerfAsk',nm(x.w),nm(x.l)));bub=`<span class="stamp">${esc(t('perfAskStamp'))}</span><span>${t('bPerf',esc(nm(x.w)),esc(nm(x.l)),a.n)}</span>`;if(mp&&a.voters.includes(mp))buzz([90,60,90]);}}
-    else if(e.k==='pvote'){const a=Object.values(s.asks).find(z=>z.at===i),x=a&&s.matches.find(y=>y.i===a.of);if(x&&a.status==='ok'&&a.n>0){say.push(t('sayPerf',nm(x.w),nm(x.l)));bub=`<span class="stamp big">${esc(t('perfect'))}</span><span>${t('bPerf',esc(nm(x.w)),esc(nm(x.l)),a.n)}</span>`;}}
+    else if(e.k==='perfask'||e.k==='lperfask'){const a=s.asks[i],x=a&&s.matches.find(y=>y.i===a.of);if(x&&a.status==='open'){const [by,on]=perfBy(a,x).map(nm);say.push(t('sayPerfAsk',by,on));bub=`<span class="stamp">${esc(t('perfAskStamp'))}</span><span>${t('bPerf',esc(by),esc(on),a.n)}</span>`;if(mp&&a.voters.includes(mp))buzz([90,60,90]);}}
+    else if(e.k==='pvote'){const a=Object.values(s.asks).find(z=>z.at===i),x=a&&s.matches.find(y=>y.i===a.of);if(x&&a.status==='ok'&&a.n>0){const [by,on]=perfBy(a,x).map(nm);say.push(t('sayPerf',by,on));bub=`<span class="stamp big">${esc(t('perfect'))}</span><span>${t('bPerf',esc(by),esc(on),a.n)}</span>`;}}
     else if(e.k==='taunt'){say.push(t('sayTaunt',nm(e.from),nm(e.to),e.text));bub=`${e.from?av(e.from,'sm'):''}<span>${t('bTaunt',esc(nm(e.from)),esc(nm(e.to)))}</span><q>${esc(e.text)}</q>`;}
     else if(e.k==='contest'){const mn=matchNum(s,ev,e.of);say.push(t('sayContest',nm(e.p),mn));bub=`<span class="stamp">${esc(t('contestStamp'))}</span><span>${t('bContest',esc(nm(e.p)),mn)}</span>`;}
     else if(e.k==='vote'){const c=contestById(s,e.of);if(c&&c.at===i){const mn=matchNum(s,ev,ev[c.of].id),up=c.status==='upheld';say.push(t('sayVerdict',up,mn,c.claim));bub=`<span class="stamp">${esc(t('bVerdictStamp',up))}</span><span>${t('bVerdict',mn)}</span>`;}}
@@ -1602,10 +1687,11 @@ function renderCall(n,s,LG){
   if(s.open){h=contestHtml(s.open,s);if(!ro&&(!V||(s.open.voters.includes(mp)&&!(mp in s.open.votes))))k='me';}
   else if(P){
     const by=P.bp&&P.bp!==P.l?nm(P.bp):'',take=!ro&&canUndo(s,n)&&s.lastUndoable===P.i?mini('undo',t('takeBack')):'';
+    // "Yes, I lost" stands where "I lost" stood a moment ago, so the loser's thumb finds the same answer in the same place
     if(V&&mp===P.l){k='me';
-      h=q(t('pYou',nm(P.w)),t('pYouSub',by))+`<div class="btns">${big('','okloss',esc(t('okLoss')))}${big('line','dispute',esc(t('noLoss')))}</div>`;}
+      h=q(t('pYou',nm(P.w)),t('pYouSub',by))+`<div class="btns">${big('line','dispute',esc(t('noLoss')))}${big('','okloss',esc(t('okLoss')))}</div>`;}
     else if(!V&&!ro){k='me';
-      h=q(t('pWait',nm(P.w),nm(P.l)),t('pWaitSub',by))+`<div class="btns">${big('','okloss',esc(t('confirmLocal',nm(P.l))))}${big('line','dispute',esc(t('noLoss')))}</div>`+(take?`<div class="row">${take}</div>`:'');}
+      h=q(t('pWait',nm(P.w),nm(P.l)),t('pWaitSub',by))+`<div class="btns">${big('line','dispute',esc(t('noLoss')))}${big('','okloss',esc(t('confirmLocal',nm(P.l))))}</div>`+(take?`<div class="row">${take}</div>`:'');}
     else{
       // the loser's phone is dead or far away: after half a minute somebody who was not in the fight can agree for them
       const left=WIT_MS-(Date.now()-P.t),canWit=!ro&&!!mp&&mp!==P.w&&s.active.includes(mp)&&!away(mp);
@@ -1671,9 +1757,9 @@ function renderHub(n,s,LG){
   if(decided)bits.push(esc(L.flipped?t('juryVote',tally(decided)):t('cRejected',tally(decided))));
   const canConfirm=!s.strict&&!ro&&!L.conf&&!s.open&&(!V||mp===L.l),canContest=!ro&&!s.open&&!s.pend&&!L.flipped,canUn=!ro&&!s.pend&&canUndo(s,n)&&s.lastUndoable===L.i;
   const acts=(canConfirm?`<button type="button" class="primary" data-act="confirm">${esc(V?t('confirmMine'):t('confirmLocal',nm(L.l)))}</button>`:'')+(canContest?`<button type="button" class="ghost" data-act="contest">${esc(t('contest'))}</button>`:'')+(canUn?`<button type="button" class="ghost" data-act="undo">${esc(t('undo'))}</button>`:'');
-  hub.innerHTML=`<div class="res">${av(L.w,'')}<div class="res-t"><span class="m">${esc(t('lastRes'))} · ${esc(t('match',L.m))}</span>${t('beat','<b>'+esc(nm(L.w))+'</b>',esc(nm(L.l)))}${L.flipped?` <span class="tag">${esc(t('overturned'))}</span>`:''}${L.pf?` <span class="tag">${esc(t('perfect'))}${L.pf>1?' ×'+L.pf:''}</span>`:''}
+  hub.innerHTML=`<div class="res">${av(L.w,'')}<div class="res-t"><span class="m">${esc(t('lastRes'))} · ${esc(t('match',L.m))}</span>${t('beat','<b>'+esc(nm(L.w))+'</b>',esc(nm(L.l)))}${L.flipped?` <span class="tag">${esc(t('overturned'))}</span>`:''}${L.pf?` <span class="tag">${esc(t('perfect'))}${L.pf>1?' ×'+L.pf:''}</span>`:''}${L.lf?` <span class="tag">${esc(t('perfOf',nm(L.l)))}${L.lf>1?' ×'+L.lf:''}</span>`:''}
     <small>${bits.join(' · ')}</small></div><button type="button" class="mini" data-act="more" aria-expanded="${hubOpen}">${esc(hubOpen?t('less'):t('details'))}</button></div>
-    ${ro?'':`<div class="hub-row pf"><span class="lbl2">${esc(t('perfFor',nm(L.w)))}</span>${perfSeg(L.pf)}</div>`}
+    ${ro?'':perfRows(L)}
     ${openAsks(s).map(a=>askHtml(a,s,n.id)).join('')}
     ${hubOpen?`<div class="more">${notes.length?`<ul class="notes">${notes.slice(0,3).map(([x,g])=>`<li${g?' class="gold"':''}>${g?'':`<i>${esc(t('ringside'))}</i> `}${esc(x)}</li>`).join('')}</ul>`:''}
     ${!ro&&s.matches.length>1?`<div class="hub-row"><span class="lbl2">${esc(t('perfEarlier'))}</span><button type="button" class="mini" data-act="golog">${esc(t('logH'))}</button></div>`:''}
@@ -1700,7 +1786,7 @@ function renderBelt(LG,AT){
   $('#beltBox').innerHTML=`<div class="beltbox"><span class="bi">${BELT_SVG}</span>${cur?av(cur.p,'md'):''}<div><span>${esc(t('beltH'))}</span><b>${esc(cur?nm(cur.p):t('beltVacant'))}</b>${(cur?t('beltSince',day(cur.t0),cur.def):t('beltVacantNote')).split(' · ').map(x=>`<span>${esc(x)}</span>`).join('')}</div>${b.reigns.length>1?`<button type="button" class="mini" data-act="reigns">${esc(t('beltHist'))}</button>`:''}</div>
   <div class="beltbox cup"><span class="bi">${CUP_SVG}</span>${c?av(c,'md'):''}<div><span>${esc(t('cupH'))}</span><b>${esc(c?nm(c):t('cupNone'))}</b><span>${esc(a?t('cupLine',a.w,pct(a)):t('cupNoneNote'))}</span></div></div>`;
 }
-function renderRecords(AT,LG){
+function recordItems(AT,LG){
   const rows=AT.rows,items=[],top=(k,min)=>rows.filter(r=>r[k]>=min).sort((a,b)=>b[k]-a[k])[0];
   let r=top('best',2);if(r)items.push([t('recStreak'),`${nm(r.id)} · ${r.best}`]);
   r=top('lbest',2);if(r)items.push([t('recLose'),`${nm(r.id)} · ${r.lbest}`]);
@@ -1709,6 +1795,10 @@ function renderRecords(AT,LG){
   const rg=LG.belt.reigns.slice().sort((a,b)=>b.def-a.def)[0];if(rg&&rg.def>0)items.push([t('recReign'),`${nm(rg.p)} · ${t('recDef',rg.def)}`]);
   if(LG.up)items.push([t('recUpset'),t('recUpsetLine',nm(LG.up.w),nm(LG.up.l),Math.max(1,Math.round(LG.up.ex*100)))]);
   const pk=Object.keys(LG.R).filter(p=>LG.R[p].n).sort((a,b)=>LG.R[b].peak-LG.R[a].peak)[0];if(pk&&LG.R[pk].peak>1000)items.push([t('recPeak'),`${nm(pk)} · ${Math.round(LG.R[pk].peak)}`]);
+  return items;
+}
+function renderRecords(AT,LG){
+  const items=recordItems(AT,LG);
   $('#records').innerHTML=`<h2 class="mt">${esc(t('recordsH'))}</h2>`+(items.length?`<ul class="recs">${items.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`:`<p class="note">${esc(t('recNone'))}</p>`);
   const pr=Object.values(LG.pund).sort((a,b)=>b.pts-a.pts||b.c-a.c||nm(a.id).localeCompare(nm(b.id)));
   $('#pundits').innerHTML=pr.length?`<h2 class="mt">${esc(t('punditH'))}</h2><p class="note">${esc(t('punditHelp'))}</p><div class="scroll"><table class="st"><tr>${t('thP').map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${pr.map((x,i)=>`<tr${i===0&&x.pts?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(x.id,'sm')}${esc(nm(x.id))}</td><td>${x.pts}</td><td>${x.c}</td><td>${x.pf}</td></tr>`).join('')}</table></div>`:'';
@@ -1745,9 +1835,10 @@ function describe(e,i,ev,s){
   const N=x=>esc(nm(x)),tgt=id=>ev[s.ix[id]];
   switch(e.k){
     case 'start':return esc(t('lStart',e.order.map(nm).join(', ')));
-    case 'win':{const m=s.matches.find(x=>x.i===i),w=m?m.w:e.w,l=m?m.l:e.l;let r=`<span class="m">${esc(t('match',m?m.m:e.m))}</span>${t('beat','<b>'+N(w)+'</b>',N(l))}`;if(m&&m.pf)r+=`<span class="stamp">${esc(t('perfect'))}${m.pf>1?' ×'+m.pf:''}</span>`;if(m&&(m.conf||m.how))r+=' <span class="ok">✓</span>';return r;}
+    case 'win':{const m=s.matches.find(x=>x.i===i),w=m?m.w:e.w,l=m?m.l:e.l;let r=`<span class="m">${esc(t('match',m?m.m:e.m))}</span>${t('beat','<b>'+N(w)+'</b>',N(l))}`;if(m&&m.pf)r+=`<span class="stamp">${esc(t('perfect'))}${m.pf>1?' ×'+m.pf:''}</span>`;if(m&&m.lf)r+=`<span class="stamp">${esc(t('perfOf',nm(l)))}${m.lf>1?' ×'+m.lf:''}</span>`;if(m&&(m.conf||m.how))r+=' <span class="ok">✓</span>';return r;}
     case 'perf':return esc(t('lPerf',matchNum(s,ev,e.of),e.n|0));
     case 'perfask':return esc(t('lPerfAsk',e.p?nm(e.p):'',matchNum(s,ev,e.of),e.n|0));
+    case 'lperfask':{const x=s.matches.find(y=>y.id===e.of);return esc(t('lPerfAskL',e.p?nm(e.p):'',matchNum(s,ev,e.of),e.n|0,x?nm(x.l):''));}
     case 'pvote':{const a=askById(s,e.of);return esc(t('lPVote',nm(e.p),!!e.yes,a?matchNum(s,ev,ev[a.of].id):'?'));}
     case 'pcancel':{const a=askById(s,e.of);return esc(t('lPCancel',a?matchNum(s,ev,ev[a.of].id):'?'));}
     case 'confirm':{const x=tgt(e.of),mn=matchNum(s,ev,e.of);return esc(verified()&&e.bp&&x&&e.bp!==x.l?t('lConfirmWit',nm(e.bp),nm(e.p),mn):t('lConfirm',nm(e.p),mn));}
@@ -1776,9 +1867,9 @@ function logHtml(n,s,live){
     const off=e.k==='win'&&s.strict&&!(i in s.undoneBy||i in s.voided||i in s.ignored)&&!s.matches.some(x=>x.i===i),wait=off&&!!s.pend&&s.pend.i===i;
     const undone=i in s.undoneBy||i in s.voided||i in s.ignored||(off&&!wait),notes=[];
     const by=e.bp?nm(e.bp):'';
-    if(by&&!['taunt','vote','contest','confirm','perfask','pvote'].includes(e.k)&&!(own[e.k]&&e.p===e.bp))notes.push(esc(t('nBy',by)));
+    if(by&&!['taunt','vote','contest','confirm','perfask','lperfask','pvote'].includes(e.k)&&!(own[e.k]&&e.p===e.bp))notes.push(esc(t('nBy',by)));
     if(i in s.ignored)notes.push(esc(t(e.k==='perf'?'nPerfOld':'nIgnored')));
-    if(e.k==='perfask'&&s.asks[i]){const a=s.asks[i];notes.push(esc(a.status==='open'?t('nAskOpen',Object.values(a.votes).filter(Boolean).length,a.need):a.status==='ok'?t('nAskOk'):a.status==='back'?t('nAskBack'):t('nAskNo')));}
+    if((e.k==='perfask'||e.k==='lperfask')&&s.asks[i]){const a=s.asks[i];notes.push(esc(a.status==='open'?t('nAskOpen',Object.values(a.votes).filter(Boolean).length,a.need):a.status==='ok'?t('nAskOk'):a.status==='back'?t('nAskBack'):t('nAskNo')));}
     if(i in s.undoneBy)notes.push(esc(t('nUndoneAt',hhmm(ev[s.undoneBy[i]].t))));
     if(i in s.voided)notes.push(esc(t('nVoided')));
     if(off)notes.push(esc(wait?t('nPending',nm(s.pend.l)):t('nNeverConf')));
@@ -1811,11 +1902,11 @@ function feedItems(D){
     for(const e of (n.events||[]))if(e.k==='taunt')taunt(e);
     const i=LG.info[n.id];if(!i)continue;
     const r0=i.rows[0],id=esc(n.id);
-    if(n.ended){const end=ms(n.ended),ev=n.events||[],S=i.s,late=(m,k,tt,by)=>it.push({t:tt,p:m.w,h:t('fPerfLate',N(m.w),N(m.l),m.m,esc(day(n.created)),k)+(by?' · '+esc(t('nBy',nm(by))):'')});
+    if(n.ended){const end=ms(n.ended),ev=n.events||[],S=i.s,late=(m,k,tt,by,lo)=>it.push({t:tt,p:lo?m.l:m.w,h:t('fPerfLate',N(lo?m.l:m.w),N(lo?m.w:m.l),m.m,esc(day(n.created)),k)+(by?' · '+esc(t('nBy',nm(by))):'')});
       ev.forEach((e,k)=>{if(e.k==='perf'&&e.t>end&&!(k in S.ignored)){const m=S.matches.find(x=>x.id===e.of);if(m)late(m,e.n|0,e.t,e.bp);}});
-      Object.values(S.asks).forEach(a=>{const e=ev[a.at];if(a.status==='ok'&&e&&e.t>end){const m=S.matches.find(x=>x.i===a.of);if(m)late(m,a.n,e.t,a.p);}});
+      Object.values(S.asks).forEach(a=>{const e=ev[a.at];if(a.status==='ok'&&e&&e.t>end){const m=S.matches.find(x=>x.i===a.of);if(m)late(m,a.n,e.t,a.p,a.lo);}});
       // a request still open on a finished night: news on Ringside, so the voters see it
-      Object.values(S.asks).forEach(a=>{if(a.status==='open'&&a.t>end){const m=S.matches.find(x=>x.i===a.of);if(m)it.push({t:a.t,p:a.p||m.w,h:`<b>${esc(t('perfAskStamp'))}</b> ${t('perfAskLine',a.p?N(a.p):'',a.n,N(m.w),N(m.l),m.m)} ${esc(t('fAskWhere',day(n.created)))}`});}});}
+      Object.values(S.asks).forEach(a=>{if(a.status==='open'&&a.t>end){const m=S.matches.find(x=>x.i===a.of),[by,on]=m?perfBy(a,m):[];if(m)it.push({t:a.t,p:a.p||m.w,h:`<b>${esc(t('perfAskStamp'))}</b> ${t('perfAskLine',a.p?N(a.p):'',a.n,N(by),N(on),m.m)} ${esc(t('fAskWhere',day(n.created)))}`});}});}
     if(n.ended){
       it.push({t:i.ended,big:1,p:i.champ,h:t('fNight',esc(t('matches',i.s.matches.length)),N(i.champ),sc(r0.w,r0.l))+(i.belt1?esc(t('fNightBelt',nm(i.belt1),i.belt1!==i.belt0)):'')+(i.cup1&&i.cup1!==i.cup0?esc(t('fNightCup',nm(i.cup1))):''),
         btn:`<button type="button" class="mini" data-recap="${id}">${esc(t('recapBtn'))}</button><button type="button" class="mini" data-nlog="${id}">${esc(t('logBtn'))}</button>`+(canResume(n)?`<button type="button" class="mini" data-resume="${id}">${esc(t('resume'))}</button>`:'')});
@@ -2159,7 +2250,7 @@ function openLineup(){
   ${ro?'':`<form class="add" id="addLive"><input id="liveName" list="known" maxlength="16" autocomplete="off" placeholder="${esc(t('livePh'))}" aria-label="${esc(t('playerAria'))}"><button type="submit">${esc(t('add'))}</button></form><datalist id="known">${plist().filter(p=>!s.active.includes(p.id)).map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`}
   <ul class="roster">${rows}</ul>
   ${ro?'':`<div class="actions"><button type="button" class="ghost" data-act="swap" ${s.p1&&s.p2&&!s.pend?'':'disabled'}>${esc(t('swap'))}</button></div>`}
-  <h4>${esc(t('end'))}</h4><p class="note">${esc(t(!s.strict?'endRule0':s.endNeed>1?'endRule2':'endRule1'))}${votes.length?' '+esc(t('endAsked',votes.map(nm).join(', '),votes.length,s.endNeed)):''}</p>
+  <h4>${esc(t('end'))}</h4><p class="note">${esc(t(!s.strict?'endRule0':endSolo(s)?'endRuleRe':s.endNeed>1?'endRule2':'endRule1'))}${votes.length?' '+esc(t('endAsked',votes.map(nm).join(', '),votes.length,s.endNeed)):''}</p>
   ${ro?'':`<div class="actions">${v||(V&&!mp)?`<button type="button" class="ghost danger" data-act="end">${esc(armed('end')?t('endArm'):V||!s.end?t('end'):t('endAs',nm(v)))}</button>`:''}${s.end?`<button type="button" class="ghost" data-act="endno">${esc(t('endNo'))}</button>`:''}</div>`}
   ${PRACTICE||ro?'':`<div class="pbox"><p class="note">${esc(t('practiceNote'))}</p><button type="button" class="ghost" data-act="practice">${esc(t('practiceBtn'))}</button></div>`}`);
   if(re){$('#panel').scrollTop=top;const i=$('#liveName');if(i){i.value=keep;if(foc)i.focus();}}
@@ -2268,8 +2359,8 @@ function openPerf(nid,winId,back){
   const s=derive().F.get(nid)||fold(n),m=s.matches.find(x=>x.id===winId);
   if(!m){toast(t('tGone'));return;}
   openSheet({type:'perf',night:nid,of:winId,back},`<h3>${esc(t('match',m.m))}</h3><p class="note">${t('beat','<b>'+esc(nm(m.w))+'</b>',esc(nm(m.l)))}${n.ended?' · '+esc(day(n.created)):''}</p>
-  <div class="hub-row"><span class="lbl2">${esc(t('perfFor',nm(m.w)))}</span>${perfSeg(m.pf)}</div>
-  ${(q=>q?askHtml(q,s,nid):`<p class="note">${esc((k=>k?t('perfNeed',k):t('tNoVoters'))(Math.min(2,perfVoters(s,myPid()||null).length)))}</p>`)(openAsk(s,m.i))}
+  ${perfRows(m)}
+  ${(q=>q.length?q.map(a=>askHtml(a,s,nid)).join(''):`<p class="note">${esc((k=>k?t('perfNeed',k):t('tNoVoters'))(Math.min(2,perfVoters(s,myPid()||null).length)))}</p>`)([0,1].map(lo=>openAsk(s,m.i,lo)).filter(Boolean))}
   ${n.ended?`<p class="note">${esc(t('perfLate'))}</p>`:''}
   ${back?`<div class="actions"><button type="button" class="ghost" data-act="perfback">${esc(t('perfBack'))}</button></div>`:''}`);
 }
@@ -2359,7 +2450,7 @@ function winFx(m){
 // ---- the arena screen ----
 // The night on a big screen: a PC or a TV next to the game. It only shows: results are still declared on the phones.
 // The room, the lights and the cameras are in arena.js, which is loaded when the screen is opened (menu, or ?arena in the address).
-let arenaOn=false,arenaWant=new URLSearchParams(location.search).has('arena'),arSt=null,arP=null,arHold=null,arWin=null,arPair=null,arPod='',arIdleT=0,arDemo=null,arSnd=false;   // arSnd: the fight's own sounds, off until asked for (the room hears the real game)
+let arenaOn=false,arenaWant=new URLSearchParams(location.search).has('arena'),arSt=null,arP=null,arHold=null,arWin=null,arPair=null,arPod='',arIdleT=0,arDemo=null,arSnd=false,arAfter=null,arWas=null,arUp={until:0};   // arSnd: the fight's own sounds, off until asked for (the room hears the real game)
 const arenaFit=()=>Object.keys(FIGHTERS).length>0&&window.innerWidth>=900;
 function openArena(){
   if(arenaOn)return;
@@ -2370,7 +2461,7 @@ function openArena(){
 }
 function dropArena(){
   if(arSt){try{arSt.dispose();}catch(e){}arSt=null;}
-  arP=null;arHold=null;arWin=null;arSnd=false;$('#arena').classList.remove('calling');
+  arP=null;arHold=null;arWin=null;arSnd=false;arWas=null;$('#arena').classList.remove('calling');
   const old=$('#arenaCv'),cv=old.cloneNode(false);old.replaceWith(cv);
 }
 function closeArena(){
@@ -2391,12 +2482,12 @@ function arEvent(kind){
     if(w){c.className='ar-call win';c.style.setProperty('--k',w.side===1?'#3f80ff':'#ff4a38');c.innerHTML=`<b>${esc(t('arWins',w.name))}</b>${w.streak>1?`<span>${esc(t('streak',w.streak))}</span>`:''}`;c.hidden=false;}
     else c.hidden=true;
     const n=arDemo?arDemo.n:current(),s=n?fold(n):null,m=w&&s?s.matches.find(x=>x.m===w.m):null;
-    showTale(m?taleAfter(s,derive(),m):null);
+    arAfter=m?{pair:m.side===1?[m.w,m.l]:[m.l,m.w],x:taleAfter(s,derive(),m)||{h:t('match',m.m),s:t('beat',nm(m.w),nm(m.l))}}:null;   // over the numbers of the two, until the next pair
     el.classList.toggle('calling',!!w);
     if(arHold)arHold.rest=false;
     render();
   }
-  else if(kind==='over'){arHold=null;arWin=null;c.hidden=true;el.classList.remove('calling');showTale(null);if(arDemo)demoNext();render();}
+  else if(kind==='over'){arHold=null;arWin=null;arAfter=null;c.hidden=true;el.classList.remove('calling');showTale(null);if(arDemo)demoNext();render();}
 }
 // What the night makes of a fight, said in a ribbon over the arena: before it, what is at stake; after it, what it
 // changed. Nothing is decided here: it is all read from the night as the phones recorded it.
@@ -2469,11 +2560,52 @@ function stopDemo(quiet){
   clearTimeout(arDemo.t);arDemo=null;arHold=null;arWin=null;$('#arCall').hidden=true;$('#arena').classList.remove('calling');
   if(!quiet)render();
 }
+// Filled again only when something in it changed, so a movement that plays in a panel is not started over.
+function fill(el,html){if(el._h!==html){el._h=html;el.innerHTML=html;}}
+// What two fighters have done to each other: every match between them, oldest first, and their perfect rounds.
+function pairOf(a,b,D,extra){
+  const x={all:[0,0],perf:[0,0],ids:[]},of=s=>{for(const m of s.matches){const k=m.w===a&&m.l===b?0:m.w===b&&m.l===a?1:-1;if(k<0)continue;x.all[k]++;x.perf[k]+=m.pf;x.perf[1-k]+=m.lf;x.ids.push(m.w);}};
+  nights.slice().sort((p,q)=>ms(p.created)-ms(q.created)).forEach(n=>{const s=D.F.get(n.id);if(s)of(s);});
+  if(extra)of(extra);          // the demo's own night, which is not among the crew's
+  return x;
+}
+// The two who fight now, side by side: blue on the left, red on the right, and the better number of each pair bright.
+function tapeHtml(a,b,s,D,after){
+  const {AT,LG}=D,P=pairOf(a,b,D,arDemo?s:null),h=(x,y)=>(s.h2h[x]||{})[y]||0,A=AT.A[a]||{w:0,l:0},B=AT.A[b]||{w:0,l:0};let i=0;
+  const row=(label,x,y,c,X,Y)=>`<div${c?` class="${c}"`:''} style="--i:${i++}"><dt>${esc(label)}</dt><dd class="${x>y?'hi':''}" style="--k:#3f80ff">${X===undefined?x:X}</dd><dd class="${y>x?'hi':''}" style="--k:#ff4a38">${Y===undefined?y:Y}</dd></div>`;
+  const rt=p=>(LG.R[p]||{r:1000}).r,odd=Math.round(100/(1+Math.pow(10,(rt(b)-rt(a))/400))),last=P.ids.slice(-6),na=nemOf(a,AT),nb=nemOf(b,AT),r0=x=>x.w+x.l?x.w/(x.w+x.l):-1;
+  const nem=(x,o)=>x?`<span${x.id===o?' style="color:#ff7a6a"':''}>${esc(nm(x.id))}</span>`:'–';
+  const x=after||taleBefore(s,D);
+  return {c:x&&x.c||'',h:`<h4>${esc(x?x.h:t('arTape'))}${x?`<small>${esc(x.s)}</small>`:P.ids.length?'':`<small>${esc(t('arFirst'))}</small>`}</h4><dl class="ar-vs">`
+    +row(t('arVsTon'),h(a,b),h(b,a),'lead')+row(t('arVsAll'),P.all[0],P.all[1],'lead')
+    +row(t('arVsPerf'),P.perf[0],P.perf[1])
+    +row(t('arWinAll'),r0(A),r0(B),'',esc(pct(A)),esc(pct(B)))
+    +row(t('nemesis'),0,0,'names',nem(na,b),nem(nb,a))
+    +`<div class="wide" style="--i:${i++}"><dt>${esc(t('arOdds'))}</dt><dd><div class="ar-odds"><span style="flex:${odd} 0 0">${odd}%</span><span style="flex:${100-odd} 0 0">${100-odd}%</span></div></dd></div>`
+    +(last.length?`<div class="wide" style="--i:${i++}"><dt>${esc(t('arVsLast',last.length))}</dt><dd><span class="ar-run">${last.map(p=>`<i${p===b?' class="r"':''}>${esc(nm(p).slice(0,5))}</i>`).join('')}</span></dd></div>`:'')
+    +'</dl>'};
+}
+// The two tables share the height of the screen: full size for a crew of four, smaller for more.
+const arSize=n=>Math.min(1,39.2/(3.2+9.25*Math.max(n,1))).toFixed(3);
+const tilesHtml=(h,items)=>`<h4>${esc(h)}</h4><ul class="ar-tiles">${items.slice(0,6).map(([x,y])=>`<li><span>${esc(x)}</span><b>${esc(y)}</b></li>`).join('')}</ul>`;
+function arTableHtml(rows,title,tie,note,LG){
+  const up=(p,k)=>arUp.until>Date.now()&&arUp[p+k]?' bump':'',n=rows.length;
+  return `<h4>${esc(title)}<small>${esc(note)}</small></h4><table class="ar-t" style="font-size:${arSize(n)}em"><tr><th></th><th class="who"></th>${t('thT').slice(2,6).map(x=>`<th>${esc(x)}</th>`).join('')}</tr>`
+    +rows.map((r,k)=>`<tr${k===0&&r.w?' class="ld"':''}><td class="pos">${tie[k]?'=':k+1}</td><td class="who"><div>${av(r.id)}<span>${esc(nm(r.id))}</span>${tags(r.id,LG)}</div></td><td class="num${up(r.id,'w')}">${r.w}</td><td class="num${up(r.id,'l')}">${r.l}</td><td class="sm">${pct(r)}</td><td class="sm${r.pd?'':' zero'}${up(r.id,'p')}">${r.pd||0}</td></tr>`).join('')+'</table>';
+}
+// Who beat whom, as on the phones' Table: the row's fighter against the column's. All time large, tonight under it.
+function arH2hHtml(ids,H,h,now,live){
+  const n=ids.length,hit=(x,y)=>now&&((x===now[0]&&y===now[1])||(x===now[1]&&y===now[0]));
+  return `<h4>${esc(t('h2hH'))}<small>${esc(t('alltime'))}${live?` · <b>${esc(t('tonight'))}</b>`:''}</small></h4><table class="ar-t ar-h2h" style="font-size:${arSize(n)}em;table-layout:fixed"><tr><th class="who"></th>${ids.map(p=>`<th><span class="cn">${esc(nm(p))}</span></th>`).join('')}</tr>`
+    +ids.map(p=>`<tr><td class="who"><div>${av(p)}<span>${esc(nm(p))}</span></div></td>${ids.map(q=>{if(p===q)return '<td class="cell self"></td>';
+      const w=(H[p]||{})[q]||0,l=(H[q]||{})[p]||0,x=h?(h[p]||{})[q]||0:0,y=h?(h[q]||{})[p]||0:0;
+      return `<td class="cell${w>l?' won':''}${hit(p,q)?' cur':''}"><b>${w+l?sc(w,l):'–'}</b>${live?`<i>${x+y?sc(x,y):'&nbsp;'}</i>`:''}</td>`;}).join('')}</tr>`).join('')+'</table>';
+}
 function renderArena(n,s,D){
   const LG=D.LG,AT=D.AT,i=LG.lastEnded,hold=arHold&&arHold.until>Date.now()?arHold:{};
   let a=null,b=null,mid=t('h1'),sub='',st=null,rows=[],th=t('tonight'),state='idle';
   if(n){
-    state='night';a=s.p1;b=s.p2;st=s;mid=t('match',s.matchNo);sub=arDemo?t('arDemoNote'):t('played',day(n.created),s.matches.length);
+    state='night';a=s.p1;b=s.p2;st=s;mid=t('match',s.matchNo);sub=arDemo?t('arDemoNote'):day(n.created);
     // the same order the night will be closed in
     const io=LG.info[n.id],pos=io?io.rows.map(r=>r.id):[];
     rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort((x,y)=>{const p=pos.indexOf(x.id),q=pos.indexOf(y.id);return p>=0&&q>=0?p-q:rank(x,y);});
@@ -2497,27 +2629,46 @@ function renderArena(n,s,D){
     $('#arMid').textContent=mid;$('#arSub').textContent=sub;
     const P=n&&s.pend,pe=$('#arPend');pe.hidden=!P;if(P)pe.textContent=t('waitConfirm',nm(P.l));
   }
+  // under the fight: the two who fight; after a night, the night in short; with no night on, the crew's records
+  const tape=$('#arTape'),tk=state==='night'&&a&&b?n.id+':'+s.matchNo+':'+a+':'+b:'';
+  const tint=x=>{for(const c of ['fire','ice','blood'])tape.classList.toggle(c,x.c===c);};
+  if(hold.top){if(arAfter&&!hold.rest&&s){const x=tapeHtml(...arAfter.pair,s,D,arAfter.x);fill(tape,x.h);tint(x);}}
+  else{
+    if(tk){
+      const x=tapeHtml(a,b,s,D);fill(tape,x.h);tape.hidden=false;
+      if(tk!==arTaleKey||!tape.classList.contains('ar-tape')){tape.className='ar-panel ar-tape fresh';setTimeout(()=>tape.classList.remove('fresh'),3200);}
+      tint(x);
+    }else{
+      const it=state==='podium'?(recapData(i.id)||{awards:[]}).awards:state==='idle'?recordItems(AT,LG):[];
+      tape.className='ar-panel ar-tape';tape.hidden=!it.length;if(it.length)fill(tape,tilesHtml(state==='podium'?t('arAwards'):t('recordsH'),it));
+    }
+  }
   if(!hold.rest){
-    const q=$('#arQueue'),tb=$('#arTable'),la=$('#arLast'),m=state==='night'?s.last:null;
-    q.hidden=!(state==='night'&&s.queue.length);
-    if(!q.hidden)q.innerHTML=`<h4>${esc(t('upNext'))}</h4><ol>${s.queue.map((p,k)=>{const r=s.rec[p];return `<li><span class="pos">${k+1}</span>${av(p)}<span>${esc(nm(p))}</span>${tags(p,LG)}<b>${r&&(r.w+r.l)?sc(r.w,r.l):''}</b></li>`;}).join('')}</ol>`;
-    tb.hidden=!rows.length;
+    const tb=$('#arTable'),hh=$('#arH2h'),ft=$('#arFoot'),live=state!=='idle';
+    // a number that just changed lights up for a moment
+    const is={};rows.forEach(r=>{is[r.id+'w']=r.w;is[r.id+'l']=r.l;is[r.id+'p']=r.pd;});
+    const key=state+(n?n.id:'');if(arWas&&arWas.key===key){const ch=Object.keys(is).filter(k=>arWas.is[k]!==is[k]);if(ch.length){arUp={until:Date.now()+2600};ch.forEach(k=>{arUp[k]=1;});}}arWas={key,is};
     // level on wins and losses (tonight's table): marked, with what parts them
-    const lvl=(x,y)=>!!x&&!!y&&x.w+x.l>0&&x.w===y.w&&x.l===y.l,tie=rows.map((r,k)=>state!=='idle'&&(lvl(r,rows[k-1])||lvl(r,rows[k+1])));
-    if(rows.length)tb.innerHTML=`<h4>${esc(th)}</h4><ol>${rows.map((r,k)=>`<li${k===0&&r.w?' class="top"':''}><span class="pos">${tie[k]?'=':k+1}</span>${av(r.id)}<span>${esc(nm(r.id))}</span>${tags(r.id,LG)}<b>${sc(r.w,r.l)}</b></li>`).join('')}</ol>${tie.includes(true)?`<p class="fn">${esc(t('arTieNote'))}</p>`:''}`;
-    la.hidden=!m;
-    if(m)la.innerHTML=`<h4>${esc(t('lastRes'))} · ${esc(t('match',m.m))}</h4><p>${esc(t('beat',nm(m.w),nm(m.l)))}${m.pf?' · '+esc(t('perfect')):''}</p>${m.notes[0]?`<small>${esc(m.notes[0])}</small>`:''}`;
+    const lvl=(x,y)=>!!x&&!!y&&x.w+x.l>0&&x.w===y.w&&x.l===y.l,tie=rows.map((r,k)=>live&&(lvl(r,rows[k-1])||lvl(r,rows[k+1])));
+    tb.hidden=!rows.length;if(rows.length)fill(tb,arTableHtml(rows.slice(0,8),th,tie,tie.includes(true)?t('arTieNote'):st?t('matches',st.matches.length):t('matches',AT.past.reduce((q,x)=>q+x.count,0)),LG));
+    // the crew's own order, so a fighter is always found in the same place
+    const inn=new Set(rows.map(r=>r.id)),ids=plist().map(p=>p.id).filter(p=>inn.has(p)).slice(0,8),H={};
+    for(const p of ids)for(const q of ids)(H[p]=H[p]||{})[q]=((AT.H[p]||{})[q]||0)+(arDemo?(s.h2h[p]||{})[q]||0:0);
+    hh.hidden=ids.length<2;if(!hh.hidden)fill(hh,arH2hHtml(ids,H,st&&st.h2h,state==='night'&&a&&b?[a,b]:null,live));
+    const m=state==='night'?s.last:null;ft.hidden=state!=='night';
+    if(!ft.hidden)fill(ft,`<section><h4>${esc(t('upNext'))}</h4>${s.queue.length?`<ol>${s.queue.slice(0,5).map((p,k)=>`<li><span class="pos">${k+1}</span>${av(p)}<span>${esc(nm(p))}</span></li>`).join('')}</ol>`:`<p>${esc(t('nobodyWaiting'))}</p>`}</section>`
+      +(m?`<section><h4>${esc(t('lastRes'))}</h4><p>${esc(t('beat',nm(m.w),nm(m.l)))}${m.pf?' · '+esc(t('perfect'))+(m.pf>1?' ×'+m.pf:''):''}${m.lf?' · '+esc(t('perfOf',nm(m.l)))+(m.lf>1?' ×'+m.lf:''):''}</p>${m.notes[0]?`<small>${esc(m.notes[0])}</small>`:''}</section>`:''));
   }
   if(!arSt){
+    if(tk)arTaleKey=tk;
     const cv=$('#arenaCv');
-    if(!arP)arP=import('./arena.js').then(x=>x.createArena(cv,{onEvent:arEvent,onLost:lostArena})).then(x=>{if(!cv.isConnected||!arenaOn){x.dispose();return;}arSt=x;x.warm(Object.values(FIGHTERS).map(f=>f.hq||f.glb));$('#arLoad').hidden=true;render();}).catch(()=>{if(arenaOn){closeArena();toast(t('arFail'));}});
+    if(!arP)arP=import('./arena.js').then(x=>x.createArena(cv,{onEvent:arEvent,onLost:lostArena})).then(x=>{if(!cv.isConnected||!arenaOn){x.dispose();return;}arSt=x;x.warm(Object.values(FIGHTERS).map(f=>f.hq||f.glb));$('#arLoad').hidden=true;arTaleKey='';render();}).catch(()=>{if(arenaOn){closeArena();toast(t('arFail'));}});
     return;
   }
   arSt.set('l',spec3d(a,LG,st,true));arSt.set('r',spec3d(b,LG,st,true));
   arSt.spar(state==='night'&&!!a&&!!b);   // a match is on: the two fight it out until the result comes in
-  // a new pair in the ring: what is at stake between them
-  const tk=state==='night'&&a&&b&&!arHold?n.id+':'+s.matchNo+':'+a+':'+b:'';
-  if(tk&&tk!==arTaleKey){arTaleKey=tk;const x=taleBefore(s,D);showTale(x,7500);arSt.stakes(x?x.k:0);}
+  // a new pair in the ring: the hall is louder the more is at stake between them (the words are over the two's numbers)
+  if(tk&&!arHold&&tk!==arTaleKey){arTaleKey=tk;const x=taleBefore(s,D);arSt.stakes(x?x.k:0);}
   else if(state!=='night'&&arTaleKey){arTaleKey='';arSt.stakes(0);}
   // a night that just ended: its champion celebrates, last place goes down, once
   const pk=state==='podium'?i.id+':'+i.ended:'';
@@ -2598,7 +2749,7 @@ function hubAct(e){
   if(a==='more'){hubOpen=!hubOpen;render();return;}
   if(a==='golog'){goLog();return;}
   if(!n)return;const s=fold(n),mp=myPid();
-  if(b.dataset.perf!=null&&s.last){askPerf(s.last.id,+b.dataset.perf);return;}
+  if(b.dataset.perf!=null&&s.last){askPerf(s.last.id,+b.dataset.perf,null,!!b.dataset.lo);return;}
   if(a==='confirm'&&s.last){if(verified()&&mp!==s.last.l){toast(t('tOnlyLoser',nm(s.last.l)));return;}confirmLoss(s.last.id);}
   else if(a==='contest')openContestSheet();
   else if(a==='undo')undo();
@@ -2673,7 +2824,7 @@ $('#panel').addEventListener('click',async e=>{
   if(b.dataset.nlog){openNightLog(b.dataset.nlog);return;}
   if(b.dataset.pf){openPerf(b.dataset.night,b.dataset.pf,true);return;}
   if(askAct(b))return;
-  if(b.dataset.perf!=null&&ctx.type==='perf'){if(askPerf(ctx.of,+b.dataset.perf,ctx.night)){if(ctx.back)openNightLog(ctx.night);else closeSheet();}return;}
+  if(b.dataset.perf!=null&&ctx.type==='perf'){if(askPerf(ctx.of,+b.dataset.perf,ctx.night,!!b.dataset.lo)){if(ctx.back)openNightLog(ctx.night);else closeSheet();}return;}
   if(a==='perfback'){openNightLog(ctx.night);return;}
   if(a==='close')closeSheet();
   else if(a==='lang'){setLang();openMenu();}
