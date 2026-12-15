@@ -1,6 +1,6 @@
 // Effects for Fight Night: Fight. Everything starts from a fighter's own bones:
 //  - heat: the body's material glows from inside around a bone (embers in the skin, electric veins, violet or gold light)
-//  - flipbooks: real fire, explosion, smoke and dust (MiniMax H3 clips on black, fx/*.jpg) that stream off the moving limb
+//  - flipbooks: real fire, explosion, smoke and dust (MiniMax H3 clips on black, fx/*.webp) that stream off the moving limb
 //  - ribbon: the surface a limb sweeps through the air
 //  - bolts: sharp lightning between bones, the floor and the sky
 //  - streaks, stars, rings: crisp sparks and impacts; splinters: real tumbling pieces of wood
@@ -323,7 +323,7 @@ const ARCS = [['LeftHand', 'Head'], ['RightHand', 'Head'], ['LeftHand', 'LeftArm
 
 export class Effects {
   constructor(scene, version, base = '') {
-    const tl = new THREE.TextureLoader(), tex = n => { const t = tl.load(`${base}fx/${n}.jpg${version}`); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; };
+    const tl = new THREE.TextureLoader(), tex = n => { const t = tl.load(`${base}fx/${n}.webp${version}`); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; };
     this.smoke = new Quads(scene, 48, tex('smoke'), .6); this.dust = new Quads(scene, 24, tex('dust'), .4); this.flame = new Quads(scene, 110, tex('flame')); this.boom = new Quads(scene, 8, tex('boom'));
     this.lines = new Quads(scene, 220, null); this.bolts = new Bolts(scene); this.wood = new Splinters(scene); this.blasts = new Blasts(scene); this.lamp = new THREE.PointLight(0xffffff, 0, 7, 1.6); scene.add(this.lamp);
     this.all = [this.smoke, this.dust, this.flame, this.boom, this.lines, this.bolts, this.wood, this.blasts]; this.t = 0;

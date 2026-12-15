@@ -183,10 +183,10 @@ shows. Results are still declared on the phones, and the night rules are untouch
     mark that lands on cloth is not shown at all.
   - The ribbons are `taleBefore()` and `taleAfter()` in `index.html`; their texts are the `tale…` strings.
 - **The arena's fighters.** The arena loads `fighters/hq/<name>.glb` (`hq` in `fighters.js`), 1.8 to 2.3 MB each, with
-  2048-pixel textures and every clip the game uses. Phones never load them. `tools/game-fighters.ps1` builds both kinds
+  2048-pixel textures and every clip the game uses. A phone loads them only when somebody plays the game. `tools/game-fighters.ps1` builds both kinds
   from the private folder (Blender, then `build-fighter.mjs`) and holds the recipe: which Mixamo move is which clip. It
   writes `game/moves.json` itself; the HIT line of a phone fighter's strike goes into `fighters.js` by hand.
-- **The locked files.** What shows the crew's faces (`fighters/*.glb`, `fighters/hq/*.glb`, `game/cine/*`) is in git only as
+- **The locked files.** What shows the crew's faces (`fighters/*.glb`, `fighters/hq/*.glb`, `game/cine/*`, `game/faces/*`) is in git only as
   `<file>.bin`, encrypted with AES-256-GCM; `.gitignore` keeps the files themselves out. `node tools/lock.mjs` makes the
   `.bin` files after any change. Its key is `look-key.txt` in the private folder: never commit it, print it or put it in a
   chat. `vault.js` fetches and opens the files in the browser. A device keeps the key in its storage (`fnr.look`); it gets
@@ -196,6 +196,29 @@ shows. Results are still declared on the phones, and the night rules are untouch
   again, release, and open the new address once.
 - **Testing.** In a practice night in the preview at desktop size (1600 × 1000). A hidden preview pane runs a page
   at about one frame a second, so timed sequences are checked by stepping the clock by hand.
+
+### The game in the app (from version 5.1)
+
+`openPlay()` in `index.html` puts an empty element over the app and hands it to `createGame()` in `game/play.js`, which is
+loaded only then. `closePlay()` throws everything away again (the 3D context, the sounds, the listeners); the 3D stage of
+the match card is dropped meanwhile, so a phone never draws both.
+
+- **The front end** (`play.js`) has the menus, the buttons, the camera, the sound and the films; the fight is `engine.js`,
+  the same as in the arena. Its markup and styles are in a shadow tree, apart from the app's. All its words are `gm…` in
+  `STR`, in both languages. Calls during a fight (ROUND 1, K.O.) and the names of moves stay in English.
+- **Sideways.** The game is always wider than high. On Android it goes full screen and turns the screen itself. An iPhone does
+  not let a page do that: while the window is upright the picture is turned a quarter (`layout()`, class `turned`), the pad
+  reads the thumb turned as well, and the notch margins move along.
+- **The night comes first.** `callPlay()` tells the game when this phone's fighter is up or has something to answer. The fight
+  is paused and a bar offers **Go to the night** or **Keep playing**. It only speaks up when that changes.
+- **Back.** The phone's back button pauses a fight, and leaves the game the second time. iPhones have no such button, and
+  there no history entry is made, so that a thumb at the edge cannot swipe the game away.
+- **What a phone downloads** for a first fight is about 9 MB (two fighters, one stage, effects, sounds, films of the
+  pair), kept by the service worker after that. Each new opponent adds about 4 MB.
+- **On the device:** the level and the sound are remembered (`fnr.play.level`, `fnr.play.sound`).
+- **Testing.** `?play` opens it at once. On localhost `window.__play` is the running game: `__play.game.hold = true` stops the
+  clock, `__play.engine.sim(n)` runs n sixtieths of a second, `__play.shot()` draws, `__play.game.dummy = 'stand'` gives an
+  opponent who does nothing.
 
 ### How a night runs (from version 4.2)
 

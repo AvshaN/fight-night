@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-15, version 5.0 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-15, version 5.1 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -28,15 +28,15 @@ The app files:
   both use it; it loads with `fighter3d.js`.
 - `arena.js`: the arena screen for a PC or TV (ring, crowd, lights, cameras). It wraps the stage of `fighter3d.js`, runs
   the fight of `game/` on it, and is loaded only when that screen is opened.
-- `game/`: the crew's fighting game as the arena plays it: engine, effects, films of the supers, sounds, stages
-  (see `SETUP.md`, "The arena screen").
+- `game/`: the crew's fighting game: engine, effects, films of the supers, sounds, stages. The arena plays it by itself
+  (`SETUP.md`, "The arena screen"), and `play.js` lets a phone play it ("The game in the app").
 - `vault.js`: opens the locked files (the fighters and the films) with the crew's key.
 - `recap.js`: the shareable recap picture of a night.
 - `sw.js`: offline cache. `VERSION` must change on every release of app files.
 - `config.js`: the Firebase web config (public by design; the crew code is what protects the data).
 - `fighters/`: one GLB per fighter, `fighters.js` lists them; `fighters/gear/`: belt, skirt, trophy;
-  `fighters/hq/`: the arena screen's own copies of the fighters (sharper, with the game's moves). Phones never
-  load them.
+  `fighters/hq/`: the fighters for the arena and the game (sharper, with the game's moves). A phone loads them only when
+  somebody plays.
 - `tools/`: dev server, checks, the 3D build tools (Blender scripts, `build-fighter.mjs`, `game-fighters.ps1`), and
   `arena.ps1`, which opens the arena screen in its own window on a PC (the desktop shortcut runs it).
 
@@ -63,7 +63,12 @@ The app files:
 
 ## Current state
 
-Version 5.0 (`fnr-v13` in `sw.js`, `APP_V='5.0'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner
+Version 5.1 (`fnr-v14` in `sw.js`, `APP_V='5.1'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner said
+"Yes, release it". It brings the fighting game into the app: one phone against the computer (`game/play.js`; see `SETUP.md`, "The
+game in the app"). Nothing in it counts for the night or the table. The ways in: a box on the Fight and Ringside screens
+between nights, a button in the line while waiting on a night, the menu, and `?play` in the address.
+
+Version 5.0 (`fnr-v13`, `APP_V='5.0'`) was pushed to `main` on 2026-12-15 after the owner
 said "Yes, release it". It brings:
 
 - the fighters in the look of the crew's trailer (new Meshy bodies; the phone files are a little smaller than before);
@@ -140,6 +145,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.1 | 2026-12-15 | The fighting game, playable in the app against the computer. |
 | 5.0 | 2026-12-15 | New fighters in the trailer's look, home grounds on the match card, and an arena that plays the fighting game in a small fight club, with a film of the winner's super as the ending. What shows the crew's faces is public only locked. |
 | 4.7 | 2026-12-12 | A perfect is a request: it counts once two other fighters approve it (all of them when fewer are in), voted like a contested result. Requests on a finished night show at the top of Ringside. New nights carry `v:5`; a perfect set at once by an older version counts on no night. |
 | 4.6 | 2026-12-12 | Perfects: one tap under the last result, **Perfect** beside every result in tonight's match log, and in the last finished night's log until the next night starts (for a perfect nobody had time to enter). |
@@ -171,6 +177,9 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
   30 seconds, two-phone end votes, the sign-off appearing on every phone.
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
   and the phone model.
+- The 5.1 game on real phones: how it plays and how smooth it is, the sounds, the picture turned for an iPhone whose screen
+  does not rotate, full screen and sideways on Android, and the back button. Checked in the preview at phone sizes, in
+  English and Hebrew, upright and sideways, and during a practice night.
 - The 5.0 key on real phones: that the owner's device hands it to the crew's data and the others then show the fighters.
   Checked with a stand-in for the database only.
 - The 5.0 arena at full speed on the real screen, a real night through it, and its sounds by ear. Checked frame by frame in
@@ -318,7 +327,9 @@ Do not change these without asking the owner:
 - **The fighting game** (the owner, 2026-12-15): "I want to implement the new models in the app and arena screen, and
   whatever else is importable and can improve the existing, new animations, new backgrounds, the arena screen can actually
   "play" the game instead of the current more limited setup". That is 5.0. The result still comes only from the phones.
-  The playable game itself runs on the owner's PC for now and is not part of the app.
+  The playable game itself ran on the owner's PC only.
+  - "let's add the playable game inside the app" (2026-12-15). That is 5.1. Playing against each other from two phones was
+    part of the owner's first idea and is not built.
   - After seeing it (2026-12-15): "the grabs are still clunky, the bodies are too rigid of both the grabber and the
     grabee". The throws are now `game/grapple.js`: planted feet, hands that really hold, a body with weight.
   - "the super isn't flowing smoothly to the video like a continuation of the fight". The films now begin with the

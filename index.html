@@ -468,6 +468,20 @@ body.arena-on .bubble q{font-size:1.25em}
 body.arena-on .bubble .stamp{font-size:1.2em}
 body.arena-on .bubble .stamp.big{font-size:1.8em}
 body.arena-on .toast{display:none}
+/* the fighting game: the way in, and the box it runs in (its own look is in game/play.js) */
+.playbox{position:relative;display:grid;grid-template-columns:minmax(64px,92px) 1fr minmax(64px,92px);align-items:stretch;width:100%;max-width:640px;min-height:118px;margin-top:18px;padding:0;border:0;border-radius:8px;overflow:hidden;cursor:pointer;color:#fff;text-align:center;direction:ltr;background:linear-gradient(100deg,#1d58cf 0 49.6%,#d42a1f 50.4%)}
+.playbox .pf{position:relative;overflow:hidden}
+.playbox .pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.playbox .pt{display:grid;align-content:center;justify-items:center;gap:3px;padding:12px 8px}
+.playbox b{font:400 26px/1.05 var(--disp);letter-spacing:.02em;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.playbox small{font-size:13.5px;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.playbox i{font:700 14px/1 Barlow,Heebo,sans-serif;margin-top:6px;padding:9px 20px;border-radius:6px;background:var(--sun);color:#221a00}
+.playbox:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.mini.pad{display:inline-grid;place-items:center;padding:0 9px}
+.mini.pad svg{width:22px;height:22px}
+.playhost{position:fixed;inset:0;z-index:60;background:#07080b}
+.playhost p{margin:0;height:100%;display:grid;place-items:center;color:var(--sun);font:400 22px/1 var(--disp)}
+body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 </style>
 </head>
 <body class="loading">
@@ -517,6 +531,7 @@ body.arena-on .toast{display:none}
   <div class="wrap"><div class="inner line">
     <span class="lbl" id="lineLbl"></span>
     <ol class="queue" id="queue"></ol>
+    <button type="button" class="mini pad" id="waitPlay" data-ta="gmWait" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><path d="M15.5 11.4h.01M18 13.6h.01" stroke-width="3"/></svg></button>
     <button type="button" class="mini" id="lineupBtn" data-t="lineupBtn" hidden></button>
   </div></div>
   <section class="wrap" id="hubWrap" hidden><div class="inner hub" id="hub" aria-live="polite"></div></section>
@@ -527,6 +542,7 @@ body.arena-on .toast{display:none}
     <form class="add" id="addSetup"><input id="setupName" maxlength="16" autocomplete="off" data-tp="newPh" data-ta="newAria"><button type="submit" data-t="add"></button></form>
     <div class="actions" style="margin-top:16px"><button type="button" class="ghost" id="shuffle" data-t="shuffle"></button><button type="button" class="primary" id="startBtn" data-t="start"></button></div>
     <p class="note" id="setupNote" style="margin-top:12px"></p>
+    <button type="button" class="playbox" hidden></button>
     <div class="pbox" id="practiceBox"><p class="note" data-t="practiceNote"></p><button type="button" class="ghost" data-act="practice" data-t="practiceBtn"></button></div>
   </div></section>
 </div>
@@ -570,6 +586,7 @@ body.arena-on .toast{display:none}
     <div class="asks" id="asks"></div>
     <div id="nextBox"></div>
     <div class="actions" id="ringActs" style="margin-top:14px"></div>
+    <button type="button" class="playbox" hidden></button>
     <ul class="calls" id="calls"></ul>
     <div id="tonightLog" hidden>
       <h2 class="mt" data-t="logH"></h2>
@@ -618,7 +635,7 @@ body.arena-on .toast{display:none}
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.0',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -752,6 +769,14 @@ en:{
   sitOut:'Sit out',backIn:'Back in',stOut:'Sitting out',qOut:'out',mvUp:p=>`Move ${p} up`,mvDown:p=>`Move ${p} down`,youOut:"You're sitting out.",imBack:"I'm back",tBenched:p=>`${p} sits out. Back in puts them at the end of the line.`,tBack:p=>`${p} is back, at the end of the line`,tBenchNo:'Already back in the line.',
   soOver:(d,m)=>`Fight night over · ${d} · ${m}`,soChamp:"Tonight's champion",soLast:(p,s)=>`Last place: ${p} (${s})`,soDone:'Done',saySignoff:w=>`Fight night is over. Tonight's champion: ${w}!`,
   cardAria:p=>`${p}: open the card`,mReload:'Reload the app',mReloadNote:'If something looks stuck',reloadBtn:'Reload',
+  gmName:'The fighting game',gmNote:'The four of you against the computer. Nothing in it counts.',gmPlay:'Play',gmWait:'Play the fighting game while you wait',
+  gmTitle:'Pick your fight',gmClose:'Exit',gmYou:'You',gmCpu:'Computer',gmPickYou:'Your fighter',gmPickOpp:'You fight',gmEasy:'Easy',gmNormal:'Normal',gmHard:'Hard',gmFight:'Fight',gmMoves:'Moves',gmSndOn:'Sound on',gmSndOff:'Sound off',
+  gmLoading:'Getting the fighters ready…',gmLocked:'The fighters are locked on this phone. They open once it has joined your crew.',gmFail:'The fight could not load. Check the connection and try again.',gmBack:'Back',
+  gmWin:'You win',gmLose:'You lose',gmScore:(p,a,b,k)=>`${p} takes it ${sc(a,b)}${k?`, with ${k===1?'a perfect round':k+' perfect rounds'}`:''}`,gmAgain:'Rematch',gmChange:'Change fighters',gmPause:'Paused',gmResume:'Resume',gmQuit:'Quit the fight',gmSkip:'Tap to skip',gmEscape:'Press GRAB to get out!',gmTurn:'Turn the phone sideways',
+  gmJump:'JUMP',gmCrouch:'CROUCH',gmPunch:'PUNCH',gmKick:'KICK',gmLight:'light',gmHeavy:'heavy',gmGrab:'GRAB',gmCounter:'COUNTER',gmSuper:'SUPER',
+  gmMvSuper:(n,h)=>`${n}: once a match, under ${h}% health`,gmMvSpecial:n=>`${n}: knocks down`,gmMvHits:k=>`${k} hits`,gmMvSweep:n=>`${n}: low, knocks down`,gmMvEscape:'Get out of a grab',gmMvGuard:'Block',gmMvGuardLow:'Block low',gmMvDash:'Dash in / back',
+  gmHelp:'P punch, K kick, L light, H heavy: HK is a heavy kick. → is toward the other fighter, ← is away. A grab goes through a block: crouch, jump, or press GRAB when caught. COUNTER catches a strike just before it lands, and loses to a grab. The same move again and again gets weaker and leaves you open. On a keyboard: W A S D to move, J K punch, U I kick, L grab, O counter, Space super.',
+  gmUp:o=>`You're up, against ${o}.`,gmNeeds:'Fight night needs an answer from this phone.',gmGo:'Go to the night',gmKeep:'Keep playing',
   mArena:'Arena screen',mArenaNote:'The night on this big screen, next to the game',arenaOpen:'Open',arFull:'Full screen',arLoad:'Lights on…',arFail:'The arena could not start on this screen.',arKo:'K.O.',arWins:w=>`${w} wins`,arNoNight:'No night running. Start one from a phone.',arDemoBtn:'Demo',arDemoStop:'Stop demo',arSndOn:'Sound on',arSndOff:'Sound off',arDemoNote:'Demo · nothing counts',taleTie:'Tie-breaker',taleTieSub:(a,b,s)=>`${a} and ${b} are level at ${s}`,taleLead:'For the lead',taleLeadSub:(a,b,s)=>`${a} and ${b} share first place at ${s}`,taleNem:'Nemesis',taleNemSub:(a,b,s)=>`${b} leads ${a} ${s} all time`,taleHot:'On fire',taleHotSub:(a,n)=>`${a} has won ${n} in a row`,taleCold:'Due a win',taleColdSub:(a,n)=>`${a} has lost ${n} in a row`,taleDec:'Decider',taleDecSub:(a,b,s)=>`${a} and ${b} are ${s} tonight`,taleRem:'Rematch',taleRemSub:(a,b)=>`${b} beat ${a} last time`,taleBreak:'Streak broken',taleBreakSub:(w,l,n)=>`${w} ends ${l}'s ${n} wins in a row`,taleSlay:'Nemesis beaten',taleSlaySub:(w,l)=>`${w} gets one over ${l}`,taleEnd:'At last',taleEndSub:(w,n)=>`${w} wins after ${n} losses in a row`,taleTop:'New leader',taleTopSub:w=>`${w} goes top of the table`,taleRev:'Revenge',taleRevSub:(w,l)=>`${w} pays ${l} back`,taleDom:'One-way traffic',taleDomSub:(w,l,s)=>`${w} leads ${l} ${s} tonight`,taleTb:'Tie-break',taleTbH2h:(a,b,s)=>`${a} finishes above ${b}: ${s} in the fights between them`,taleTbBelt:(a,b)=>`${a} finishes above ${b} as the belt holder`,arTieNote:'= level on wins and losses: the fights between them decide'
 },
 he:{
@@ -858,6 +883,14 @@ he:{
   sitOut:'הפסקה',backIn:'חזרה לתור',stOut:'בהפסקה',qOut:'בהפסקה',mvUp:p=>`להעלות את ${p} בתור`,mvDown:p=>`להוריד את ${p} בתור`,youOut:'בהפסקה כרגע.',imBack:'חזרתי',tBenched:p=>`${p} בהפסקה. בחזרה נכנסים לסוף התור.`,tBack:p=>`${p} שוב בתור, בסוף`,tBenchNo:'כבר בתור.',
   soOver:(d,m)=>`הערב הסתיים · ${d} · ${m}`,soChamp:'מקום ראשון הערב',soLast:(p,s)=>`מקום אחרון: ${p} (${s})`,soDone:'סיימנו',saySignoff:w=>`ערב הקרבות הסתיים. במקום הראשון: ${w}!`,
   cardAria:p=>`${p}: פתיחת הכרטיס`,mReload:'טעינה מחדש',mReloadNote:'אם משהו נתקע',reloadBtn:'טעינה',
+  gmName:'משחק הקרבות',gmNote:'ארבעתכם נגד המחשב. שום דבר כאן לא נספר.',gmPlay:'למשחק',gmWait:'משחק הקרבות, עד שמגיע התור',
+  gmTitle:'בוחרים קרב',gmClose:'יציאה',gmYou:'אני',gmCpu:'המחשב',gmPickYou:'הלוחם שלי',gmPickOpp:'היריב',gmEasy:'קל',gmNormal:'רגיל',gmHard:'קשה',gmFight:'לקרב',gmMoves:'מהלכים',gmSndOn:'הפעלת צליל',gmSndOff:'השתקה',
+  gmLoading:'הלוחמים מתכוננים…',gmLocked:'הלוחמים נעולים בטלפון הזה. הם ייפתחו אחרי שהוא יצטרף לחבר׳ה.',gmFail:'הקרב לא נטען. בדקו את החיבור ונסו שוב.',gmBack:'חזרה',
+  gmWin:'ניצחון',gmLose:'הפסד',gmScore:(p,a,b,k)=>`הקרב הולך ${le(p)}, ${sc(a,b)}${k?(k===1?', עם פרפקט':`, עם ${k} פרפקטים`):''}`,gmAgain:'קרב חוזר',gmChange:'החלפת לוחמים',gmPause:'הפסקה',gmResume:'המשך',gmQuit:'פרישה מהקרב',gmSkip:'נגיעה כדי לדלג',gmEscape:'תפיסה כדי להשתחרר!',gmTurn:'סובבו את הטלפון לרוחב',
+  gmJump:'קפיצה',gmCrouch:'כריעה',gmPunch:'אגרוף',gmKick:'בעיטה',gmLight:'קל',gmHeavy:'חזק',gmGrab:'תפיסה',gmCounter:'קאונטר',gmSuper:'סופר',
+  gmMvSuper:(n,h)=>`${n}: פעם אחת בקרב, מתחת ל־${h}% חיים`,gmMvSpecial:n=>`${n}: מפיל לרצפה`,gmMvHits:k=>`${k} מכות`,gmMvSweep:n=>`${n}: נמוך, מפיל לרצפה`,gmMvEscape:'יציאה מתפיסה',gmMvGuard:'חסימה',gmMvGuardLow:'חסימה נמוכה',gmMvDash:'זינוק קדימה / אחורה',
+  gmHelp:'P אגרוף, K בעיטה, L קל, H חזק: HK הוא בעיטה חזקה. → הוא לכיוון היריב, ← הוא הרחק ממנו. תפיסה עוברת חסימה: כורעים, קופצים, או לוחצים על תפיסה ברגע שנתפסים. קאונטר תופס מכה רגע לפני שהיא פוגעת, ומפסיד לתפיסה. מהלך שחוזר שוב ושוב נחלש ומשאיר אתכם חשופים. במקלדת: W A S D לתנועה, J K לאגרופים, U I לבעיטות, L לתפיסה, O לקאונטר, רווח לסופר.',
+  gmUp:o=>`תורך עכשיו, מול ${o}.`,gmNeeds:'הערב מחכה לתשובה מהטלפון הזה.',gmGo:'חזרה לערב',gmKeep:'להמשיך לשחק',
   mArena:'מסך הזירה',mArenaNote:'הערב על המסך הגדול הזה, ליד המשחק',arenaOpen:'פתיחה',arFull:'מסך מלא',arLoad:'מדליקים אורות…',arFail:'הזירה לא הצליחה לעלות במסך הזה.',arKo:'נוקאאוט',arWins:w=>`ניצחון ${le(w)}`,arNoNight:'אין ערב פעיל. מתחילים ערב מהטלפון.',arDemoBtn:'הדגמה',arDemoStop:'עצירת ההדגמה',arSndOn:'הפעלת צליל',arSndOff:'השתקה',arDemoNote:'הדגמה · שום דבר לא נספר',taleTie:'שובר שוויון',taleTieSub:(a,b,s)=>`${a} מול ${b}: שוויון, ${s}`,taleLead:'קרב על הפסגה',taleLeadSub:(a,b,s)=>`${a} מול ${b}: שוויון במקום הראשון, ${s}`,taleNem:'האויב המושבע',taleNemSub:(a,b,s)=>`${b} מול ${a}: ${s} בכל הזמנים`,taleHot:'בוער',taleHotSub:(a,n)=>`${n} ניצחונות ברצף ${le(a)}`,taleCold:'מחכה לניצחון',taleColdSub:(a,n)=>`${n} הפסדים ברצף ${le(a)}`,taleDec:'קרב מכריע',taleDecSub:(a,b,s)=>`${a} מול ${b}: ${s} הערב`,taleRem:'קרב חוזר',taleRemSub:(a,b)=>`בפעם הקודמת: ניצחון ${le(b)} על ${a}`,taleBreak:'הרצף נשבר',taleBreakSub:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}`,taleSlay:'האויב המושבע נפל',taleSlaySub:(w,l)=>`ניצחון ${le(w)} על ${l}`,taleEnd:'סוף סוף',taleEndSub:(w,n)=>`ניצחון ${le(w)} אחרי ${n} הפסדים ברצף`,taleTop:'מקום ראשון חדש',taleTopSub:w=>`${w} בראש הטבלה`,taleRev:'נקמה',taleRevSub:(w,l)=>`${w} מול ${l}: החשבון נסגר`,taleDom:'חד־צדדי',taleDomSub:(w,l,s)=>`${w} מול ${l}: ${s} הערב`,taleTb:'שובר שוויון',taleTbH2h:(a,b,s)=>`${a} מעל ${b}: ${s} בקרבות ביניהם`,taleTbBelt:(a,b)=>`${a} מעל ${b} בזכות החגורה`,arTieNote:'= שוויון בניצחונות ובהפסדים: הקרבות ביניהם מכריעים'
 }};
 let lang=LS.get('fnr.lang');if(lang!=='he'&&lang!=='en')lang=(navigator.language||'').toLowerCase().startsWith('he')?'he':'en';
@@ -1534,6 +1567,7 @@ function renderMine(n){
 function renderCall(n,s,LG){
   const el=$('#call'),box=$('#callIn'),mp=myPid(),V=verified(),ro=readOnly,N=x=>esc(nm(x));
   clearTimeout(witT);
+  callK='';
   if(!n||!plist().length){el.hidden=true;box.innerHTML='';return;}
   const big=(cls,act,label,extra)=>`<button type="button" class="big ${cls}" data-act="${act}"${extra||''}>${label}</button>`;
   const mini=(act,label,hot,extra)=>`<button type="button" class="mini${hot?' hot':''}" data-act="${act}"${extra||''}>${esc(label)}</button>`;
@@ -1582,7 +1616,7 @@ function renderCall(n,s,LG){
     h+=`<div class="endbox"><p>${esc(t('endAsked',names.map(nm).join(', '),names.length,s.endNeed))}<small>${esc(hold?t('endWaitRes'):t('endAskSub'))}</small></p>${ro?'':`<div class="row">${v?mini('endyes',V?t('end'):t('endAs',nm(v)),1):''}${mini('endno',t('endNo'))}</div>`}</div>`;
     if(v&&V&&!k)k='me';
   }
-  el.hidden=false;el.dataset.k=k;box.innerHTML=h;
+  el.hidden=false;el.dataset.k=callK=k;box.innerHTML=h;
 }
 function contestHtml(c,s){
   const mp=myPid(),need=Math.floor(c.voters.length/2)+1,L=s.pend&&s.pend.i===c.of?s.pend:s.last;
@@ -1822,6 +1856,58 @@ function renderRing(n,s,D){
   $('#feed').innerHTML=items.length?items.slice(0,feedMax).map(x=>`<li class="${x.big?'big':''}">${x.p?av(x.p,''):`<span class="ic">${x.ic||'•'}</span>`}<div><span class="t">${x.h}</span>${x.live?'':`<small>${esc(day(x.t))} · ${hhmm(x.t)}</small>`}</div>${x.btn?`<span class="fb">${x.btn}</span>`:'<span></span>'}</li>`).join(''):`<li><span class="ic">•</span><div class="muted">${esc(t('feedEmpty'))}</div><span></span></li>`;
   $('#feedMore').hidden=items.length<=feedMax;
 }
+// ---- the fighting game ----
+// game/play.js: one phone against the computer, on top of the app. It counts for nothing here, and it makes way for the night:
+// when this phone's fighter is up, or has something to answer, the fight stops and says so. Opened from the menu, from the
+// box on the Fight and Ringside screens, from the line while waiting, or with ?play in the address.
+let playOn=false,playWant=new URLSearchParams(location.search).has('play'),PLAY=null,playHost=null,playPushed=false,callK='',playKey='';
+const gameFit=()=>Object.keys(FIGHTERS).length>0,faces={},thumb=matchMedia('(pointer: coarse)'),apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function paintPlay(n,s,LG){
+  const ids=Object.keys(FIGHTERS),mp=myPid(),a=ids.includes(mp)?mp:ids[0],b=ids.includes(LG.belt.holder)&&LG.belt.holder!==a?LG.belt.holder:ids.find(x=>x!==a);
+  for(const el of document.querySelectorAll('.playbox')){
+    el.hidden=!!n||!gameFit();const k=[lang,a,b].join();if(el.hidden||el.dataset.k===k)continue;el.dataset.k=k;
+    el.innerHTML=`<span class="pf"></span><span class="pt"><b dir="auto">${esc(t('gmName'))}</b><small dir="auto">${esc(t('gmNote'))}</small><i>${esc(t('gmPlay'))}</i></span><span class="pf"></span>`;
+    [a,b].forEach((id,i)=>{if(!id)return;faces[id]=faces[id]||import('./vault.js').then(v=>v.open('./game/faces/'+id+'.webp','image/webp')).catch(()=>'');
+      faces[id].then(u=>{if(!u)return;const im=new Image();im.alt='';im.onload=()=>el.querySelectorAll('.pf')[i].replaceChildren(im);im.src=u;});});
+  }
+  $('#waitPlay').hidden=!(n&&gameFit()&&mp&&s.queue.includes(mp)&&callK!=='me');
+}
+// what the night wants from this phone right now, for the bar in the game: '' when nothing
+function callPlay(n,s,quiet){
+  let x='';const mp=myPid();
+  if(n&&mp&&!readOnly){const up=s.p1&&s.p2&&(mp===s.p1||mp===s.p2)&&[s.p1,s.p2].every(p=>!s.strict||s.here[p]);x=callK==='me'?t('gmNeeds'):up?t('gmUp',nm(mp===s.p1?s.p2:s.p1)):'';}
+  const k=x&&x+s.matchNo;if(k===playKey)return;playKey=k;if(!quiet&&PLAY)PLAY.call(x,t('gmGo'),t('gmKeep'));
+}
+function goWide(){   // a phone: the whole screen, and sideways where it lets a page decide that. An iPhone does not: the game turns the picture itself
+  if(!thumb.matches||document.fullscreenElement)return;
+  try{Promise.resolve(document.documentElement.requestFullscreen({navigationUI:'hide'})).then(()=>screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
+}
+function openPlay(){
+  if(playOn||arenaOn||!gameFit())return;
+  playOn=true;playWant=false;if(sheetCtx)closeSheet();goWide();
+  document.body.classList.add('play-on');playHost=document.createElement('div');playHost.className='playhost';playHost.innerHTML=`<p>${esc(t('gmName'))}</p>`;document.body.appendChild(playHost);
+  drop3d();
+  if(!apple){history.pushState({play:1},'');playPushed=true;}   // the phone's back button leaves the game, not the app (an iPhone has none, and would swipe back from under the thumb)
+  render();{const n=current();callPlay(n,n?fold(n):null,true);}
+  const host=playHost;
+  import('./game/play.js').then(m=>{if(!playOn||host!==playHost)return;PLAY=m.createGame(host,{t,lang,me:myPid(),name:id=>players[id]?nm(id):'',onFight:goWide,onExit:closePlay});if(location.hostname==='localhost')window.__play=PLAY;})
+    .catch(e=>{console.warn('game:',e);closePlay('lost');});
+}
+function closePlay(why){
+  if(!playOn)return;playOn=false;playKey='';
+  if(PLAY){try{PLAY.dispose();}catch(e){}PLAY=null;}
+  playHost.remove();playHost=null;document.body.classList.remove('play-on');
+  try{screen.orientation.unlock();}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(playPushed){playPushed=false;history.back();}
+  if(why==='night')tab='fight';if(why==='lost')toast(t('gmFail'));
+  refit();render();setTimeout(maybeSignoff,300);
+}
+window.addEventListener('popstate',()=>{
+  if(!playOn||!playPushed)return;
+  if(PLAY&&PLAY.back()){history.pushState({play:1},'');return;}
+  playPushed=false;closePlay();
+});
+document.querySelectorAll('.playbox').forEach(b=>b.addEventListener('click',openPlay));$('#waitPlay').addEventListener('click',openPlay);
 function setTab(x){
   if(!x||tab===x)return;
   tab=x;try{sessionStorage.setItem('fnr.tab',x);}catch(e){}
@@ -1835,6 +1921,7 @@ const WAKE_IDLE=10*60e3;
 let wakeLock=null,wakeBusy=false,lastTouch=Date.now();
 function wantAwake(){
   if(arenaOn)return !document.hidden;
+  if(playOn)return !document.hidden&&Date.now()-lastTouch<WAKE_IDLE;
   if(document.hidden||tab!=='fight'||!(nLoaded&&pLoaded))return false;
   return !!current()||Date.now()-lastTouch<WAKE_IDLE;
 }
@@ -1889,7 +1976,7 @@ function render(){
     paintQueue(ord.slice(2),t('then'),false,LG,null);
     renderSetup(ord,LG);
   }
-  renderTags(n,s,LG);renderCall(n,s,LG);renderMine(n);renderCrew(s,B,LG);renderStats(n,s,AT,LG);renderRing(n,s,D);
+  renderTags(n,s,LG);renderCall(n,s,LG);paintPlay(n,s,LG);if(playOn)callPlay(n,s);renderMine(n);renderCrew(s,B,LG);renderStats(n,s,AT,LG);renderRing(n,s,D);
   $('#ringDot').hidden=tab==='ring'||!hasUnread(D);
   if(sheetCtx&&sheetCtx.type==='signoff'&&!$('#sheet').hidden)refreshSignoff();
   sync3d(n,s,LG);
@@ -2005,6 +2092,7 @@ function openMenu(){
   ${row(t('mLang'),'',`<button type="button" class="mini" data-act="lang" lang="${lang==='he'?'en':'he'}">${esc(t('langBtn'))}</button>`)}
   ${hasSpeech?row(t('mAnn'),t('mAnnNote'),tog('ann',annOn)):''}
   ${Object.keys(FIGHTERS).length?row(t('m3d'),t('m3dNote'),tog('3d',use3d)):''}
+  ${gameFit()?row(t('gmName'),t('gmNote'),`<button type="button" class="mini hot" data-act="play">${esc(t('gmPlay'))}</button>`):''}
   ${arenaFit()?row(t('mArena'),t('mArenaNote'),`<button type="button" class="mini hot" data-act="arena">${esc(t('arenaOpen'))}</button>`):''}
   ${row(t('sync')[syncState]+(readOnly?t('viewOnlySfx'):''),t('mVersion',APP_V),'serviceWorker' in navigator?`<button type="button" class="mini" data-act="checkupd">${esc(t('mCheck'))}</button>`:'')}
   ${row(t('mReload'),t('mReloadNote'),`<button type="button" class="mini" data-act="reload">${esc(t('reloadBtn'))}</button>`)}
@@ -2068,7 +2156,7 @@ function refreshSignoff(){
 }
 // Each phone remembers which night's final score it has shown, and whether that was before or after the shame gear was picked.
 function maybeSignoff(){
-  if(!(nLoaded&&pLoaded)||current()||arenaOn)return;
+  if(!(nLoaded&&pLoaded)||current()||arenaOn||playOn)return;
   const LG=derive().LG,i=LG.lastEnded;if(!i||Date.now()-i.ended>12*3600e3)return;
   const g=LG.gear&&LG.gear.night===i.id?LG.gear:null,stage=g&&g.item?2:1,key=i.id+':'+i.ended;
   const was=(LS.get(soKey())||'').split('|'),had=was[0]===key?+was[1]||0:0;
@@ -2209,7 +2297,7 @@ function heal3d(){
 }
 function sync3d(n,s,LG){
   const card=$('#card'),cv=$('#stage'),ord=n?null:grudgeOrder(setupSel||[],LG),a=n?s.p1:ord[0],b=n?s.p2:ord[1];
-  const on=use3d&&!arenaOn&&tab==='fight'&&(has3d(a)||has3d(b));
+  const on=use3d&&!arenaOn&&!playOn&&tab==='fight'&&(has3d(a)||has3d(b));
   card.classList.toggle('has3d',on&&!!st3d);
   [a,b].forEach((p,k)=>{const g=p&&(FIGHTERS[p]||{}).stage;card.style.setProperty('--st'+(k+1),g?`url("game/stages/${g}.jpg")`:'none');});
   if(!on){cv.hidden=true;if(st3d)st3d.pause(true);return;}
@@ -2549,6 +2637,7 @@ $('#panel').addEventListener('click',async e=>{
   else if(a==='lang'){setLang();openMenu();}
   else if(a==='ann'){toggleAnn();openMenu();}
   else if(a==='3d'){use3d=!use3d;LS.set('fnr.3d',use3d?'1':'0');healT=[];if(!use3d)drop3d();render();openMenu();}
+  else if(a==='play')openPlay();
   else if(a==='arena'){openArena();try{document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
   else if(a==='reload')location.reload();
   else if(a==='invite')openInvite();
@@ -2643,6 +2732,7 @@ async function boot(){
   }else{mode='local';syncState='local';store=localStore();store.start();}
 }
 boot();
+if(playWant)openPlay();
 }
 </script>
 </body>

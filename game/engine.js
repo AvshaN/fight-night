@@ -1,5 +1,5 @@
 // The fight itself: fighters, moves, rules, the computer opponent and the animation, with no buttons, menus or camera.
-// The phone game (game.js) and the arena screen of the Fight Night app both run this same file.
+// The game in the app (play.js) and the arena screen (arena.js) both run this same file.
 // Sixty fixed steps a second. Moves come from the fighter files (Mixamo clips on Meshy bodies); when a blow lands and
 // with which limb comes from moves.json, measured by tools/blender/mixamo_fighter.py (its HIT lines) or by `over`.
 import * as THREE from 'three';
@@ -123,7 +123,7 @@ function segDist(a, b, c, d) {
 // scene: where the fighters stand; fx: the Effects of fx.js; on: what the surroundings do (all optional):
 //   input(f) -> {d, btn}, play, voice, roar, buzz, pop, say, flash, combo, marks, alert, over, intro, film(f, o) -> true if there is a film to show, cine(f, o, done) -> shows it
 //   and for a show: cheer(slot) as the winner celebrates
-// opt: base (folder), V (version tag), wall (metres the floor runs each way), moves (address of moves.json)
+// opt: base (folder), V (version tag), wall (metres the floor runs each way), moves (address of moves.json), file(id) -> a fighter's address, or a promise of it
 // game.free: an exhibition, as on the arena screen: both fight on their own, nobody can be knocked out, and the result comes
 // from outside (game.result = { w: slot }): the winner then ends it with the super. game.show: what follows is left to the
 // screen around it. game.quiet: no match is on, the two stand in their corners.
@@ -140,7 +140,7 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
   const cache = {}; let MOVES = null;
   async function loadMoves() { if (!MOVES) MOVES = await (await fetch((opt.moves || base + 'fighters/moves.json') + V)).json(); return MOVES; }
   function loadGltf(id) {
-    if (!cache[id]) { cache[id] = new Promise((ok, bad) => loader.load((opt.file ? opt.file(id) : `${base}fighters/${id}.glb`) + V, g => { for (const clip of g.animations) prepare(clip, id); ok(g); }, undefined, bad)); cache[id].catch(() => { delete cache[id]; }); }
+    if (!cache[id]) { cache[id] = Promise.resolve(opt.file ? opt.file(id) : `${base}fighters/${id}.glb`).then(u => loader.loadAsync(u + V)).then(g => { for (const clip of g.animations) prepare(clip, id); return g; }); cache[id].catch(() => { delete cache[id]; }); }
     return cache[id];
   }
   // the engine moves the fighters itself: take the travel across the floor out of every move but the knockdown

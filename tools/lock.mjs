@@ -1,5 +1,5 @@
 // node tools/lock.mjs : locks what shows the crew's faces, so that the public repository holds no readable copy.
-// fighters/*.glb, fighters/hq/*.glb and game/cine/* become <file>.bin (AES-256-GCM: 12 bytes of IV, then the data). Only the
+// fighters/*.glb, fighters/hq/*.glb, game/cine/* and game/faces/* become <file>.bin (AES-256-GCM: 12 bytes of IV, then the data). Only the
 // .bin files go into git (.gitignore). The key is made once and lives in the owner's private folder, next to the clone:
 // ../fight-night-private/look-key.txt. Never commit or print it. Run this after changing any of those files.
 import { createCipheriv, createHmac, randomBytes } from 'node:crypto';
@@ -11,7 +11,7 @@ if (!existsSync(home)) { console.error('The private folder is not next to this c
 if (!existsSync(keyFile)) { writeFileSync(keyFile, randomBytes(32).toString('base64url') + '\n'); console.log('A new key was made: ' + keyFile); }
 const key = Buffer.from(readFileSync(keyFile, 'utf8').trim(), 'base64url'); if (key.length !== 32) { console.error('The key file does not hold a key'); process.exit(1); }
 let n = 0, size = 0, same = 0;
-for (const [dir, ext] of [['fighters', /\.glb$/], ['fighters/hq', /\.glb$/], ['game/cine', /\.(mp4|m4a)$/]]) {
+for (const [dir, ext] of [['fighters', /\.glb$/], ['fighters/hq', /\.glb$/], ['game/cine', /\.(mp4|m4a)$/], ['game/faces', /\.webp$/]]) {
   const all = readdirSync(join(root, dir)), plain = all.filter(f => ext.test(f));
   for (const f of plain) {
     const data = readFileSync(join(root, dir, f)), iv = createHmac('sha256', key).update(`${dir}/${f}\n`).update(data).digest().subarray(0, 12);   // the same file gives the same .bin

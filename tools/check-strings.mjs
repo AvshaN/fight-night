@@ -6,7 +6,8 @@ const s = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replac
 const a = s.indexOf('const STR={'), b = s.indexOf('\n}};', a) + 4;
 if (a < 0) { console.error('STR not found in index.html'); process.exit(2); }
 const STR = new Function('const le=x=>x;' + s.slice(a, b) + ' return STR;')();
-const used = new Set();
+const used = new Set(), game = readFileSync(new URL('../game/play.js', import.meta.url), 'utf8');
+for (const m of game.matchAll(/'(gm[A-Z][A-Za-z0-9]*)'/g)) used.add(m[1]);   // the game's words come from the same tables
 for (const m of s.matchAll(/\bt\('([A-Za-z0-9_]+)'/g)) used.add(m[1]);
 for (const m of s.matchAll(/data-t[apt]?="([A-Za-z0-9_]+)"/g)) used.add(m[1]);
 for (const m of s.matchAll(/(?<![\w.$])t\([^()]*\?'([A-Za-z0-9_]+)':'([A-Za-z0-9_]+)'\)/g)) { used.add(m[1]); used.add(m[2]); }
