@@ -211,6 +211,21 @@ the match card is dropped meanwhile, so a phone never draws both.
   reads the thumb turned as well, and the notch margins move along.
 - **The night comes first.** `callPlay()` tells the game when this phone's fighter is up or has something to answer. The fight
   is paused and a bar offers **Go to the night** or **Keep playing**. It only speaks up when that changes.
+- **Two phones** (from version 5.2, `game/net.js`).
+  - *Finding each other.* **Look for a fight** writes an invitation to `groups/<crew code>/duels`; every other phone of the crew
+    shows a bar. It is renewed every 40 seconds while its phone waits and counts as gone after two and a half minutes.
+    Whoever takes it first gets it (a transaction). The two exchange their addresses through that document, which is then
+    deleted. From there on they talk directly (WebRTC). Google's and Cloudflare's public STUN servers tell each phone its own
+    address; there is no relay (TURN) server, so two strict mobile networks may not reach each other. The same Wi-Fi does.
+  - *The same fight twice.* Both phones run `engine.js` themselves and exchange only button presses. A press takes effect 2 to 10
+    sixtieths of a second later on both (`lag`, measured all the time), and a step is taken only when both presses for it are
+    there. So the engine must come out the same on both: in it, never use `Math.random`, the clock or anything that depends on
+    how often a picture is drawn; round what is read off a pose (`fix()`). Random numbers come from `rand()`, whose seed both share.
+  - *Staying the same.* Every 20 steps both compare one number for the whole fight (`engine.sum()`). If it ever differs, the one
+    who invited sends the whole fight (`save()`, `load()`) and the other carries on from that.
+  - *Versions.* `NET` in `net.js` goes up whenever the fight or the messages change, so that an old app cannot join a new one.
+  - *Testing.* In a practice night on localhost two windows can play each other (they share the invitations through the
+    browser's storage). For the real database use a separate test crew.
 - **Back.** The phone's back button pauses a fight, and leaves the game the second time. iPhones have no such button, and
   there no history entry is made, so that a thumb at the edge cannot swipe the game away.
 - **What a phone downloads** for a first fight is about 9 MB (two fighters, one stage, effects, sounds, films of the

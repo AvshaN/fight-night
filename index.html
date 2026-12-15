@@ -498,6 +498,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 
 <div class="banner prac wrap" id="pracBar" hidden><div class="inner"><span class="sp"><b data-t="pTitle"></b><span class="pb" data-t="pBody"></span></span><button type="button" class="mini" id="pracExit"></button></div></div>
 <div class="banner upd wrap" id="updBar" hidden><div class="inner"><span class="sp"><b data-t="updTitle"></b></span><button type="button" class="mini" id="updBtn" data-t="updBtn"></button></div></div>
+<div class="banner upd wrap" id="duelBar" hidden><div class="inner"><span class="sp"><b></b></span><button type="button" class="mini" id="duelTake" data-t="gmTake"></button><button type="button" class="mini" id="duelLater" data-t="gmLater"></button></div></div>
 <div class="banner wrap" id="install" hidden><div class="inner" id="installIn"></div></div>
 
 <section class="gate wrap" id="gate" hidden><div class="inner">
@@ -635,7 +636,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.2',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -769,13 +770,17 @@ en:{
   sitOut:'Sit out',backIn:'Back in',stOut:'Sitting out',qOut:'out',mvUp:p=>`Move ${p} up`,mvDown:p=>`Move ${p} down`,youOut:"You're sitting out.",imBack:"I'm back",tBenched:p=>`${p} sits out. Back in puts them at the end of the line.`,tBack:p=>`${p} is back, at the end of the line`,tBenchNo:'Already back in the line.',
   soOver:(d,m)=>`Fight night over · ${d} · ${m}`,soChamp:"Tonight's champion",soLast:(p,s)=>`Last place: ${p} (${s})`,soDone:'Done',saySignoff:w=>`Fight night is over. Tonight's champion: ${w}!`,
   cardAria:p=>`${p}: open the card`,mReload:'Reload the app',mReloadNote:'If something looks stuck',reloadBtn:'Reload',
-  gmName:'The fighting game',gmNote:'The four of you against the computer. Nothing in it counts.',gmPlay:'Play',gmWait:'Play the fighting game while you wait',
+  gmName:'The fighting game',gmNote:'Against the computer, or each other from two phones. Nothing in it counts.',gmPlay:'Play',gmWait:'Play the fighting game while you wait',
   gmTitle:'Pick your fight',gmClose:'Exit',gmYou:'You',gmCpu:'Computer',gmPickYou:'Your fighter',gmPickOpp:'You fight',gmEasy:'Easy',gmNormal:'Normal',gmHard:'Hard',gmFight:'Fight',gmMoves:'Moves',gmSndOn:'Sound on',gmSndOff:'Sound off',
   gmLoading:'Getting the fighters ready…',gmLocked:'The fighters are locked on this phone. They open once it has joined your crew.',gmFail:'The fight could not load. Check the connection and try again.',gmBack:'Back',
   gmWin:'You win',gmLose:'You lose',gmScore:(p,a,b,k)=>`${p} takes it ${sc(a,b)}${k?`, with ${k===1?'a perfect round':k+' perfect rounds'}`:''}`,gmAgain:'Rematch',gmChange:'Change fighters',gmPause:'Paused',gmResume:'Resume',gmQuit:'Quit the fight',gmSkip:'Tap to skip',gmEscape:'Press GRAB to get out!',gmTurn:'Turn the phone sideways',
   gmJump:'JUMP',gmCrouch:'CROUCH',gmPunch:'PUNCH',gmKick:'KICK',gmLight:'light',gmHeavy:'heavy',gmGrab:'GRAB',gmCounter:'COUNTER',gmSuper:'SUPER',
   gmMvSuper:(n,h)=>`${n}: once a match, under ${h}% health`,gmMvSpecial:n=>`${n}: knocks down`,gmMvHits:k=>`${k} hits`,gmMvSweep:n=>`${n}: low, knocks down`,gmMvEscape:'Get out of a grab',gmMvGuard:'Block',gmMvGuardLow:'Block low',gmMvDash:'Dash in / back',
   gmHelp:'P punch, K kick, L light, H heavy: HK is a heavy kick. → is toward the other fighter, ← is away. A grab goes through a block: crouch, jump, or press GRAB when caught. COUNTER catches a strike just before it lands, and loses to a grab. The same move again and again gets weaker and leaves you open. On a keyboard: W A S D to move, J K punch, U I kick, L grab, O counter, Space super.',
+  gmVsCpu:'The computer',gmVsFriend:'A friend',gmDuelH:'Fight each other, each on your own phone',gmDuelNote:'Both need the app open. The same Wi-Fi works best.',gmDuelOff:'This needs your crew. Leave the practice night, or join your crew first.',gmNeedMe:'Say which fighter you are first (the button at the top of the app), so the others know who is calling.',
+  gmLook:'Look for a fight',gmWaiting:'Waiting for someone to take it…',gmWaitNote:'Everybody in the crew sees it in the app right now. Keep this open.',gmCancel:'Cancel',gmWants:p=>`${p} wants a fight`,gmTake:'Take it',gmLater:'Not now',gmConnecting:p=>`Connecting to ${p}…`,
+  gmNoConn:'The two phones could not reach each other. Try again with both on the same Wi-Fi.',gmTaken:'That fight is gone. Somebody was faster, or it was called off.',gmOldVersion:'One of the two apps is older. Close and reopen both, then try again.',
+  gmReady:'Ready',gmNotReady:'Wait',gmOtherReady:'is ready',gmOtherPicks:'is choosing a fighter',gmHold:p=>`Waiting for ${p}…`,gmOtherPaused:p=>`${p} paused the fight.`,gmLeave:'Leave the fight',gmLeft:p=>`${p} left the fight.`,gmLost:p=>`The connection to ${p} was lost.`,gmOk:'OK',gmAsked:'Waiting for an answer…',gmWantsAgain:p=>`${p} wants a rematch.`,
   gmUp:o=>`You're up, against ${o}.`,gmNeeds:'Fight night needs an answer from this phone.',gmGo:'Go to the night',gmKeep:'Keep playing',
   mArena:'Arena screen',mArenaNote:'The night on this big screen, next to the game',arenaOpen:'Open',arFull:'Full screen',arLoad:'Lights on…',arFail:'The arena could not start on this screen.',arKo:'K.O.',arWins:w=>`${w} wins`,arNoNight:'No night running. Start one from a phone.',arDemoBtn:'Demo',arDemoStop:'Stop demo',arSndOn:'Sound on',arSndOff:'Sound off',arDemoNote:'Demo · nothing counts',taleTie:'Tie-breaker',taleTieSub:(a,b,s)=>`${a} and ${b} are level at ${s}`,taleLead:'For the lead',taleLeadSub:(a,b,s)=>`${a} and ${b} share first place at ${s}`,taleNem:'Nemesis',taleNemSub:(a,b,s)=>`${b} leads ${a} ${s} all time`,taleHot:'On fire',taleHotSub:(a,n)=>`${a} has won ${n} in a row`,taleCold:'Due a win',taleColdSub:(a,n)=>`${a} has lost ${n} in a row`,taleDec:'Decider',taleDecSub:(a,b,s)=>`${a} and ${b} are ${s} tonight`,taleRem:'Rematch',taleRemSub:(a,b)=>`${b} beat ${a} last time`,taleBreak:'Streak broken',taleBreakSub:(w,l,n)=>`${w} ends ${l}'s ${n} wins in a row`,taleSlay:'Nemesis beaten',taleSlaySub:(w,l)=>`${w} gets one over ${l}`,taleEnd:'At last',taleEndSub:(w,n)=>`${w} wins after ${n} losses in a row`,taleTop:'New leader',taleTopSub:w=>`${w} goes top of the table`,taleRev:'Revenge',taleRevSub:(w,l)=>`${w} pays ${l} back`,taleDom:'One-way traffic',taleDomSub:(w,l,s)=>`${w} leads ${l} ${s} tonight`,taleTb:'Tie-break',taleTbH2h:(a,b,s)=>`${a} finishes above ${b}: ${s} in the fights between them`,taleTbBelt:(a,b)=>`${a} finishes above ${b} as the belt holder`,arTieNote:'= level on wins and losses: the fights between them decide'
 },
@@ -883,13 +888,17 @@ he:{
   sitOut:'הפסקה',backIn:'חזרה לתור',stOut:'בהפסקה',qOut:'בהפסקה',mvUp:p=>`להעלות את ${p} בתור`,mvDown:p=>`להוריד את ${p} בתור`,youOut:'בהפסקה כרגע.',imBack:'חזרתי',tBenched:p=>`${p} בהפסקה. בחזרה נכנסים לסוף התור.`,tBack:p=>`${p} שוב בתור, בסוף`,tBenchNo:'כבר בתור.',
   soOver:(d,m)=>`הערב הסתיים · ${d} · ${m}`,soChamp:'מקום ראשון הערב',soLast:(p,s)=>`מקום אחרון: ${p} (${s})`,soDone:'סיימנו',saySignoff:w=>`ערב הקרבות הסתיים. במקום הראשון: ${w}!`,
   cardAria:p=>`${p}: פתיחת הכרטיס`,mReload:'טעינה מחדש',mReloadNote:'אם משהו נתקע',reloadBtn:'טעינה',
-  gmName:'משחק הקרבות',gmNote:'ארבעתכם נגד המחשב. שום דבר כאן לא נספר.',gmPlay:'למשחק',gmWait:'משחק הקרבות, עד שמגיע התור',
+  gmName:'משחק הקרבות',gmNote:'נגד המחשב, או אחד נגד השני בשני טלפונים. שום דבר כאן לא נספר.',gmPlay:'למשחק',gmWait:'משחק הקרבות, עד שמגיע התור',
   gmTitle:'בוחרים קרב',gmClose:'יציאה',gmYou:'אני',gmCpu:'המחשב',gmPickYou:'הלוחם שלי',gmPickOpp:'היריב',gmEasy:'קל',gmNormal:'רגיל',gmHard:'קשה',gmFight:'לקרב',gmMoves:'מהלכים',gmSndOn:'הפעלת צליל',gmSndOff:'השתקה',
   gmLoading:'הלוחמים מתכוננים…',gmLocked:'הלוחמים נעולים בטלפון הזה. הם ייפתחו אחרי שהוא יצטרף לחבר׳ה.',gmFail:'הקרב לא נטען. בדקו את החיבור ונסו שוב.',gmBack:'חזרה',
   gmWin:'ניצחון',gmLose:'הפסד',gmScore:(p,a,b,k)=>`הקרב הולך ${le(p)}, ${sc(a,b)}${k?(k===1?', עם פרפקט':`, עם ${k} פרפקטים`):''}`,gmAgain:'קרב חוזר',gmChange:'החלפת לוחמים',gmPause:'הפסקה',gmResume:'המשך',gmQuit:'פרישה מהקרב',gmSkip:'נגיעה כדי לדלג',gmEscape:'תפיסה כדי להשתחרר!',gmTurn:'סובבו את הטלפון לרוחב',
   gmJump:'קפיצה',gmCrouch:'כריעה',gmPunch:'אגרוף',gmKick:'בעיטה',gmLight:'קל',gmHeavy:'חזק',gmGrab:'תפיסה',gmCounter:'קאונטר',gmSuper:'סופר',
   gmMvSuper:(n,h)=>`${n}: פעם אחת בקרב, מתחת ל־${h}% חיים`,gmMvSpecial:n=>`${n}: מפיל לרצפה`,gmMvHits:k=>`${k} מכות`,gmMvSweep:n=>`${n}: נמוך, מפיל לרצפה`,gmMvEscape:'יציאה מתפיסה',gmMvGuard:'חסימה',gmMvGuardLow:'חסימה נמוכה',gmMvDash:'זינוק קדימה / אחורה',
   gmHelp:'P אגרוף, K בעיטה, L קל, H חזק: HK הוא בעיטה חזקה. → הוא לכיוון היריב, ← הוא הרחק ממנו. תפיסה עוברת חסימה: כורעים, קופצים, או לוחצים על תפיסה ברגע שנתפסים. קאונטר תופס מכה רגע לפני שהיא פוגעת, ומפסיד לתפיסה. מהלך שחוזר שוב ושוב נחלש ומשאיר אתכם חשופים. במקלדת: W A S D לתנועה, J K לאגרופים, U I לבעיטות, L לתפיסה, O לקאונטר, רווח לסופר.',
+  gmVsCpu:'נגד המחשב',gmVsFriend:'נגד חבר',gmDuelH:'אחד נגד השני, כל אחד בטלפון שלו',gmDuelNote:'האפליקציה צריכה להיות פתוחה בשני הטלפונים. הכי טוב באותה רשת Wi-Fi.',gmDuelOff:'בשביל זה צריך את החבר׳ה. צאו מערב האימון, או הצטרפו לחבר׳ה.',gmNeedMe:'קודם בוחרים לוחם (הכפתור בראש האפליקציה), כדי שיֵדעו מי מזמין.',
+  gmLook:'מי בא לקרב?',gmWaiting:'מחכים שמישהו ייכנס…',gmWaitNote:'ההזמנה מופיעה עכשיו באפליקציה של כולם. להשאיר את המסך הזה פתוח.',gmCancel:'ביטול',gmWants:p=>`${p} רוצה קרב`,gmTake:'לקרב',gmLater:'לא עכשיו',gmConnecting:p=>`מתחברים אל ${p}…`,
+  gmNoConn:'שני הטלפונים לא הצליחו להתחבר. נסו שוב כששניהם באותה רשת Wi-Fi.',gmTaken:'הקרב הזה כבר לא פנוי. מישהו הקדים, או שהוא בוטל.',gmOldVersion:'באחד הטלפונים האפליקציה ישנה. סגרו ופתחו אותה בשניהם, ונסו שוב.',
+  gmReady:'אפשר להתחיל',gmNotReady:'רגע',gmOtherReady:'בפנים',gmOtherPicks:'עוד בבחירת לוחם',gmHold:p=>`מחכים ${le(p)}…`,gmOtherPaused:p=>`הקרב בהפסקה, לבקשת ${p}.`,gmLeave:'יציאה מהקרב',gmLeft:p=>`הקרב נגמר: ${p} בחוץ.`,gmLost:p=>`החיבור אל ${p} נותק.`,gmOk:'אישור',gmAsked:'מחכים לתשובה…',gmWantsAgain:p=>`${p} רוצה קרב חוזר.`,
   gmUp:o=>`תורך עכשיו, מול ${o}.`,gmNeeds:'הערב מחכה לתשובה מהטלפון הזה.',gmGo:'חזרה לערב',gmKeep:'להמשיך לשחק',
   mArena:'מסך הזירה',mArenaNote:'הערב על המסך הגדול הזה, ליד המשחק',arenaOpen:'פתיחה',arFull:'מסך מלא',arLoad:'מדליקים אורות…',arFail:'הזירה לא הצליחה לעלות במסך הזה.',arKo:'נוקאאוט',arWins:w=>`ניצחון ${le(w)}`,arNoNight:'אין ערב פעיל. מתחילים ערב מהטלפון.',arDemoBtn:'הדגמה',arDemoStop:'עצירת ההדגמה',arSndOn:'הפעלת צליל',arSndOff:'השתקה',arDemoNote:'הדגמה · שום דבר לא נספר',taleTie:'שובר שוויון',taleTieSub:(a,b,s)=>`${a} מול ${b}: שוויון, ${s}`,taleLead:'קרב על הפסגה',taleLeadSub:(a,b,s)=>`${a} מול ${b}: שוויון במקום הראשון, ${s}`,taleNem:'האויב המושבע',taleNemSub:(a,b,s)=>`${b} מול ${a}: ${s} בכל הזמנים`,taleHot:'בוער',taleHotSub:(a,n)=>`${n} ניצחונות ברצף ${le(a)}`,taleCold:'מחכה לניצחון',taleColdSub:(a,n)=>`${n} הפסדים ברצף ${le(a)}`,taleDec:'קרב מכריע',taleDecSub:(a,b,s)=>`${a} מול ${b}: ${s} הערב`,taleRem:'קרב חוזר',taleRemSub:(a,b)=>`בפעם הקודמת: ניצחון ${le(b)} על ${a}`,taleBreak:'הרצף נשבר',taleBreakSub:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}`,taleSlay:'האויב המושבע נפל',taleSlaySub:(w,l)=>`ניצחון ${le(w)} על ${l}`,taleEnd:'סוף סוף',taleEndSub:(w,n)=>`ניצחון ${le(w)} אחרי ${n} הפסדים ברצף`,taleTop:'מקום ראשון חדש',taleTopSub:w=>`${w} בראש הטבלה`,taleRev:'נקמה',taleRevSub:(w,l)=>`${w} מול ${l}: החשבון נסגר`,taleDom:'חד־צדדי',taleDomSub:(w,l,s)=>`${w} מול ${l}: ${s} הערב`,taleTb:'שובר שוויון',taleTbH2h:(a,b,s)=>`${a} מעל ${b}: ${s} בקרבות ביניהם`,taleTbBelt:(a,b)=>`${a} מעל ${b} בזכות החגורה`,arTieNote:'= שוויון בניצחונות ובהפסדים: הקרבות ביניהם מכריעים'
 }};
@@ -1173,14 +1182,22 @@ function localStore(K){
   try{const d=JSON.parse(LS.get(K)||'null');if(d&&d.nights&&d.players)data=fix(d);}catch(e){}
   const save=()=>LS.set(K,JSON.stringify(data));
   const clone=x=>JSON.parse(JSON.stringify(x));
-  const emit=()=>{nights=Object.entries(data.nights).map(([id,d])=>Object.assign({id},d)).sort((a,b)=>a.created<b.created?1:-1);const p={};for(const [id,d] of Object.entries(data.players))p[id]=Object.assign({id},d);players=p;feed=data.feed.slice().sort((a,b)=>a.t-b.t);nLoaded=pLoaded=fLoaded=true;onData();};
+  const eyes=new Set();   // who watches an invitation to a fight (two windows on one computer, for testing)
+  const emit=()=>{if(data.duels){onDuels(Object.entries(data.duels).map(([id,d])=>Object.assign({id},d)));for(const [id,f] of eyes){const d=data.duels[id]?clone(data.duels[id]):null;setTimeout(()=>f(d));}}nights=Object.entries(data.nights).map(([id,d])=>Object.assign({id},d)).sort((a,b)=>a.created<b.created?1:-1);const p={};for(const [id,d] of Object.entries(data.players))p[id]=Object.assign({id},d);players=p;feed=data.feed.slice().sort((a,b)=>a.t-b.t);nLoaded=pLoaded=fLoaded=true;onData();};
   addEventListener('storage',e=>{if(e.key===K){try{const d=JSON.parse(e.newValue||'null');if(d&&d.nights)data=fix(d);}catch(x){}emit();}});
   return{
     start(){if(!Object.keys(data.players).length){crewDocs().forEach(([id,d])=>{data.players[id]=d;});save();}emit();},
     set(col,id,d){data[col][id]=clone(d);save();emit();return Promise.resolve();},
     patch(col,id,f){data[col][id]=Object.assign(data[col][id]||{},clone(f));save();emit();return Promise.resolve();},
     append(id,e){const n=data.nights[id];if(n){n.events.push(clone(e));save();emit();}return Promise.resolve();},
-    feedAppend(e){data.feed.push(clone(e));save();emit();return Promise.resolve();}
+    feedAppend(e){data.feed.push(clone(e));save();emit();return Promise.resolve();},
+    duel:location.hostname!=='localhost'?null:{
+      put(id,d){(data.duels=data.duels||{})[id]=clone(d);save();emit();return Promise.resolve();},
+      patch(id,d){if(data.duels&&data.duels[id]){Object.assign(data.duels[id],clone(d));save();emit();}return Promise.resolve();},
+      del(id){if(data.duels)delete data.duels[id];save();emit();return Promise.resolve();},
+      take(id,d){const x=data.duels&&data.duels[id];if(!x||x.state!=='open')return Promise.resolve(false);Object.assign(x,clone(d));save();emit();return Promise.resolve(true);},
+      watch(id,f){const x=[id,f];eyes.add(x);const d=data.duels&&data.duels[id]?clone(data.duels[id]):null;setTimeout(()=>{if(eyes.has(x))f(d);});return()=>eyes.delete(x);}
+    }
   };
 }
 async function fbStore(cfg){
@@ -1207,6 +1224,8 @@ async function fbStore(cfg){
         F.onSnapshot(F.collection(db,'groups',G,'players'),meta,snap=>{st(snap);const p={};snap.docs.forEach(d=>{p[d.id]=Object.assign({id:d.id},d.data());});players=p;pLoaded=true;onData();},bad);
         // The crew feed (taunts between nights, callouts, predictions, who's in) lives in one document per year.
         F.onSnapshot(F.collection(db,'groups',G,'feed'),snap=>{const a=[];snap.docs.forEach(d=>{for(const e of (d.data().events||[]))if(e&&e.id&&e.t)a.push(e);});feed=a.sort((x,y)=>x.t-y.t);fLoaded=true;onData();},()=>{});
+        // who in the crew looks for a fight on their phone (game/net.js)
+        F.onSnapshot(F.query(F.collection(db,'groups',G,'duels'),F.limit(20)),snap=>onDuels(snap.docs.map(d=>Object.assign({id:d.id},d.data()))),()=>{});
         // the key to the fighters: taken from the crew, or given to it by the phone that has it
         const give=()=>{lookNew=false;F.setDoc(ref('keys','look'),{k:LS.get('fnr.look')}).catch(()=>{});};
         F.onSnapshot(ref('keys','look'),d=>{const k=d.exists()&&String(d.data().k||''),mine=LS.get('fnr.look');if(mine&&(lookNew||(!k&&!d.metadata.fromCache)))give();else if(/^[\w-]{43}$/.test(k)&&k!==mine){LS.set('fnr.look',k);use3d=LS.get('fnr.3d')!=='0';drop3d();render();}},()=>{});
@@ -1217,6 +1236,11 @@ async function fbStore(cfg){
     patch:(col,id,f)=>F.setDoc(ref(col,id),f,{merge:true}).catch(fail),
     append:(id,e)=>F.updateDoc(ref('nights',id),{events:F.arrayUnion(e)}).catch(fail),
     feedAppend:e=>F.setDoc(ref('feed',String(new Date(e.t).getFullYear())),{events:F.arrayUnion(e)},{merge:true}).catch(fail),
+    duel:{
+      put:(id,d)=>F.setDoc(ref('duels',id),d),patch:(id,d)=>F.setDoc(ref('duels',id),d,{merge:true}),del:id=>F.deleteDoc(ref('duels',id)).catch(()=>{}),
+      take:(id,d)=>F.runTransaction(db,async x=>{const s=await x.get(ref('duels',id));if(!s.exists()||s.data().state!=='open')return false;x.update(ref('duels',id),d);return true;}),
+      watch:(id,f)=>F.onSnapshot(ref('duels',id),s=>f(s.exists()?s.data():null),()=>f(null))
+    },
     async exists(code){if(!(await ready()))return null;try{const s=await F.getDocsFromServer(F.query(F.collection(db,'groups',code,'players'),F.limit(1)));return !s.empty;}catch(e){return e&&e.code==='permission-denied'?false:null;}}
   };
 }
@@ -1878,11 +1902,28 @@ function callPlay(n,s,quiet){
   if(n&&mp&&!readOnly){const up=s.p1&&s.p2&&(mp===s.p1||mp===s.p2)&&[s.p1,s.p2].every(p=>!s.strict||s.here[p]);x=callK==='me'?t('gmNeeds'):up?t('gmUp',nm(mp===s.p1?s.p2:s.p1)):'';}
   const k=x&&x+s.matchNo;if(k===playKey)return;playKey=k;if(!quiet&&PLAY)PLAY.call(x,t('gmGo'),t('gmKeep'));
 }
+// Who looks for a fight right now: a bar at the top of the app on everybody else's phone, and a line in the game. An invitation
+// is renewed while its phone waits, and counts as gone after two and a half minutes without a word.
+let duels=[];const duelEyes=new Set(),duelSeen=new Set(),duelNo=new Set();
+const openDuels=()=>{const mp=myPid();return duels.filter(d=>d.state==='open'&&Date.now()-d.t<150e3&&d.by!==mp&&players[d.by]).sort((a,b)=>b.t-a.t);};
+function onDuels(l){
+  duels=l;for(const d of l)if(Date.now()-d.t>36e5&&store&&store.duel)store.duel.del(d.id);   // left behind by a phone that went away
+  paintDuels();const o=openDuels();duelEyes.forEach(f=>f(o));
+}
+function paintDuels(){
+  const d=openDuels().find(x=>!duelNo.has(x.id)),bar=$('#duelBar'),on=!!d&&!!myPid()&&!playOn&&!arenaOn&&gameFit()&&callK!=='me';bar.hidden=!on;if(!on)return;
+  bar.dataset.id=d.id;bar.querySelector('b').textContent=t('gmWants',nm(d.by));
+  if(!duelSeen.has(d.id)){duelSeen.add(d.id);if(navigator.vibrate&&Date.now()-d.t<60e3)try{navigator.vibrate([90,60,90]);}catch(e){}}
+}
+setInterval(()=>{if(duels.length)onDuels(duels);},15e3);
+const duelDb=()=>store&&store.duel&&Object.assign({me:myPid()||'',watchAll(f){duelEyes.add(f);setTimeout(()=>{if(duelEyes.has(f))f(openDuels());});return()=>duelEyes.delete(f);}},store.duel);
+$('#duelTake').addEventListener('click',()=>{const d=openDuels().find(x=>x.id===$('#duelBar').dataset.id);if(d)openPlay(d);else paintDuels();});
+$('#duelLater').addEventListener('click',()=>{duelNo.add($('#duelBar').dataset.id);paintDuels();});
 function goWide(){   // a phone: the whole screen, and sideways where it lets a page decide that. An iPhone does not: the game turns the picture itself
   if(!thumb.matches||document.fullscreenElement)return;
   try{Promise.resolve(document.documentElement.requestFullscreen({navigationUI:'hide'})).then(()=>screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
 }
-function openPlay(){
+function openPlay(join){
   if(playOn||arenaOn||!gameFit())return;
   playOn=true;playWant=false;if(sheetCtx)closeSheet();goWide();
   document.body.classList.add('play-on');playHost=document.createElement('div');playHost.className='playhost';playHost.innerHTML=`<p>${esc(t('gmName'))}</p>`;document.body.appendChild(playHost);
@@ -1890,7 +1931,7 @@ function openPlay(){
   if(!apple){history.pushState({play:1},'');playPushed=true;}   // the phone's back button leaves the game, not the app (an iPhone has none, and would swipe back from under the thumb)
   render();{const n=current();callPlay(n,n?fold(n):null,true);}
   const host=playHost;
-  import('./game/play.js').then(m=>{if(!playOn||host!==playHost)return;PLAY=m.createGame(host,{t,lang,me:myPid(),name:id=>players[id]?nm(id):'',onFight:goWide,onExit:closePlay});if(location.hostname==='localhost')window.__play=PLAY;})
+  import('./game/play.js').then(m=>{if(!playOn||host!==playHost)return;PLAY=m.createGame(host,{t,lang,me:myPid(),name:id=>players[id]?nm(id):'',onFight:goWide,onExit:closePlay,duels:duelDb(),join:join&&join.id?join:null});if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__play=PLAY;})
     .catch(e=>{console.warn('game:',e);closePlay('lost');});
 }
 function closePlay(why){
@@ -1907,7 +1948,7 @@ window.addEventListener('popstate',()=>{
   if(PLAY&&PLAY.back()){history.pushState({play:1},'');return;}
   playPushed=false;closePlay();
 });
-document.querySelectorAll('.playbox').forEach(b=>b.addEventListener('click',openPlay));$('#waitPlay').addEventListener('click',openPlay);
+document.querySelectorAll('.playbox').forEach(b=>b.addEventListener('click',()=>openPlay()));$('#waitPlay').addEventListener('click',()=>openPlay());
 function setTab(x){
   if(!x||tab===x)return;
   tab=x;try{sessionStorage.setItem('fnr.tab',x);}catch(e){}
@@ -1976,7 +2017,7 @@ function render(){
     paintQueue(ord.slice(2),t('then'),false,LG,null);
     renderSetup(ord,LG);
   }
-  renderTags(n,s,LG);renderCall(n,s,LG);paintPlay(n,s,LG);if(playOn)callPlay(n,s);renderMine(n);renderCrew(s,B,LG);renderStats(n,s,AT,LG);renderRing(n,s,D);
+  renderTags(n,s,LG);renderCall(n,s,LG);paintPlay(n,s,LG);if(playOn)callPlay(n,s);paintDuels();renderMine(n);renderCrew(s,B,LG);renderStats(n,s,AT,LG);renderRing(n,s,D);
   $('#ringDot').hidden=tab==='ring'||!hasUnread(D);
   if(sheetCtx&&sheetCtx.type==='signoff'&&!$('#sheet').hidden)refreshSignoff();
   sync3d(n,s,LG);

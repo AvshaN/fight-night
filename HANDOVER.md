@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-15, version 5.1 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-15, version 5.2 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -30,6 +30,7 @@ The app files:
   the fight of `game/` on it, and is loaded only when that screen is opened.
 - `game/`: the crew's fighting game: engine, effects, films of the supers, sounds, stages. The arena plays it by itself
   (`SETUP.md`, "The arena screen"), and `play.js` lets a phone play it ("The game in the app").
+- `game/net.js`: the line between two phones that fight each other.
 - `vault.js`: opens the locked files (the fighters and the films) with the crew's key.
 - `recap.js`: the shareable recap picture of a night.
 - `sw.js`: offline cache. `VERSION` must change on every release of app files.
@@ -63,7 +64,12 @@ The app files:
 
 ## Current state
 
-Version 5.1 (`fnr-v14` in `sw.js`, `APP_V='5.1'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner said
+Version 5.2 (`fnr-v15` in `sw.js`, `APP_V='5.2'` in `index.html`) is live: pushed to `main` on 2026-12-15 after the owner said
+"Yes, release it". Two of the crew fight each other, each on their own phone: **A friend** in the game, **Look for a fight**, and a
+bar on everybody else's phone with **Take it**. The phones talk to each other directly; the crew's data only introduces them
+(see `SETUP.md`, "Two phones"). Nothing in it counts for the night or the table.
+
+Version 5.1 (`fnr-v14`, `APP_V='5.1'`) was pushed to `main` on 2026-12-15 after the owner said
 "Yes, release it". It brings the fighting game into the app: one phone against the computer (`game/play.js`; see `SETUP.md`, "The
 game in the app"). Nothing in it counts for the night or the table. The ways in: a box on the Fight and Ringside screens
 between nights, a button in the line while waiting on a night, the menu, and `?play` in the address.
@@ -145,6 +151,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.2 | 2026-12-15 | Fights between two phones. |
 | 5.1 | 2026-12-15 | The fighting game, playable in the app against the computer. |
 | 5.0 | 2026-12-15 | New fighters in the trailer's look, home grounds on the match card, and an arena that plays the fighting game in a small fight club, with a film of the winner's super as the ending. What shows the crew's faces is public only locked. |
 | 4.7 | 2026-12-12 | A perfect is a request: it counts once two other fighters approve it (all of them when fewer are in), voted like a contested result. Requests on a finished night show at the top of Ringside. New nights carry `v:5`; a perfect set at once by an older version counts on no night. |
@@ -177,11 +184,14 @@ These were checked in the preview and with `tools/check-rules.mjs`, but not yet 
   30 seconds, two-phone end votes, the sign-off appearing on every phone.
 - The 4.2.1 tab bar fix. The cause was never reproduced. If the tab bar vanishes again, ask the owner for a screenshot
   and the phone model.
+- The 5.2 fights between two real phones: how quickly presses answer on the home Wi-Fi, an iPhone against an Android, and
+  whether two phones reach each other when one is on mobile data (there is no relay server, so some networks will refuse).
+  Checked with two windows and two separate browser profiles on one PC, also with delay and lost packets added.
 - The 5.1 game on real phones: how it plays and how smooth it is, the sounds, the picture turned for an iPhone whose screen
   does not rotate, full screen and sideways on Android, and the back button. Checked in the preview at phone sizes, in
   English and Hebrew, upright and sideways, and during a practice night.
-- The 5.0 key on real phones: that the owner's device hands it to the crew's data and the others then show the fighters.
-  Checked with a stand-in for the database only.
+- The 5.0 key on the crew's own phones: that all of them show the new fighters. The hand-over itself works: on 2026-12-15 a
+  browser that joined a test crew on the real database received the key by itself.
 - The 5.0 arena at full speed on the real screen, a real night through it, and its sounds by ear. Checked frame by frame in
   the preview with the demo.
 - The 4.7 perfect votes on real phones: each fighter seeing **Approve** and **Reject** only for themselves, the
@@ -328,8 +338,8 @@ Do not change these without asking the owner:
   whatever else is importable and can improve the existing, new animations, new backgrounds, the arena screen can actually
   "play" the game instead of the current more limited setup". That is 5.0. The result still comes only from the phones.
   The playable game itself ran on the owner's PC only.
-  - "let's add the playable game inside the app" (2026-12-15). That is 5.1. Playing against each other from two phones was
-    part of the owner's first idea and is not built.
+  - "let's add the playable game inside the app" (2026-12-15). That is 5.1.
+  - "let's add playing against each other from two phones" (2026-12-15). That is 5.2.
   - After seeing it (2026-12-15): "the grabs are still clunky, the bodies are too rigid of both the grabber and the
     grabee". The throws are now `game/grapple.js`: planted feet, hands that really hold, a body with weight.
   - "the super isn't flowing smoothly to the video like a continuation of the fight". The films now begin with the

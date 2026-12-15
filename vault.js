@@ -7,7 +7,7 @@ const KEY = 'fnr.look', files = new Map();
 let keyText = null, key = null;
 const look = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-function theKey() { const k = look(); if (k !== keyText) { keyText = k; key = k ? crypto.subtle.importKey('raw', bytes(k), 'AES-GCM', false, ['decrypt']) : null; } return key; }
+function theKey() { const k = look(); if (k !== keyText) { keyText = k; key = k && crypto.subtle ? crypto.subtle.importKey('raw', bytes(k), 'AES-GCM', false, ['decrypt']) : null; } return key; }
 export const isLocked = url => /(^|\/)(fighters\/(hq\/)?[a-z]+\.glb|game\/cine\/[\w]+\.(mp4|m4a)|game\/faces\/[a-z]+\.webp)$/.test(url);
 // an address the browser can load: of the file itself, or of its unlocked copy in memory
 export function open(url, type = 'model/gltf-binary') {

@@ -1,4 +1,4 @@
-// The crew's fighting game, playable: one phone against the computer. index.html opens it on top of the app (openPlay) and
+// The crew's fighting game, playable: one phone against the computer, or two phones against each other (net.js). index.html opens it on top of the app (openPlay) and
 // throws it away again. This file is the front end: menus, buttons, camera, sound and films. The fight itself is engine.js,
 // which the arena screen runs as well. Nothing that happens here counts for the night or the table.
 // The game is always sideways. A phone that is held upright, or whose screen does not turn, gets the picture turned for it.
@@ -9,6 +9,7 @@ import { Effects } from './fx.js';
 import { createEngine, FIGHTERS, SHARED_MOVES, AIR_MOVES, THROWS, SUPER_HP, ROUNDS_TO_WIN } from './engine.js';
 import { createSound } from './sound.js';
 import { open } from '../vault.js';
+import { Link, Lockstep, Meeting, NET } from './net.js';
 
 const G = './game/', ORDER = ['avsha', 'kiko', 'idan', 'tal'];
 const STAGES = {
@@ -111,6 +112,18 @@ canvas{display:block}
 .slot{display:grid;line-height:1.15;text-align:start;align-content:center;min-height:46px}
 .slot small{font-size:11.5px;font-weight:600;opacity:.75}
 #slot1[aria-pressed=true]{background:#1d58cf;border-color:var(--p1);color:#fff}#slot2[aria-pressed=true]{background:#d42a1f;border-color:var(--p2);color:#fff}
+#mode{flex:1;justify-content:center;min-width:0}
+#mode .line{font:400 clamp(16px,5cqh,21px)/1.1 var(--disp);letter-spacing:.03em;padding:0 clamp(12px,2.4cqw,26px)}
+#meet{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;align-content:center;justify-items:center;gap:clamp(8px,3cqh,16px);text-align:center;padding:4px 8px}
+#meet h2{margin:0;font:400 clamp(22px,9cqh,40px)/1.08 var(--disp);letter-spacing:.02em;max-width:22em}
+#meet p{margin:0;max-width:34em;color:#c9c5ba}
+#meet .err{color:#ffb4a8;font-weight:600}
+#meet ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(440px,100%)}
+#meet li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700}
+#meet li .big{min-height:42px;padding:0 20px}
+.pulse{animation:pulse 1.2s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.55}}
+#other{font-weight:700;min-width:0}
+#other small{display:block;font-size:12px;font-weight:600;opacity:.75}
 #load{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;background:rgba(7,8,11,.86);text-align:center;padding:24px}
 #load p{margin:0;max-width:34em;font-size:16px}
 #load .meter{width:min(300px,60cqw);height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
@@ -153,14 +166,15 @@ export function createGame(host, opt) {
   <div id="pad" hidden><div id="dpad"><div class="c0"></div>${arm('x nw', -1, 1, '↖')}${arm('x ne', 1, 1, '↗')}${arm('x sw', -1, -1, '↙')}${arm('x se', 1, -1, '↘')}${arm('n', 0, 1, `▲<small>${esc(t('gmJump'))}</small>`)}${arm('w', -1, 0, '◀')}${arm('e', 1, 0, '▶')}${arm('s', 0, -1, `▼<small>${esc(t('gmCrouch'))}</small>`)}</div>
     ${btn('bLP', 'lp', t('gmPunch'), t('gmLight'))}${btn('bHP', 'hp', t('gmPunch'), t('gmHeavy'))}${btn('bLK', 'lk', t('gmKick'), t('gmLight'))}${btn('bHK', 'hk', t('gmKick'), t('gmHeavy'))}${btn('bSU', 'su', t('gmSuper'))}${btn('bGR', 'gr', t('gmGrab'))}${btn('bCT', 'ct', t('gmCounter'))}</div>
   <section class="screen" id="select" dir="${menuDir}">
-    <div class="top"><button type="button" class="line" id="exit">${esc(t('gmClose'))}</button><h1>${esc(t('gmTitle'))}</h1><button type="button" class="line" id="movesBtn">${esc(t('gmMoves'))}</button><button type="button" class="line snd"></button></div>
-    <div id="roster"></div>
-    <div class="foot"><div class="seg"><button type="button" class="line slot" id="slot1"></button><button type="button" class="line slot" id="slot2"></button></div>
+    <div class="top"><button type="button" class="line" id="exit">${esc(t('gmClose'))}</button><div class="seg" id="mode" role="group" aria-label="${esc(t('gmTitle'))}"><button type="button" class="line" data-m="cpu">${esc(t('gmVsCpu'))}</button><button type="button" class="line" data-m="duel">${esc(t('gmVsFriend'))}</button></div><button type="button" class="line" id="movesBtn">${esc(t('gmMoves'))}</button><button type="button" class="line snd"></button></div>
+    <div id="roster"></div><div id="meet" hidden></div>
+    <div class="foot" id="footDuel" hidden><div id="other"></div><button type="button" class="big" id="set"></button></div>
+    <div class="foot" id="footCpu"><div class="seg"><button type="button" class="line slot" id="slot1"></button><button type="button" class="line slot" id="slot2"></button></div>
       <div class="seg" id="diff">${['gmEasy', 'gmNormal', 'gmHard'].map((k, i) => `<button type="button" class="line" data-d="${i}">${esc(t(k))}</button>`).join('')}</div>
       <button type="button" class="big" id="go">${esc(t('gmFight'))}</button></div>
     <div id="load" hidden><p></p><div class="meter"><i></i></div><button type="button" class="line" id="loadBack" hidden>${esc(t('gmBack'))}</button></div>
   </section>
-  <section class="screen center" id="over" dir="${menuDir}" hidden><h2 id="overTitle"></h2><p id="overSub"></p><div class="acts"><button type="button" class="big" id="again">${esc(t('gmAgain'))}</button><button type="button" class="line" id="back">${esc(t('gmChange'))}</button><button type="button" class="line exit">${esc(t('gmClose'))}</button></div></section>
+  <section class="screen center" id="over" dir="${menuDir}" hidden><h2 id="overTitle"></h2><p id="overSub"></p><p id="overNote" class="pulse"></p><div class="acts"><button type="button" class="big" id="again">${esc(t('gmAgain'))}</button><button type="button" class="line" id="back">${esc(t('gmChange'))}</button><button type="button" class="line exit">${esc(t('gmClose'))}</button></div></section>
   <section class="screen" id="pause" dir="${menuDir}" hidden><div class="top"><button type="button" class="big" id="resume"></button><h1 id="pauseTitle"></h1><button type="button" class="line snd"></button><button type="button" class="line" id="quit">${esc(t('gmQuit'))}</button></div>
     <div class="seg" id="tabs" style="justify-content:center"></div><div class="scroll"><ul id="moves"></ul><p class="help">${esc(t('gmHelp'))}</p></div></section>
   <div id="notice" dir="${menuDir}" hidden></div>
@@ -210,30 +224,31 @@ export function createGame(host, opt) {
   const engine = createEngine({
     scene, fx, opt: { moves: G + 'moves.json', file: id => open(`fighters/hq/${id}.glb`), place: () => STAGES[stageNow].name.toUpperCase() },
     on: {
-      input: f => playerIntent(f), play: sound.play, voice: sound.voice, roar: sound.roar, buzz, pop, say, flash, combo: showCombo, marks: drawRounds, alert: alertGrab, over: matchOver,
-      film: filmReady, cine: film, intro: f => { say(f.def.super, f.name, 'super'); superSay = true; },
+      input: f => decode(duel ? duel.lock.input(f.slot) : raw(), f), play: (...a) => mute || sound.play(...a), voice: (...a) => mute || sound.voice(...a), roar: () => mute || sound.roar(), buzz: ms => mute || buzz(ms), pop: (...a) => mute || pop(...a), say, flash, combo: showCombo, marks: drawRounds, alert: alertGrab, over: matchOver,
+      film: filmReady, cine: film, cineEnd: () => showing?.end(true), intro: f => { say(f.def.super, f.name, 'super'); superSay = true; },
     },
   });
   const game = engine.game;
 
   // the films of the supers, one for each pair, fetched while the fight goes on
-  const films = {}; let showing = null, dead = false;
+  const films = {}; let showing = null, dead = false, duel = null, mute = false;   // duel: the fight against another phone (below)
+  const mine = () => duel ? duel.slot : 0;
   function fetchFilm(a, b) {
-    const k = a + '_' + b; if (films[k] || a === b) return; const r = films[k] = { ok: false }, src = `${G}cine/super_${k}`;
-    open(src + '.mp4', 'video/mp4').then(u => fetch(u)).then(x => x.ok ? x.blob() : Promise.reject()).then(b => { r.url = URL.createObjectURL(b); r.ok = true; }).catch(() => { delete films[k]; });
+    const k = a + '_' + b; if (a === b) return Promise.resolve(false); if (films[k]) return films[k].got; const r = films[k] = { ok: false }, src = `${G}cine/super_${k}`;
     open(src + '.m4a', 'audio/mp4').then(u => { r.snd = u; return sound.clip(u); }).then(b => { r.sound = b; }).catch(() => { });
+    return r.got = open(src + '.mp4', 'video/mp4').then(u => fetch(u)).then(x => x.ok ? x.blob() : Promise.reject()).then(b => { r.url = URL.createObjectURL(b); return r.ok = true; }).catch(() => { delete films[k]; return false; });
   }
   // there is a film for these two: have its first picture ready while the game swings into it
-  function filmReady(f, o) { const c = films[f.id + '_' + o.id], v = $('film'); if (!c || !c.ok || showing) return false; if (v.src !== c.url) v.src = c.url; v.currentTime = 0; v.load(); return true; }
+  function filmReady(f, o) { const c = films[f.id + '_' + o.id], v = $('film'); if (duel && !duel.films) return false; if (!c || !c.ok || showing) return !!duel; if (v.src !== c.url) v.src = c.url; v.currentTime = 0; v.load(); return true; }   // two phones: what they agreed on, whatever this one can show
   function film(f, o, done) {
     const c = films[f.id + '_' + o.id]; if (!c || !c.ok || showing) return false;
-    const box = $('cine'), v = $('film'); let stop = null;
-    const end = ok => { if (!showing) return; showing = null; clearTimeout(guard); box.classList.remove('on'); setTimeout(() => { if (!showing) v.pause(); }, 220); stop?.(); sound.room(ROOM); done(ok); };
-    const guard = setTimeout(() => end(true), 7000); showing = { end, at: performance.now() }; v.onended = () => end(true); sound.room(.05);
+    const box = $('cine'), v = $('film'); let stop = null; box.querySelector('span').hidden = !!duel;
+    const end = ok => { if (!showing) return; showing = null; clearTimeout(guard); box.classList.remove('on'); setTimeout(() => { if (!showing) v.pause(); }, 220); stop?.(); sound.room(ROOM); if (!duel) done(ok); };
+    const guard = setTimeout(() => end(true), 7000); showing = { end, at: performance.now() }; v.onended = () => { if (!duel) end(true); }; sound.room(.05);   // two phones: the fight says when its time is up
     v.play().then(() => { if (!showing) return; const show = () => showing && box.classList.add('on'); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(show); setTimeout(show, 140); stop = sound.start(c.sound, v.currentTime); }).catch(() => end(false));   // a phone saving power may refuse: then the flurry plays
     return true;
   }
-  on($('cine'), 'pointerdown', () => { if (showing && performance.now() - showing.at > 700) showing.end(true); });
+  on($('cine'), 'pointerdown', () => { if (showing && !duel && performance.now() - showing.at > 700) showing.end(true); });
 
   // ================================================================ thumbs and keys
   const held = new Set(), pressed = new Set();   // pressed also keeps a tap shorter than a frame
@@ -243,7 +258,10 @@ export function createGame(host, opt) {
   });
   on(window, 'keyup', e => { const k = KEYS[e.code]; if (k) held.delete(k); });
   on(window, 'blur', () => { held.clear(); pressed.clear(); });
-  on(document, 'visibilitychange', () => { if (document.hidden && game.on && !game.paused) togglePause(); });
+  on(document, 'visibilitychange', () => { if (duel) {   // the other phone is told, waits, and is patient meanwhile
+      if (document.hidden) { duel.link.say({ k: 'away' }); sound.pause(true); } else { duel.link.heard = performance.now(); duel.link.say({ k: 'back' }); sound.pause(!!duel.held.me); last = performance.now(); acc = 0; }
+    } else if (document.hidden && game.on && !game.paused) togglePause();
+  });
   on(host, 'contextmenu', e => e.preventDefault());
   for (const b of root.querySelectorAll('.btn')) {
     const k = b.dataset.k, up = e => { e.preventDefault(); held.delete(k); b.classList.remove('down'); };
@@ -267,12 +285,16 @@ export function createGame(host, opt) {
   on(dpad, 'pointerdown', e => { e.preventDefault(); dpadId = e.pointerId; try { dpad.setPointerCapture(e.pointerId); } catch { } dpadRead(e); });
   on(dpad, 'pointermove', e => { if (e.pointerId === dpadId) dpadRead(e); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) on(dpad, n, e => { if (e.pointerId !== dpadId) return; dpadId = null; for (const d of DIRS) held.delete(d); dirNow = [0, 0]; dpadShow(0, 0); });
-  function playerIntent(f) {
-    const is = k => held.has(k) || pressed.has(k), R = is('right') ? 1 : 0, L = is('left') ? 1 : 0, h = f.dir > 0 ? R - L : L - R, v = (is('up') ? 1 : 0) - (is('down') ? 1 : 0);
-    let b = null; for (const k of ['lk', 'lp', 'hk', 'hp', 'ct', 'gr', 'su']) if (pressed.has(k)) b = k;
-    if (pressed.has('lp') && pressed.has('lk')) b = 'gr';   // both light buttons together also grab
-    if (pressed.has('hp') && pressed.has('hk') && engine.superReady(f)) b = 'su';   // both heavy buttons: the super
-    pressed.clear(); return { d: 5 + h + v * 3, btn: b };
+  // what the thumbs do now, as one number: four directions that are held, seven buttons that were pressed. It is read against the
+  // fighter only when it takes effect, because by then the two may have changed sides.
+  const SIDES = ['left', 'right', 'up', 'down'], BUTTONS = ['lp', 'hp', 'lk', 'hk', 'gr', 'ct', 'su'];
+  function raw() { let b = 0; SIDES.forEach((k, i) => { if (held.has(k) || pressed.has(k)) b |= 1 << i; }); BUTTONS.forEach((k, i) => { if (pressed.has(k)) b |= 16 << i; }); pressed.clear(); return b; }
+  function decode(b, f) {
+    const L = b & 1, R = b >> 1 & 1, h = f.dir > 0 ? R - L : L - R, v = (b >> 2 & 1) - (b >> 3 & 1), is = k => b & 16 << BUTTONS.indexOf(k);
+    let p = null; for (const k of ['lk', 'lp', 'hk', 'hp', 'ct', 'gr', 'su']) if (is(k)) p = k;
+    if (is('lp') && is('lk')) p = 'gr';   // both light buttons together also grab
+    if (is('hp') && is('hk') && engine.superReady(f)) p = 'su';   // both heavy buttons: the super
+    return { d: 5 + h + v * 3, btn: p };
   }
 
   // ================================================================ over the fight
@@ -281,14 +303,14 @@ export function createGame(host, opt) {
   function pop(text, f, color) { const p = $('pop'); p.textContent = text; p.style.color = color || '#fde047'; p.style.opacity = 1; p.style.left = f.slot === 0 ? '8%' : 'auto'; p.style.right = f.slot === 1 ? '8%' : 'auto'; popT = 60; }
   function flash(a) { flashA = a; }
   function showCombo(f, n) { if (n < 2) return; const c = $(`c${f.slot + 1}`); c.textContent = `${n} HITS`; c.style.opacity = 1; comboT[f.slot] = 70; }
-  function alertGrab(f, v) { if (!f.cpu) { $('bGR').classList.toggle('alert', v); $('hint').textContent = v ? t('gmEscape') : ''; } }
+  function alertGrab(f, v) { if (f.slot === mine()) { $('bGR').classList.toggle('alert', v); $('hint').textContent = v ? t('gmEscape') : ''; } }
   function drawRounds() { for (const s of [0, 1]) $(`n${s + 1}`).textContent = game.p[s].name + ' ' + game.marks[s].join('') + '○'.repeat(Math.max(0, ROUNDS_TO_WIN - game.wins[s])); }
   function hud() {
     for (const s of [0, 1]) {
       const f = game.p[s], bar = $(`b${s + 1}`); bar.querySelector('b').style.width = f.hp + '%'; f.shown += (f.hp - f.shown) * (game.hitstop || game.paused ? 0 : .04); bar.querySelector('i').style.width = f.shown + '%';
       bar.classList.toggle('super', engine.superReady(f)); if (comboT[s] > 0 && !game.paused && --comboT[s] === 0) $(`c${s + 1}`).style.opacity = 0;
     }
-    $('timer').textContent = Math.max(0, Math.ceil(game.timer / 60)); $('bSU').classList.toggle('on', engine.superReady(game.p[0]) && game.phase === 'fight');
+    $('timer').textContent = Math.max(0, Math.ceil(game.timer / 60)); $('bSU').classList.toggle('on', engine.superReady(game.p[mine()]) && game.phase === 'fight');
     if (superSay && !game.freeze) { superSay = false; say(''); }
     if (popT > 0 && !game.paused && --popT === 0) $('pop').style.opacity = 0;
     if (flashA > 0) { $('flash').style.opacity = flashA; flashA = Math.max(0, flashA - .05); }
@@ -325,8 +347,8 @@ export function createGame(host, opt) {
   function loop(now) {
     raf = 0; if (dead || !game.on) return; raf = requestAnimationFrame(loop);
     let dt = Math.min(.1, (now - last) / 1000); watchSpeed(now - last); last = now; if (Math.abs(dt - 1 / 60) < .003) dt = 1 / 60;   // a 60 Hz screen: exactly one step a picture, no stutter
-    if (game.paused && !game.redraw) return; game.redraw = false;
-    acc = game.paused || game.hold ? 0 : acc + dt; while (acc >= 1 / 60) { acc -= 1 / 60; engine.tick(); }
+    if (duel) duelSteps(now, dt);
+    else { if (game.paused && !game.redraw) return; game.redraw = false; acc = game.paused || game.hold ? 0 : acc + dt; while (acc >= 1 / 60) { acc -= 1 / 60; engine.tick(); } }
     if (game.on) { engine.apply(); frameCamera(); hud(); draw(); }
   }
   function run() { if (!raf && !dead) { last = performance.now(); acc = 0; raf = requestAnimationFrame(loop); } }
@@ -337,11 +359,15 @@ export function createGame(host, opt) {
   const name = id => opt.name?.(id) || FIGHTERS[id].name;
   for (const id of ORDER) {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.dataset.id = id; c.innerHTML = `<span class="ini">${esc(name(id).slice(0, 1))}</span><b dir="auto">${esc(name(id))}</b><span class="tag"></span>`;
-    c.onclick = () => { pick[slot] = id; slot = 1; drawPick(); }; $('roster').appendChild(c);
+    c.onclick = () => { if (duel) { choose(id); return; } pick[slot] = id; slot = 1; drawPick(); }; $('roster').appendChild(c);
     open(`${G}faces/${id}.webp`, 'image/webp').then(u => { const im = new Image(); im.alt = ''; im.onload = () => c.querySelector('.ini').replaceWith(im); im.src = u; }).catch(() => { });
   }
+  let mode = 'cpu';   // against the computer, or against another phone
   function drawPick() {
-    for (const c of $('roster').children) { const one = pick[0] === c.dataset.id, two = pick[1] === c.dataset.id; c.classList.toggle('one', one); c.classList.toggle('two', two); c.querySelector('.tag').innerHTML = (one ? `<i class="p1">${esc(t('gmYou'))}</i>` : '') + (two ? `<i class="p2">${esc(t('gmCpu'))}</i>` : ''); }
+    const who = duel ? duel.picks : pick, tags = duel ? [0, 1].map(s => s === duel.slot ? t('gmYou') : duel.name) : [t('gmYou'), t('gmCpu')], meeting = mode === 'duel' && !duel;
+    for (const c of $('roster').children) { const one = who[0] === c.dataset.id, two = who[1] === c.dataset.id; c.classList.toggle('one', one); c.classList.toggle('two', two); c.querySelector('.tag').innerHTML = (one ? `<i class="p1">${esc(tags[0])}</i>` : '') + (two ? `<i class="p2">${esc(tags[1])}</i>` : ''); }
+    for (const b of $('mode').children) { b.setAttribute('aria-pressed', String(b.dataset.m === mode)); b.disabled = !!duel; }
+    $('roster').hidden = meeting; $('meet').hidden = !meeting; $('footCpu').hidden = mode !== 'cpu'; $('footDuel').hidden = !duel; if (meeting) drawMeet(); if (duel) drawLobby();
     for (const s of [0, 1]) { const b = $(`slot${s + 1}`); b.innerHTML = `<small>${esc(t(s ? 'gmPickOpp' : 'gmPickYou'))}</small><span dir="auto">${esc(name(pick[s]))}</span>`; b.setAttribute('aria-pressed', String(slot === s)); }
     for (const b of $('diff').children) b.setAttribute('aria-pressed', String(+b.dataset.d === level));
     for (const b of root.querySelectorAll('.snd')) { b.textContent = t(loud ? 'gmSndOff' : 'gmSndOn'); }
@@ -349,28 +375,30 @@ export function createGame(host, opt) {
   $('slot1').onclick = () => { slot = 0; drawPick(); }; $('slot2').onclick = () => { slot = 1; drawPick(); };
   for (const b of $('diff').children) b.onclick = () => { level = game.diff = +b.dataset.d; saved.set('fnr.play.level', level); drawPick(); };
   for (const b of root.querySelectorAll('.snd')) b.onclick = () => { loud = !loud; saved.set('fnr.play.sound', loud ? '1' : '0'); if (want) sound.set(loud).then(again => { if (loud) for (const f of Object.values(films)) if (f.snd && !f.sound) sound.clip(f.snd).then(x => { f.sound = x; }); if (loud && game.on && !game.paused) sound.room(ROOM); if (game.paused) sound.pause(true); }); drawPick(); };
-  const show = id => { for (const s of ['select', 'over', 'pause']) $(s).hidden = s !== id; $('hud').hidden = $('pad').hidden = !game.on; };
+  const show = id => { for (const s of ['select', 'over', 'pause']) $(s).hidden = s !== id; $('again').disabled = false; $('again').textContent = t('gmAgain'); $('overNote').textContent = ''; $('hud').hidden = $('pad').hidden = !game.on; };
   const loading = (text, k, back) => { const l = $('load'); l.hidden = !text; l.querySelector('p').textContent = text || ''; l.querySelector('i').style.transform = `scaleX(${k || 0})`; l.querySelector('.meter').hidden = !!back; $('loadBack').hidden = !back; };
   $('loadBack').onclick = () => loading('');
   // whoever will surely fight is fetched while the menu is still open
   engine.loadMoves().catch(() => { }); engine.loadGltf(pick[0]).catch(() => { });
+  async function enter(a, b, cpu) { for (const f of game.p) engine.dropBody(f.body); game.p = []; const one = await engine.fighter(0, a, false), two = await engine.fighter(1, b, cpu); if (dead) return false; game.p = [one, two]; return true; }
   $('go').onclick = async () => {
     opt.onFight?.(); want = true; const snd = loud ? sound.set(true).catch(() => { }) : null; let k = 0, going = true; const part = p => Promise.resolve(p).then(x => { if (going) loading(t('gmLoading'), ++k / 5); return x; });
     loading(t('gmLoading'), .04);
     try {
       build(); const [a, b] = pick;
       await Promise.all([part(engine.loadGltf(a)), part(engine.loadGltf(b)), part(setStage(FIGHTERS[b].stage)), part(snd), part(engine.loadMoves())]); if (dead) return;   // the computer's fighter is at home
-      for (const f of game.p) engine.dropBody(f.body); game.p = []; const one = await engine.fighter(0, a, false), two = await engine.fighter(1, b, true); if (dead) { return; } game.p = [one, two];
+      if (!await enter(a, b, true)) return;
       fetchFilm(a, b); fetchFilm(b, a);
     } catch (e) { going = false; console.warn('game:', e); if (!dead) loading(t(saved.get('fnr.look') ? 'gmFail' : 'gmLocked'), 0, true); return; }
     loading(''); begin();
   };
-  function begin() { held.clear(); pressed.clear(); engine.startMatch(); game.diff = level; drawRounds(); $('pop').style.opacity = 0; $('hint').textContent = ''; show(null); sound.pause(false); sound.room(ROOM); run(); }
+  function begin(seed) { held.clear(); pressed.clear(); engine.startMatch(typeof seed === 'number' ? seed : undefined); game.diff = level; drawRounds(); $('pop').style.opacity = 0; $('hint').textContent = ''; show(null); sound.pause(false); sound.room(ROOM); run(); }
   function matchOver() {
+    if (duel) { duel.phase = 'over'; const L = duel.lock; for (let i = 1; i < 30; i++) setTimeout(() => { if (duel?.lock === L && duel.phase === 'over') L.send(performance.now()); }, i * 50); }   // the other phone still needs the last presses
     game.on = false; say(''); sound.room(0); const w = game.wins[0] > game.wins[1] ? 0 : 1, stars = game.marks[w].filter(m => m === '★').length;
-    $('overTitle').textContent = t(w ? 'gmLose' : 'gmWin'); $('overSub').textContent = t('gmScore', name(game.p[w].id), game.wins[w], game.wins[1 - w], stars); show('over');
+    $('overTitle').textContent = t(w === mine() ? 'gmWin' : 'gmLose'); $('overSub').textContent = t('gmScore', duel && game.p[0].id === game.p[1].id ? (w === duel.slot ? t('gmYou') : duel.name) : name(game.p[w].id), game.wins[w], game.wins[1 - w], stars); show('over');
   }
-  $('again').onclick = begin; $('back').onclick = () => { drawPick(); show('select'); };
+  $('again').onclick = () => duel ? again() : begin(); $('back').onclick = () => { if (duel) { duel.link.say({ k: 'lobby' }); lobby(); return; } drawPick(); show('select'); };
   $('exit').onclick = () => opt.onExit(); root.querySelector('#over .exit').onclick = () => opt.onExit();
   const cap = b => `<span class="k ${b[1] === 'p' || b === 'P' ? 'p' : 'kk'}">${b.toUpperCase()}</span>`, keyOf = (cls, label) => `<span class="k ${cls}">${esc(label)}</span>`;
   function drawMoves(id) {
@@ -382,24 +410,111 @@ export function createGame(host, opt) {
   }
   for (const id of ORDER) { const b = document.createElement('button'); b.type = 'button'; b.className = 'line'; b.dir = 'auto'; b.textContent = name(id); b.dataset.id = id; b.onclick = () => drawMoves(id); $('tabs').appendChild(b); }
   function openPause(id, title, resume, quit) { drawMoves(id); $('pauseTitle').textContent = title; $('resume').textContent = resume; $('quit').hidden = !quit; $('pause').hidden = false; }
-  function closePause() { $('pause').hidden = true; if (game.on && game.paused) { game.paused = false; sound.pause(false); last = performance.now(); } }
-  function togglePause() { if (!game.on) return; if (game.paused) { closePause(); return; } held.clear(); pressed.clear(); game.paused = true; sound.pause(true); openPause(game.p[0].id, t('gmPause'), t('gmResume'), true); }
+  function closePause() { $('pause').hidden = true; if (duel) { if (duel.held.me) { duel.held.me = false; duel.link.say({ k: 'resume' }); sound.pause(false); } return; } if (game.on && game.paused) { game.paused = false; sound.pause(false); last = performance.now(); } }
+  function togglePause() { if (!game.on) return; if (duel) { if (duel.held.me) { closePause(); return; } duel.held.me = true; duel.link.say({ k: 'pause' }); held.clear(); pressed.clear(); sound.pause(true); openPause(duel.picks[duel.slot], t('gmPause'), t('gmResume'), true); $('quit').textContent = t('gmLeave'); return; } $('quit').textContent = t('gmQuit'); if (game.paused) { closePause(); return; } held.clear(); pressed.clear(); game.paused = true; sound.pause(true); openPause(game.p[0].id, t('gmPause'), t('gmResume'), true); }
   $('pauseBtn').onclick = togglePause; $('resume').onclick = closePause;
   $('movesBtn').onclick = () => openPause(pick[0], t('gmMoves'), t('gmBack'), false);
-  $('quit').onclick = () => { if (showing) showing.end(true); game.on = false; game.paused = false; say(''); sound.pause(false); sound.room(0); drawPick(); show('select'); };
-  drawPick();
+  $('quit').onclick = () => { if (duel) { leave(); return; } if (showing) showing.end(true); game.on = false; game.paused = false; say(''); sound.pause(false); sound.room(0); drawPick(); show('select'); };
+
+  // ================================================================ two phones
+  // Finding each other (opt.duels: the crew's invitations), choosing a fighter each, and the fight that both run.
+  const db = opt.duels, who = pid => opt.name?.(pid) || pid; let meeting = null, calls = [], stopCalls = null, meetErr = '', joining = ''; const seenCalls = new Set();
+  for (const b of $('mode').children) b.onclick = () => { if (duel || mode === b.dataset.m) return; mode = b.dataset.m; meetErr = ''; if (mode === 'cpu') stopMeeting(); drawPick(); };
+  if (db) stopCalls = db.watchAll(l => { calls = l; if (mode === 'duel' && !duel && !meeting) drawPick(); else if (mode === 'cpu' && l.length && !duel && !seenCalls.has(l[0].id)) { seenCalls.add(l[0].id); notice(t('gmWants', who(l[0].by)), t('gmTake'), t('gmKeep'), () => { $('notice').hidden = true; if (game.on) $('quit').click(); mode = 'duel'; take(l[0]); }); } });
+  on(window, 'pagehide', () => stopMeeting());
+  function stopMeeting() { meeting?.end(); meeting = null; joining = ''; }
+  function drawMeet() {
+    const m = $('meet'), note = k => `<p>${esc(t(k))}</p>`, err = meetErr ? `<p class="err" role="alert">${esc(t(meetErr))}</p>` : '';
+    if (!db || !db.me) { m.innerHTML = `<h2>${esc(t('gmDuelH'))}</h2>${note(db ? 'gmNeedMe' : 'gmDuelOff')}`; return; }
+    if (joining) m.innerHTML = `<h2 class="pulse">${esc(t('gmConnecting', joining))}</h2><button type="button" class="line" id="mCancel">${esc(t('gmCancel'))}</button>`;
+    else if (meeting) m.innerHTML = `<h2 class="pulse">${esc(t('gmWaiting'))}</h2>${note('gmWaitNote')}<button type="button" class="line" id="mCancel">${esc(t('gmCancel'))}</button>`;
+    else m.innerHTML = `<h2>${esc(t('gmDuelH'))}</h2>${err || note('gmDuelNote')}${calls.length ? `<ul>${calls.map((c, i) => `<li><span>${esc(t('gmWants', who(c.by)))}</span><button type="button" class="big" data-i="${i}"${c.v === NET ? '' : ' disabled'}>${esc(t('gmTake'))}</button></li>`).join('')}</ul>${calls.some(c => c.v !== NET) ? note('gmOldVersion') : ''}` : ''}<button type="button" class="${calls.length ? 'line' : 'big'}" id="mCall">${esc(t('gmLook'))}</button>`;
+    m.querySelector('#mCall')?.addEventListener('click', look); m.querySelector('#mCancel')?.addEventListener('click', () => { stopMeeting(); drawPick(); }); for (const b of m.querySelectorAll('[data-i]')) b.onclick = () => take(calls[+b.dataset.i]);
+  }
+  function look() {
+    opt.onFight?.(); wake(); meetErr = ''; const m = meeting = new Meeting(db); drawPick();
+    m.host(pid => { joining = pid ? who(pid) : ''; drawPick(); }).then(r => { if (r && meeting === m) meet(r); }).catch(() => { if (meeting === m) { stopMeeting(); meetErr = 'gmNoConn'; drawPick(); } });
+  }
+  function take(c) {
+    opt.onFight?.(); wake(); meetErr = ''; const m = meeting = new Meeting(db); joining = who(c.by); mode = 'duel'; show('select'); drawPick();
+    m.join(c).then(r => { if (meeting === m) meet(r); else r.link.close(); }).catch(e => { if (meeting !== m) return; stopMeeting(); meetErr = e.message === 'taken' || e.message === 'gone' ? 'gmTaken' : 'gmNoConn'; drawPick(); });
+  }
+  function wake() { want = true; if (loud) sound.set(true).catch(() => { }); }   // a browser starts sound only from a tap
+  function meet({ link, slot, other }) {
+    meeting = null; joining = ''; meetErr = ''; buzz([60, 40, 60]);
+    duel = { link, slot, name: who(other), lock: new Lockstep(link, slot), picks: [null, null], set: [false, false], loaded: [null, null], again: [false, false], held: { me: false, them: false, away: false }, count: 0, films: false, fix: null, resend: false, phase: 'lobby' };
+    duel.picks[slot] = pick[0]; duel.lock.ondiff = () => { if (slot === 0) duel.resend = true; else link.say({ k: 'diff' }); };
+    link.onlost = () => parted('gmLost'); link.listen(hear); link.say({ k: 'pick', f: pick[0] }); link.measure(); lobby();
+  }
+  function lobby() { duel.phase = 'lobby'; duel.set = [false, false]; duel.loaded = [null, null]; duel.again = [false, false]; game.on = false; say(''); sound.room(0); loading(''); $('notice').hidden = true; show('select'); drawPick(); }
+  function choose(id) { if (duel.phase !== 'lobby' || duel.set[duel.slot]) return; duel.picks[duel.slot] = pick[0] = id; duel.link.say({ k: 'pick', f: id }); drawPick(); engine.loadGltf(id).catch(() => { }); }
+  function drawLobby() {
+    const o = 1 - duel.slot, mineSet = duel.set[duel.slot]; $('other').innerHTML = `<span dir="auto">${esc(duel.name)}</span><small>${esc(t(duel.set[o] ? 'gmOtherReady' : 'gmOtherPicks'))}</small>`;
+    const b = $('set'); b.textContent = t(mineSet ? 'gmNotReady' : 'gmReady'); b.onclick = () => { opt.onFight?.(); wake(); duel.set[duel.slot] = !duel.set[duel.slot]; duel.link.say({ k: 'set', v: duel.set[duel.slot] }); drawPick(); bothSet(); };
+  }
+  // both are ready: each phone gets everything the fight needs, the films included, so that nobody has to wait later
+  async function bothSet() {
+    const d = duel; if (!d || d.phase !== 'lobby' || !d.set[0] || !d.set[1]) return; d.phase = 'load'; const [a, b] = d.picks; let k = 0; const part = p => Promise.resolve(p).then(x => { if (duel === d) loading(t('gmLoading'), ++k / 5); return x; }); loading(t('gmLoading'), .04);
+    try {
+      build(); const [, , , , films] = await Promise.all([part(engine.loadGltf(a)), part(engine.loadGltf(b)), part(setStage(FIGHTERS[d.picks[1 - d.count % 2]].stage)), part(engine.loadMoves()), part(Promise.race([Promise.all([fetchFilm(a, b), fetchFilm(b, a)]), new Promise(r => setTimeout(() => r([false]), 20e3))]))]);
+      if (dead || duel !== d || !await enter(a, b, false)) return; d.loaded[d.slot] = { films: films.every(Boolean) }; d.link.say({ k: 'loaded', films: films.every(Boolean) }); loading(t('gmHold', d.name), 1); bothLoaded();
+    } catch (e) { console.warn('game:', e); if (duel === d) { d.link.say({ k: 'bye' }); drop(); loading(t(saved.get('fnr.look') ? 'gmFail' : 'gmLocked'), 0, true); } }
+  }
+  function bothLoaded() { const d = duel; if (d.slot === 0 && d.phase === 'load' && d.loaded[0] && d.loaded[1]) start(); }
+  // the one who was waiting says when: a number that both matches grow from
+  function start() { const d = duel, m = { k: 'go', seed: (Math.random() * 65536) | 0, gen: (d.lock.gen + 1) % 250, films: d.loaded[0].films && d.loaded[1].films }; d.link.say(m); go(m); }
+  function go(m) { const d = duel; d.phase = 'fight'; d.films = m.films; d.count++; d.again = [false, false]; d.fix = null; d.resend = false; d.lock.start(m.gen); game.sync = true; loading(''); begin(m.seed); d.lock.sample(raw); acc = 0; }
+  function again() { const d = duel; d.again[d.slot] = true; d.link.say({ k: 'again' }); $('again').disabled = true; $('overNote').textContent = t('gmAsked'); bothAgain(); }
+  function bothAgain() { const d = duel; if (d.again[0] && d.again[1] && d.slot === 0) start(); }
+  // one picture's worth of steps. A step is taken only when both phones' presses for it are here.
+  function duelSteps(now, dt) {
+    const d = duel, L = d.lock, stopped = d.held.me || d.held.them || d.held.away; acc = stopped ? 0 : Math.min(acc + dt, 4 / 60);
+    if (d.fix && L.n >= d.fix.n) {   // the two had drifted apart: take over the other's fight, and catch up with what was pressed since
+      const to = L.n; engine.load(d.fix.s); L.n = d.fix.n; d.fix = null; mute = true; while (L.n < to) { engine.tick(); L.done(); } mute = false; L.sums.clear();
+    }
+    while (acc >= 1 / 60) {
+      if (L.skip > 0) { L.skip--; acc -= 1 / 60; continue; } if (!L.ready) break;
+      acc -= 1 / 60; engine.tick(); L.done((L.n + 1) % 20 === 0 ? engine.sum() : undefined); if (duel !== d || !game.on) return; L.sample(raw);
+    }
+    if (d.resend) { const s = engine.save(); if (s) { d.resend = false; L.sums.clear(); d.link.say({ k: 'state', n: L.n, s }); } }
+    L.beat(now, acc >= 1 / 60);
+    const wait = L.stuck && now - L.stuck > 500; if (wait !== !!d.waiting) { d.waiting = wait; if (!stopped) hold(wait ? t('gmHold', d.name) : ''); }
+  }
+  // a bar over the fight while the other phone holds it up
+  function hold(text) { if (!text) { $('notice').hidden = true; return; } notice(text, t('gmLeave'), null, leave); }
+  function hear(m) {
+    const d = duel, o = 1 - (d?.slot ?? 0); if (!d) return;
+    if (m.k === 'pick') { if (FIGHTERS[m.f]) { d.picks[o] = m.f; engine.loadGltf(m.f).catch(() => { }); if (d.phase === 'lobby') drawPick(); } }
+    else if (m.k === 'set') { d.set[o] = !!m.v; if (d.phase === 'lobby') drawPick(); bothSet(); }
+    else if (m.k === 'loaded') { d.loaded[o] = { films: !!m.films }; bothLoaded(); }
+    else if (m.k === 'go') go(m);
+    else if (m.k === 'again') { d.again[o] = true; if (!d.again[d.slot]) { $('overNote').textContent = t('gmWantsAgain', d.name); buzz(40); } bothAgain(); }
+    else if (m.k === 'lobby') lobby();
+    else if (m.k === 'pause' || m.k === 'resume') { d.held.them = m.k === 'pause'; hold(d.held.them && game.on ? t('gmOtherPaused', d.name) : ''); }
+    else if (m.k === 'away' || m.k === 'back') { d.held.away = m.k === 'away'; d.link.patience = d.held.away ? 60e3 : 7e3; if (game.on) hold(d.held.away ? t('gmHold', d.name) : d.held.them ? t('gmOtherPaused', d.name) : ''); }
+    else if (m.k === 'diff') d.resend = true;
+    else if (m.k === 'state') d.fix = m;
+    else if (m.k === 'bye') parted('gmLeft');
+  }
+  function drop() { const d = duel; if (!d) return; duel = null; game.sync = false; game.on = false; d.link.onlost = null; d.link.close(); showing?.end(true); say(''); sound.pause(false); sound.room(0); $('notice').hidden = true; $('pause').hidden = true; }
+  function leave() { duel?.link.say({ k: 'bye' }); drop(); drawPick(); show('select'); }
+  // the other one is gone, for whatever reason
+  function parted(why) { const d = duel; if (!d) return; const text = t(why, d.name); drop(); loading(''); drawPick(); show('select'); notice(text, t('gmOk'), null, () => { $('notice').hidden = true; }); }
+  function notice(text, yes, no, f) {
+    const n = $('notice'); n.innerHTML = `<div role="alert"><span>${esc(text)}</span><button type="button">${esc(yes)}</button>${no ? `<button type="button">${esc(no)}</button>` : ''}</div>`; n.hidden = false; const [a, b] = n.querySelectorAll('button'); a.onclick = f; if (b) b.onclick = () => { n.hidden = true; };
+  }
+  drawPick(); if (opt.join && db) take(opt.join); else if (opt.mode === 'duel') { mode = 'duel'; drawPick(); }
 
   return {
-    game, engine, shot: () => { fx.draw(game.p); frameCamera(); hud(); draw(); return renderer.domElement; },   // for tests: game.hold = true, then engine.sim(n)
+    game, engine, get duel() { return duel; }, shot: () => { fx.draw(game.p); frameCamera(); hud(); draw(); return renderer.domElement; },   // for tests: game.hold = true, then engine.sim(n)
     // the phone's back button: a fight is paused first; true if that is what happened
-    back() { if (game.on && !game.paused) { togglePause(); return true; } if (!$('pause').hidden && !game.on) { $('pause').hidden = true; return true; } return false; },
+    back() { if (game.on && !(duel ? duel.held.me : game.paused)) { togglePause(); return true; } if (!$('pause').hidden && !game.on) { $('pause').hidden = true; return true; } return false; },
     // the night wants something from this phone: the fight stops, and a bar says so. null: it has been seen to
     call(text, go, keep) {
-      const n = $('notice'); if (!text) { n.hidden = true; return; } if (game.on && !game.paused) togglePause(); buzz([90, 60, 90]);
-      n.innerHTML = `<div role="alert"><span dir="auto">${esc(text)}</span><button type="button">${esc(go)}</button><button type="button">${esc(keep)}</button></div>`; n.hidden = false; const [a, b] = n.querySelectorAll('button'); a.onclick = () => opt.onExit('night'); b.onclick = () => { n.hidden = true; };
+      if (!text) { $('notice').hidden = true; return; } if (game.on && !(duel ? duel.held.me : game.paused)) togglePause(); buzz([90, 60, 90]); notice(text, go, keep, () => opt.onExit('night'));
     },
     dispose() {
-      showing?.end(true); dead = true; off.abort(); cancelAnimationFrame(raf); game.on = false; sound.dispose(); for (const f of Object.values(films)) if (f.url) URL.revokeObjectURL(f.url);
+      showing?.end(true); stopMeeting(); stopCalls?.(); if (duel) { duel.link.say({ k: 'bye' }); drop(); } dead = true; off.abort(); cancelAnimationFrame(raf); game.on = false; sound.dispose(); for (const f of Object.values(films)) if (f.url) URL.revokeObjectURL(f.url);
       scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } }); scene.environment?.dispose();
       if (renderer) { renderer.dispose(); renderer.forceContextLoss(); } root.innerHTML = '';
     },

@@ -100,7 +100,7 @@ function rigOf(body) {
   let sk = null; body.root.traverse(o => { if (o.isSkinnedMesh && !sk) sk = o.skeleton; });
   const turn = Qt().setFromAxisAngle(UP, Math.PI / 2), rest = {}, p = V3(), q = Qt(), s = V3();
   sk.bones.forEach((b, i) => { sk.boneInverses[i].clone().invert().decompose(p, q, s); rest[b.name] = { p: p.clone().applyQuaternion(turn), q: turn.clone().multiply(q).normalize() }; });
-  const b = body.bones, wl = (m, n) => b[m].getWorldPosition(V3()).distanceTo(b[n].getWorldPosition(V3())), scale = wl('LeftUpLeg', 'LeftLeg') / rest.LeftUpLeg.p.distanceTo(rest.LeftLeg.p);
+  const b = body.bones, wl = (m, n) => b[m].getWorldPosition(V3()).distanceTo(b[n].getWorldPosition(V3())), scale = Math.round(wl('LeftUpLeg', 'LeftLeg') / rest.LeftUpLeg.p.distanceTo(rest.LeftLeg.p) * 1e4) / 1e4;
   const off = (a, c) => rest[c].p.clone().sub(rest[a].p).multiplyScalar(scale), R = { rest, scale, off: {}, limb: {} };
   for (const [a, c] of [['Hips', 'Spine02'], ['Spine02', 'Spine01'], ['Spine01', 'Spine'], ['Spine', 'neck'], ['neck', 'Head'], ...['Left', 'Right'].flatMap(S => [['Spine', S + 'Shoulder'], [S + 'Shoulder', S + 'Arm'], ['Hips', S + 'UpLeg'], [S + 'Foot', S + 'ToeBase']])]) R.off[c] = off(a, c);
   const limb = (S, up, mid, end, hinge) => {

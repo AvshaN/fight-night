@@ -97,7 +97,7 @@ const CHAIN = 14;              // frames after a light attack connects in which 
 export const SUPER_HP = 30, SUPER_DMG = 36;     // the super wakes at this health, once a match
 // the super's film: how many frames the game takes to swing into it, and the places of its first and last picture (yaw about
 // the two of them as seen when the attacker faces right, distance, height, the height looked at, upright angle at 16:9)
-const LEAD = 46, SHOT_IN = { yaw: .62, dist: 3.0, h: 1.02, look: 1.08, fov: 30 }, SHOT_OUT = { yaw: 0, dist: 4.1, h: 1.15, look: .9, fov: 30 };
+const LEAD = 46, FILM = 262, SHOT_IN = { yaw: .62, dist: 3.0, h: 1.02, look: 1.08, fov: 30 }, SHOT_OUT = { yaw: 0, dist: 4.1, h: 1.15, look: .9, fov: 30 };
 // throwing the same move again and again: it does less, stuns less and leaves the fighter open for longer
 const STALE = { dmg: [1, .8, .6, .45, .35], open: [0, 4, 9, 14, 18], stun: [0, 2, 5, 9, 12] };
 const ROUND_FRAMES = 60 * 60;
@@ -109,6 +109,9 @@ const AI = [  // easy, normal, hard
 ];
 
 const loader = new GLTFLoader(), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+// Two phones in one fight each run it themselves, from the same button presses (net.js), so it must come out the same on both.
+// Numbers that were measured on the body, or that a pose decides, are rounded: the last decimals of a sine differ between browsers.
+const fix = x => Math.round(x * 1e4) / 1e4, fixV = v => v.set(fix(v.x), fix(v.y), fix(v.z));
 const ease = u => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
 const lastF = A => A.hitF[A.hitF.length - 1];
 
@@ -121,7 +124,7 @@ function segDist(a, b, c, d) {
 }
 
 // scene: where the fighters stand; fx: the Effects of fx.js; on: what the surroundings do (all optional):
-//   input(f) -> {d, btn}, play, voice, roar, buzz, pop, say, flash, combo, marks, alert, over, intro, film(f, o) -> true if there is a film to show, cine(f, o, done) -> shows it
+//   input(f) -> {d, btn}, play, voice, roar, buzz, pop, say, flash, combo, marks, alert, over, intro, film(f, o) -> true if there is a film to show, cine(f, o, done) -> shows it, cineEnd() -> its time is up (game.sync: two phones, each runs the same fight)
 //   and for a show: cheer(slot) as the winner celebrates
 // opt: base (folder), V (version tag), wall (metres the floor runs each way), moves (address of moves.json), file(id) -> a fighter's address, or a promise of it
 // game.free: an exhibition, as on the arena screen: both fight on their own, nobody can be knocked out, and the result comes
@@ -132,7 +135,7 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
   const base = opt.base || '', V = opt.V || '', WALL = opt.wall || 4.2;
   const game = {
     on: false, paused: false, phase: 'idle', p: [], frame: 0, tick: 0, marks: [[], []], timer: ROUND_FRAMES, hitstop: 0, shake: 0, phaseT: 0, round: 1, wins: [0, 0], diff: 1, rng: 1, dummy: null,
-    freeze: null, cine: null, free: false, show: false, quiet: false, result: null, cam: { zoom: 0, yaw: 0, at: 0, lift: 0, dark: 0, film: null },
+    freeze: null, cine: null, sync: false, free: false, show: false, quiet: false, result: null, cam: { zoom: 0, yaw: 0, at: 0, lift: 0, dark: 0, film: null },
   };
   function rand() { game.rng = (game.rng * 1664525 + 1013904223) >>> 0; return game.rng / 4294967296; }
 
@@ -216,17 +219,17 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
         for (let k = 0; k < m.active; k++) { at(m.clip, m.t0 + (h + k) / 60 * m.rate); best = Math.max(best, b.getWorldPosition(p).z); }
         far = Math.min(far, best);
       });
-      if (far < 9) m.reach = Math.max(.2, far); if (m.bone) m.bone = m.bone.replace(/Foot$/, 'ToeBase');
+      if (far < 9) m.reach = fix(Math.max(.2, far)); if (m.bone) m.bone = m.bone.replace(/Foot$/, 'ToeBase');
     }
-    const w = n => bones[n].getWorldPosition(V3()).sub(group.position), lu = clips.lose.userData; at('lose', Math.min(clips.lose.duration - .02, lu.land + .45)); const lie = w('Hips'), rest = {};
-    for (const S of ['Left', 'Right']) for (const [n, m, e] of [['Arm', 'ForeArm', 'Hand'], ['UpLeg', 'Leg', 'Foot']]) rest[S + n] = [m, e].map(k => { const p = w(S + k); return V3(p.z - lie.z, Math.max(.06, p.y), lie.x - p.x); });
+    const w = n => bones[n].getWorldPosition(V3()).sub(group.position), lu = clips.lose.userData; at('lose', Math.min(clips.lose.duration - .02, lu.land + .45)); const lie = fixV(w('Hips')), rest = {};
+    for (const S of ['Left', 'Right']) for (const [n, m, e] of [['Arm', 'ForeArm', 'Hand'], ['UpLeg', 'Leg', 'Foot']]) rest[S + n] = [m, e].map(k => { const p = w(S + k); return fixV(V3(p.z - lie.z, Math.max(.06, p.y), lie.x - p.x)); });
     // when the body has come to rest: both feet down
-    lu.rest = lu.land + .45; for (let t = lu.land + .2, best = 9; t < clips.lose.duration - .03; t += .07) { at('lose', t); const h = Math.max(w('LeftFoot').y, w('RightFoot').y); if (h < best - .03) { best = h; lu.rest = t; } if (best < .2) break; }
-    at('idle', 0); const foot = S => { const a = w(S + 'Foot'), b = w(S + 'ToeBase'); return { x: a.z, z: -a.x, yaw: Math.atan2(b.x - a.x, b.z - a.z) * 180 / Math.PI }; }, stand = { y: w('Hips').y, x: w('Hips').z, L: foot('Left'), R: foot('Right') };
+    lu.rest = lu.land + .45; for (let t = lu.land + .2, best = 9; t < clips.lose.duration - .03; t += .07) { at('lose', t); const h = fix(Math.max(w('LeftFoot').y, w('RightFoot').y)); if (h < best - .03) { best = h; lu.rest = t; } if (best < .2) break; }
+    at('idle', 0); const foot = S => { const a = w(S + 'Foot'), b = w(S + 'ToeBase'); return { x: fix(a.z), z: fix(-a.x), yaw: fix(Math.atan2(b.x - a.x, b.z - a.z) * 180 / Math.PI) }; }, stand = { y: fix(w('Hips').y), x: fix(w('Hips').z), L: foot('Left'), R: foot('Right') };
     const P = n => bones[n] ? bones[n].getWorldPosition(V3()) : null, hip = P('LeftUpLeg'), knee = P('LeftLeg'), ankle = P('LeftFoot');
-    const legs = hip && knee && ankle ? { l1: hip.distanceTo(knee), l2: knee.distanceTo(ankle) } : null;
+    const legs = hip && knee && ankle ? { l1: fix(hip.distanceTo(knee)), l2: fix(knee.distanceTo(ankle)) } : null;
     const glow = new THREE.PointLight(0xff6a2a, 0, 4.5, 1.6); scene.add(glow);
-    const body = { group, root, mixer, clips, actions, moves, rush, bones, legs, glow, lie, rest, stand }; fx.attach(body, scene); if (own) root.userData.fight = body;
+    const body = { group, root, mixer, clips, actions, moves, rush, bones, legs, glow, lie, rest, stand, all: Object.values(bones), clean: null, cleanP: V3() }; fx.attach(body, scene); if (own) root.userData.fight = body;
     return body;
   }
   function dropBody(b) { if (!b.root.userData.fight) scene.remove(b.group); b.root.userData.fight = null; scene.remove(b.glow); b.mixer.stopAllAction(); fx.detach(b, scene); }
@@ -560,7 +563,7 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
     fx.impact((f.x + o.x) / 2, 1.3, .15, 'block', .8, 0); H.pop(text, o, '#93c5fd');
   }
   // a body leaves the hold: its last pose fades into whatever it does next
-  function unhand(p) { if (!p.gr) return; const w = p.gr.f === p ? p.gr.wA : p.gr.wV; p.gr = null; let u = 1; while (u > 0 && ease(u) > w) u -= .02; p.lastW = p.last ? u : 0; }   // from as much of it as shows now
+  function unhand(p) { if (!p.gr) return; pose(p); const w = p.gr.f === p ? p.gr.wA : p.gr.wV; p.gr = null; let u = 1; while (u > 0 && ease(u) > w) u -= .02; p.lastW = p.last ? u : 0; }   // from as much of it as shows now
   function throwStep(f, o) {
     const g = f.gr, T = g?.T, caught = o.state === 'held'; if (!g) { setState(f, 'idle'); return; }
     if (caught) {
@@ -574,7 +577,7 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
     }
     if (T.turn && f.t === 48) { f.dir = -g.dir; f.yaw = f.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }   // he has turned his back
     g.step(f.t);
-    f.x = g.hips(g.A).x; if (o.gr) o.x = g.hips(g.V).x;
+    f.x = fix(g.hips(g.A).x); if (o.gr) o.x = fix(g.hips(g.V).x);
     if (caught && f.t >= T.hit) {
       const side = T.turn ? -g.dir : g.dir, L = o.body.lie, at = g.hips(g.V);   // land: whether the one on the floor faces the thrower or away
       hurt(o, GRAB.dmg); o.buffer = null; o.combo = 1; f.thrown = true; o.y = o.z = o.spin = 0; o.dir = side * T.land; o.away = T.land > 0; o.yaw = o.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -582,8 +585,8 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
       const lose = o.body.clips.lose.userData;
       if (o.hp <= 0) { knockOut(f, o, true); o.t = Math.round((lose.land - lose.fall + .1) * 60); } else { H.voice(o, 'fa', .9); setState(o, 'down'); o.t = downFrames(o) - DOWN_FRAMES - 10; }   // already on the floor
     }
-    if (o.gr && o.state !== 'held') { o.x = g.hips(g.V).x - o.dir * o.body.lie.z; if (g.wV <= 0) o.gr = null; }
-    if (f.t >= T.out) { f.x = g.hips(g.A).x - (T.turn ? -1 : 1) * g.dir * f.body.stand.x; f.dir = T.turn ? -g.dir : g.dir; f.yaw = f.dir > 0 ? Math.PI / 2 : -Math.PI / 2; unhand(f); setState(f, 'idle'); }
+    if (o.gr && o.state !== 'held') { o.x = fix(g.hips(g.V).x - o.dir * o.body.lie.z); if (g.wV <= 0) o.gr = null; }
+    if (f.t >= T.out) { f.x = fix(g.hips(g.A).x - (T.turn ? -1 : 1) * g.dir * f.body.stand.x); f.dir = T.turn ? -g.dir : g.dir; f.yaw = f.dir > 0 ? Math.PI / 2 : -Math.PI / 2; unhand(f); setState(f, 'idle'); }
   }
 
   // ================================================================ the super: a film where there is one, a flurry where not
@@ -608,8 +611,9 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
       const u = Math.min(1, c.t / LEAD), k = ease(Math.max(0, (u - .12) / .88)), su = f.body.moves.su, gap = lerp(c.d, filmGap(f), ease(Math.min(1, c.t / 14)));
       f.x = c.x - f.dir * gap / 2; o.x = c.x + f.dir * gap / 2; f.z = o.z = f.spin = o.spin = 0; f.cineT = lerp(c.from, su.hit + .02, u); o.cineT = .2 * ease(u); for (const p of [f, o]) { p.recoil = 0; animStep(p); }
       game.cam.film = { ...SHOT_IN, yaw: SHOT_IN.yaw - (f.dir < 0 ? Math.PI : 0), x: c.x, w: k, turn: f.dir < 0 ? -Math.PI : 0, fx: f.def.fx };
-      if (c.t >= LEAD) { c.lead = false; c.t = 0; if (!H.cine(f, o, ok => { if (game.cine !== c) return; game.cine = null; if (ok === false) { game.cam.film = null; flurry(f, o); } else afterFilm(f, o); })) { game.cine = null; game.cam.film = null; flurry(f, o); } }
-    } else if (c.t > 60 * 9) { game.cine = null; afterFilm(f, o); }   // a film that never ends
+      if (c.t >= LEAD && game.sync) { c.lead = false; c.t = 0; H.cine(f, o, none); }
+      else if (c.t >= LEAD) { c.lead = false; c.t = 0; if (!H.cine(f, o, ok => { if (game.cine !== c) return; game.cine = null; if (ok === false) { game.cam.film = null; flurry(f, o); } else afterFilm(f, o); })) { game.cine = null; game.cam.film = null; flurry(f, o); } }
+    } else if (c.t > (game.sync ? FILM : 60 * 9)) { game.cine = null; H.cineEnd(); afterFilm(f, o); }   // two phones: after the same time on both. One: a film that never ends
   }
   // where the film leaves them: each on their own side, the winner on guard, the other lying there
   function pose0(f, o) {
@@ -691,7 +695,22 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
     for (const f of game.p) { Object.assign(f, fresh(f.slot)); f.recent = []; f.ai = { plan: null, wait: 0, seen: 0 }; }
     game.timer = ROUND_FRAMES; game.phase = game.free ? 'fight' : 'intro'; game.phaseT = 0; game.hitstop = 0; game.freeze = game.cine = null; game.cam.film = null;
   }
-  function startMatch() { game.wins = [0, 0]; game.marks = [[], []]; game.round = 1; game.rng = (Date.now() & 0xffff) + 1; game.paused = false; game.result = null; for (const f of game.p) f.superUsed = false; startRound(); H.marks(); game.on = true; }
+  // seed: given when two phones fight, the same on both
+  function startMatch(seed) {
+    game.wins = [0, 0]; game.marks = [[], []]; game.round = 1; game.rng = (seed ?? (Date.now() & 0xffff)) + 1; game.paused = false; game.result = null; game.tick = game.frame = 0;
+    for (const f of game.p) { f.superUsed = false; f.superAt = f.atkN = f.staleN = f.extra = f.chain = 0; f.tipWas = null; f.yaw = f.slot === 0 ? Math.PI / 2 : -Math.PI / 2; f.anim = { cur: 'idle', t: 0, prev: null, pt: 0, fade: 1, idleT: f.slot ? .9 : .2, walkT: 0 }; }
+    startRound(); H.marks(); game.on = true; }
+  // ================================================================ two phones: is it still the same fight, and what it takes to make it so again
+  const plain = () => !game.cine && !game.freeze && game.p.every(f => !f.gr && !f.lastW && !['throw', 'held', 'rush', 'strike', 'struck'].includes(f.state));
+  // one number for everything that matters right now
+  function sum() {
+    let h = 2166136261; const add = v => { h = Math.imul(h ^ (v | 0), 16777619) >>> 0; };
+    for (const f of game.p) { for (const v of [f.x * 500, f.y * 500, f.hp, f.t, f.dir, f.stun, f.combo]) add(Math.round(v)); for (const c of f.state) add(c.charCodeAt(0)); } add(game.timer); add(game.hitstop); add(game.rng); return h;
+  }
+  const SKIP = new Set(['slot', 'id', 'body', 'cpu', 'def', 'name', 'ai', 'gr', 'last', 'tipWas', 'voiceAt', 'voiceSrc', 'fxKind']), OF_GAME = ['phase', 'frame', 'tick', 'timer', 'hitstop', 'phaseT', 'round', 'wins', 'marks', 'rng', 'winner'];
+  // the whole fight as plain data, or null in the middle of a throw or a super
+  function save() { if (!plain()) return null; return JSON.parse(JSON.stringify({ g: Object.fromEntries(OF_GAME.map(k => [k, game[k]])), p: game.p.map(f => Object.fromEntries(Object.entries(f).filter(([k]) => !SKIP.has(k)))) })); }
+  function load(s) { Object.assign(game, structuredClone(s.g)); game.cine = game.freeze = null; game.cam.film = null; game.p.forEach((f, i) => { f.gr = f.last = f.tipWas = null; Object.assign(f, structuredClone(s.p[i])); }); H.marks(); }
   // an exhibition begins, or goes on with a new opponent
   function exhibit(a, b) { game.p = [a, b]; game.show = game.free = game.on = true; game.result = null; game.diff = 2; startRound(); }
   // the arena: the result comes from outside. The winner finishes the loser with the super, wherever the two are.
@@ -769,12 +788,15 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
   // put the body where the simulation says it is
   function pose(f) {
     const A = f.anim, B = f.body;
+    // the mixer writes a bone only when its own value changes, so what was bent on top last time is taken back first
+    if (B.clean) { for (let i = 0; i < B.all.length; i++) B.all[i].quaternion.copy(B.clean[i]); B.bones.Hips.position.copy(B.cleanP); }
     for (const [n, a] of Object.entries(B.actions)) {
       const w = n === A.cur ? A.fade : n === A.prev ? 1 - A.fade : 0;
       a.setEffectiveWeight(w); a.enabled = w > 0;
       if (n === A.cur) a.time = A.t; else if (n === A.prev) a.time = A.pt;
     }
     B.mixer.update(0);
+    if (!B.clean) B.clean = B.all.map(b => b.quaternion.clone()); else for (let i = 0; i < B.all.length; i++) B.clean[i].copy(B.all[i].quaternion); B.cleanP.copy(B.bones.Hips.position);
     const g = B.group; g.rotation.y = f.yaw + f.spin; g.position.set(f.x, 0, f.z); g.updateMatrixWorld(true);
     const drop = bendLegs(f, f.bend);
     if (Math.abs(f.lean) > .01) { const gq = g.getWorldQuaternion(new THREE.Quaternion()), b = B.bones; turnBone(b.Spine, gq, f.lean * .5); turnBone(b.Spine01 || b.Spine1, gq, f.lean * .3); turnBone(b.Spine02 || b.Spine2, gq, f.lean * .3); }
@@ -829,5 +851,5 @@ export function createEngine({ scene, fx, on = {}, opt = {} }) {
   function tick() { const frozen = step(), slow = game.cine && game.cine.lead && game.tick % 3; if (!slow) fx.tick(); if (!frozen) for (const f of game.p) streamFx(f); else if (game.freeze) streamFx(game.freeze.f); else if (game.cine && !slow) streamFx(game.cine.f); }   // slow motion while the super swings into its film
   function apply() { for (const f of game.p) pose(f); hands(game.p[0]); hands(game.p[1]); fx.draw(game.p); }
 
-  return { game, on, tick, apply, startMatch, startRound, fighter, makeBody, newFighter, exhibit, dropBody, loadMoves, loadGltf, superReady, setState, touch, pose, pose0, filmGap, SHOT_IN, SHOT_OUT, LEAD, sim(n = 1) { while (n-- > 0) { tick(); for (const f of game.p) pose(f); hands(game.p[0]); hands(game.p[1]); } } };
+  return { game, on, tick, apply, startMatch, startRound, fighter, makeBody, newFighter, exhibit, dropBody, loadMoves, loadGltf, superReady, setState, touch, pose, sum, save, load, pose0, filmGap, SHOT_IN, SHOT_OUT, LEAD, sim(n = 1) { while (n-- > 0) { tick(); for (const f of game.p) pose(f); hands(game.p[0]); hands(game.p[1]); } } };
 }
