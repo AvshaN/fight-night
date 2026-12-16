@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-16, version 5.5 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-16, version 5.5 live, **5.6 built and not released** (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -64,6 +64,18 @@ The app files:
    puts a "Fight Night Arena" shortcut on the desktop (see `SETUP.md`, "The arena screen").
 
 ## Current state
+
+**Version 5.6 (`fnr-v20`, `APP_V='5.6'`, new nights `v:6`) is built on the local branch `v5.6-clear-results` and is not released.** The owner has to
+say yes first. On the second night a perfect that was entered while a win was still waiting went to the match before it. It brings (see `SETUP.md`, "A fight, stage by stage"):
+
+- one report for the win and its perfects, with a popup that asks for them, and both fighters have to agree to it;
+- nothing moves on before a match is settled, and the next two come up only once the winner has chosen to stay on;
+- **Sit out** for the winner, also during a streak (it ends the streak);
+- at most two perfect rounds for the winner and one for the one who lost;
+- the fighters on the card are buttons again, the card takes less room, and the buttons stay in one place;
+- much less text in the whole app.
+
+Before the first night with it everybody has to open the app and tap **Refresh**: a phone on 5.5 would show a 5.6 night wrongly.
 
 Version 5.5 (`fnr-v19`, `APP_V='5.5'`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It brings
 (see `SETUP.md`, "The crew's films"):
@@ -189,6 +201,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.6 | not released | One report for a win and its perfects, agreed to by both fighters. Nothing moves on before a match is settled. The winner can sit out. The fighters are buttons again. Much less text. |
 | 5.5 | 2026-12-16 | The crew's films (trailers and recaps) in the app, locked. The news cards on Ringside can be read on dark phones again. |
 | 5.4 | 2026-12-16 | The Table tab: the final table and head to head of any past night, and a graph of wins minus losses over time. |
 | 5.3 | 2026-12-16 | The arena screen is about the numbers: large tables, head to head, and the two who fight compared. Perfects for the one who lost the match. "Yes, I lost" stands where "I lost" stood. Whoever opens a finished night again by mistake can close it alone. |
@@ -209,6 +222,9 @@ never pushed.
 
 ## Not confirmed yet
 
+- 5.6 on real phones, and a real night through it. Checked with four separate phones in headless Chrome against a stand-in for Firebase on
+  the PC (with delays of 40 to 160 ms), at 320 × 568 to 812 × 375, in English and Hebrew, light and dark: both faults of night two, both fighters reporting at once,
+  votes, sitting out, coming back, ending the night, a perfect afterwards. The two real nights replay exactly as before.
 - The 5.5 films on real phones: the player and its full screen on an iPhone and an Android, the sound, and how long a film takes on mobile
   data. Checked in headless Chrome at 375 × 812 and on its side, English and Hebrew, light and dark: loading, a lost connection, offline,
   closing by button, back and Escape, and that a film is neither kept in memory nor in the offline copy.
@@ -309,8 +325,15 @@ Do not change these without asking the owner:
 - **Joining a night.** A fighter entered by someone else must approve taking part: each fighter checks in from their
   own phone, and no result is recorded for someone who has not checked in. The owner's words: "I don't want them to
   start nights just to see what happens."
-- **Results.** The line does not move until the loser approves the loss. "I lost" from the loser's own phone counts
-  at once. Any other report waits for the loser, or goes to a jury vote if the loser disputes it.
+- **Results** (2026-12-16, for 5.6): "nothing advances until each match is settled, no next in line fighters showing up before a lost is approved or
+  anything else that might cause confusion and miss clicks", and "Clicking on I lost no longer progresses to the next match but needs the
+  winner's approval as well". So both fighters agree on every result. If they do not, the others vote.
+- **The popup** (2026-12-16): "what about a popup when clicking on I won/lost asking if perfect and how many".
+- **Sitting out during a streak** (2026-12-16): "I understand it will break the streak but the option should be presented and left for the
+  consideration of the winner".
+- **Text** (2026-12-16, "a rule in all my projects"): "don't use text where visual ques can do it just as well or better". Before adding a
+  line of text, see whether position, colour, an icon or the control itself already says it.
+- **The films** (2026-12-16): "always use video gen, never the game's 3d models", for every trailer and recap after the second night's.
 - **Ending a night.** Ending needs two checked-in fighters ("2 at least"). One exception from 5.3: the owner opened a finished night
   again by mistake after the others had left (2026-12-16, "please end the night"), so whoever opens one again can close it
   alone while nothing was played since. Every phone then shows a sign-off with the
@@ -347,6 +370,9 @@ Do not change these without asking the owner:
   approve, like when voting to change a match's result". With fewer than two other fighters in, all of them approve.
   On 2026-12-16: "on the last match idan defeated tal but tal won the 2nd round perfect, there was no option to register a perfect
   for the overall loser, only the winner". From 5.3 both can have one, with the same approvals.
+  From 5.6 (2026-12-16: "we need a better, clearer system to register the wins/loses and perfects", and "the perfect counter shows 3 although
+  impossible") a perfect comes with the result and counts when the other fighter agrees to that. Asked for later, the one it was scored against
+  is enough, or two others. Two at most for the winner, one for the one who lost.
 - **Where "I lost" stands** (2026-12-16, the crew): "the button "i lost" is on the right side but the request to confirm switches to
   the left which is confusing". Both stand on the same side.
 - **Whose phone.** Once every fighter has their own profile, the cards of the other fighters do not offer "This is

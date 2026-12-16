@@ -57,11 +57,10 @@ sent to Firebase and nothing counts. You can tap for everyone there. **Exit prac
 
 Four tabs at the bottom:
 
-- **Fight**: the match card with one action bar under it. The bar always shows the one thing this phone can do
-  now: check in, **I won** / **I lost** when it is your fight, **Who won?** when you are watching, confirm a loss,
-  vote. Tap a corner for that fighter's card. The screen stays on while this tab is open (with no night running,
-  it may sleep again after ten minutes without a touch). **Line-up** adds late arrivals, reorders the waiting line, sits a
-  player out and brings them back, removes players, swaps corners and ends the night.
+- **Fight**: the two who fight, and under them the one thing this phone can do now. Every phone is in the same stage ("A fight, stage by
+  stage" below), and what is asked always stands in the same two places. The screen stays on while this tab is open (with no night running,
+  it may sleep again after ten minutes without a touch). The list button beside the line opens the **Line-up**: late arrivals, the order of
+  those who wait, sitting out and coming back, removing a player, swapping corners, ending the night.
 - **Crew**: everyone's fighter card, rating and rivalries.
 - **Table**: the title belt, the all-time trophy, standings with ratings, head to head, records and past nights (with their recap picture).
   **Past nights** shows the final table and head to head of any finished night; **All time** has a graph.
@@ -83,21 +82,39 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
 - **Shame gear**: whoever tops a night picks what last place wears until the next night ends.
 - **Predictions**: 3 points for calling who tops the night, 2 for who gets perfected.
 
-**Perfect rounds** (from version 4.6) are asked for from any fighter's phone, in one of three places:
+### A fight, stage by stage (from version 5.6, nights with `v:6`)
 
-- under the last result on the Fight tab: **Perfect rounds for** the winner, 0 to 3, and (from version 5.3) for the one
-  who lost the match, 0 to 2, one tap;
-- in the **Match log** on Ringside (Details on the last result leads there): **Perfect** beside any result of
-  tonight;
-- in the log of the **last finished night** (Table, Nights, Log), until the next night starts: for a perfect nobody
-  had time to enter.
+`stageOf()` in `index.html` says which stage a night is in, and `fold1()` enforces it. Nothing moves on before a stage is over.
 
-From version 4.7 a perfect only counts once **two other fighters approve it**, the way a contested result is voted
-on. With fewer than two others checked in, all of them must approve. A request shows under the last result on
-the Fight tab, with **Approve** and **Reject** for each voter (on a real night each fighter votes on their own
-phone, and the voters' phones buzz). A request on a finished night shows at the top of Ringside and as news there.
-Two rejections out of three end it, and the fighter who asked can take it back. Once approved, the perfect is
-announced and every table counts it.
+1. `fight`. Tap the winner: their half of the card, or the button under it (**I won** and **I lost** in one's own fight, names for everybody
+   else). A popup on that phone only asks about perfect rounds, as stars under each fighter: two at most for the winner and one for the
+   one who lost, because a match goes to the first with two rounds. Nothing is sent before its button is tapped.
+2. `pend`. The same two stay on every phone, the winner lit and the other one faded, until the **other one of the two** agrees to the whole
+   report, stars included. "I lost" waits for the winner in the same way. Somebody else's report waits for the loser. **No** opens what can
+   be wrong: no perfect (the result stands without it), the other one won, or the match does not count (the last two go to a vote). Whoever
+   reported it can take it back. After half a minute somebody who was not in the fight can answer. Two equal reports from the two
+   fighters are an agreement.
+3. `brk`, the break. The result is on the board and the two of it are still on the card. The winner's phone offers **Stay on** and **Sit out**;
+   the crossed-out flame says that sitting out ends the streak. Only then the next fight comes up (event `go`, or the winner's `bench`).
+   After half a minute anybody can start it. The stars can still be changed here: the change is asked of the fighter it goes against.
+   A report that arrives during the break counts for nothing.
+
+`vote` (contested, "Who won?"), `roll` (somebody has to check in) and `wait` (a corner is empty) can come in between. After every change the
+buttons take no tap for a moment (0.9 s after something another phone did, 0.35 s after a tap here; `zoneUntil`), so a tap that was meant for
+what stood there before is lost and not misread. On the second fight night two phones reporting the same fight a second apart put the
+second report on the next fight four times, and a perfect asked for while a win was waiting went to the match before it. Both are now checks in
+`tools/check-rules.mjs`.
+
+A phone whose app is older than the night (`v` above its `NIGHT_V`) shows only a button to refresh. Versions up to 5.5 do not know this and would
+show a `v:6` night wrongly, so everybody has to be on 5.6 before the first night that is started with it.
+
+**Perfect rounds** normally come with the result. One that was forgotten is asked for in the break, or on any match of tonight (the last result
+on the Fight tab, or the star beside a result in the **Match log** on Ringside), or in the log of the **last finished night** (Table, Nights,
+Log) until the next night starts. It counts as soon as the fighter it was scored against says yes; without them it takes **two others**, as
+from 4.7 to 5.5. Saying "they had one against me", or giving back one's own, needs nobody else. A request on a finished night shows at
+the top of Ringside and as news there. Two rejections out of three end it, and the fighter who asked can take it back.
+
+On nights from before 5.6 (`v:5`) every request takes two approvals, as it did then.
 
 In the log these are three events: `perfask` (with the voters, the checked-in fighters other than the one asking),
 `pvote` and `pcancel`; `fold()` works them out next to the contests. A perfect of the one who lost the match is asked for
@@ -283,16 +300,14 @@ and a past night's page in the Table tab has buttons for its own. `films/films.j
 - **Roll call.** Whoever starts the night is in. Every other fighter taps **I'm in** on their own phone (or
   **Not tonight**, which takes them off the line-up). No result can be recorded for a fighter who has not checked
   in. If someone in a corner is not there, anyone can sit them out.
-- **Results need the loser.** **I lost** from the loser's own phone counts at once. Any other report waits, and the
-  two fighters stay on screen, until the loser taps **Yes, I lost** or **No, that's wrong** (which opens a jury
-  vote). **Yes, I lost** stands on the same side as **I lost**. Whoever reported it can take it back. If the loser's phone is dead, another checked-in fighter (not the
-  winner) can confirm after 30 seconds.
+- **Both fighters agree on a result** (nights from 5.6; see "A fight, stage by stage"). On older nights **I lost** from the loser's own phone
+  counted at once and any other report waited for the loser.
 - **Ending takes two.** Two checked-in fighters have to ask (one is enough while nothing was played, when only
   one fighter is checked in, or for the one who opened a finished night again and nothing was played since). A new result or **Keep playing** cancels the request.
 - **Sign-off.** When the night ends, every phone shows the final score: champion, belt, trophy, table and last
   place. The champion picks the shame gear there, and the sign-off comes up once more on every phone when they do.
 - **Sitting out.** A fighter who sits out keeps their place in the night and is skipped; **Back in** puts them at
-  the end of the line.
+  the end of the line. From 5.6 the winner is offered it after every fight, and it ends a streak.
 - A night keeps the rules of the app version that started it, so everyone should be on the same version before a
   night starts. Practice mode and a phone without Firebase check everyone in and let one phone tap for all.
 - If the 3D fighters turn into white boxes after the phone slept, the app rebuilds the picture by itself. The menu

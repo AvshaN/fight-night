@@ -25,7 +25,7 @@ const E = o => ({ id: 'e' + (++k), t: (T += 1000), by: 'dev-' + (o.bp || 'x'), .
 const night = (evs, v = 4) => ({ id: 'sim', v, events: evs });
 const view = s => ({
   p1: s.p1, p2: s.p2, queue: s.queue.join(','), here: Object.keys(s.here).sort().join(','),
-  pend: s.pend ? s.pend.w + '>' + s.pend.l : null, matches: s.matches.map(m => m.w + '>' + m.l + ':' + m.how).join(' '),
+  pend: s.pend ? s.pend.w + '>' + s.pend.l : null, need: s.pend ? s.pend.need : null, brk: s.brk ? s.brk.w : null, cur: Object.keys(s.rec).filter(p => s.rec[p].cur).map(p => p + ':' + s.rec[p].cur).join(' '), matches: s.matches.map(m => m.w + '>' + m.l + ':' + m.how).join(' '),
   end: s.end ? Object.keys(s.end.by).sort().join(',') : null, endOk: s.endOk, bench: s.bench.join(','),
   pf: s.matches.map(m => m.pf).join(','), lf: s.matches.map(m => m.lf).join(','), end0: s.re ? s.re.t : null,
   perfs: Object.keys(s.rec).filter(p => s.rec[p].pd || s.rec[p].pt).sort().map(p => p + ':' + s.rec[p].pd + '/' + s.rec[p].pt).join(' '), asks: Object.values(s.asks || {}).map(a => a.status).join(',')
@@ -136,6 +136,52 @@ const more = again.concat([E({ k: 'win', side: 1, m: 2, w: 'idan', l: 'avsha', p
 expect('after another match it takes two again', fold(n5(more.concat([E({ k: 'end', p: 'avsha', bp: 'avsha' })]))), { end: 'avsha', endOk: false, end0: null });
 const wait5 = again.concat([E({ k: 'win', side: 1, m: 2, w: 'idan', l: 'avsha', p1: 'idan', p2: 'avsha', bp: 'idan' })]);
 expect('also while that match waits for its loser', fold(n5(wait5.concat([E({ k: 'end', p: 'avsha', bp: 'avsha' })]))), { endOk: false });
+
+// 5.6: a fight goes through stages, and nothing moves on before the one it is in is over
+const n6 = (evs, f = fold) => f(night(evs, 6)), all = ['idan', 'kiko', 'avsha', 'tal'];
+const s6 = () => [E({ k: 'start', order: all, bp: 'idan' }), ...all.slice(1).map(p => E({ k: 'in', p, bp: p }))];
+const win6 = (m, w, l, p1, p2, bp, x = {}) => E({ k: 'win', side: w === p1 ? 1 : 2, m, w, l, p1, p2, bp, ...x });
+const ok6 = (w, p, x = {}) => E({ k: 'confirm', of: w.id, p, bp: p, ...x }), go6 = (m, bp) => E({ k: 'go', m, bp });
+const a6 = s6(), r1 = win6(1, 'idan', 'kiko', 'idan', 'kiko', 'idan', { pf: 1 }); a6.push(r1);
+expect('the winner reports a perfect with the win: both wait for the loser, and nothing moves', n6(a6), { pend: 'idan>kiko', need: 'kiko', matches: '', p1: 'idan', p2: 'kiko', perfs: '' });
+expect('a perfect cannot be asked for on another match meanwhile: there is none yet', n6(a6.concat([E({ k: 'perfask', of: 'nothing', n: 1, p: 'idan', bp: 'idan', voters: ['kiko', 'avsha', 'tal'] })])), { asks: '', pend: 'idan>kiko' });
+const a7 = a6.concat([ok6(r1, 'kiko')]);
+expect('the loser agrees: the win and its perfect count, and the break is on', n6(a7), { matches: 'idan>kiko:conf', pf: '1', perfs: 'idan:1/0 kiko:0/1', brk: 'idan', p1: 'idan', p2: 'avsha' });
+expect('the loser agrees to the loss only', n6(a6.concat([ok6(r1, 'kiko', { np: 1 })])), { matches: 'idan>kiko:conf', pf: '0', brk: 'idan' });
+expect('a report during the break counts for nothing', n6(a7.concat([win6(2, 'idan', 'avsha', 'idan', 'avsha', 'idan')])), { matches: 'idan>kiko:conf', pend: null, brk: 'idan' });
+const a8 = a7.concat([win6(2, 'idan', 'avsha', 'idan', 'avsha', 'idan'), go6(2, 'idan')]);
+expect('the winner stays: the next fight is on, and the early report does not block it', n6(a8.concat([win6(2, 'avsha', 'idan', 'idan', 'avsha', 'avsha')].flatMap(w => [w, ok6(w, 'idan')]))), { matches: 'idan>kiko:conf avsha>idan:conf', brk: 'avsha', cur: 'avsha:1' });
+expect('a second tap on the same thing changes nothing', n6(a8.concat([go6(2, 'avsha')])), { brk: null, p1: 'idan', p2: 'avsha', matches: 'idan>kiko:conf' });
+expect('both fighters report the same: agreed', n6(s6().concat([win6(1, 'idan', 'kiko', 'idan', 'kiko', 'idan', { pf: 1 }), win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko', { pf: 1 })])), { matches: 'idan>kiko:conf', pf: '1', brk: 'idan' });
+expect('both report, but not the same perfects: the loser still has to answer', n6(s6().concat([win6(1, 'idan', 'kiko', 'idan', 'kiko', 'idan', { pf: 1 }), win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko')])), { matches: '', pend: 'idan>kiko', need: 'kiko' });
+const l6 = win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko', { pf: 2 });
+expect('"I lost" waits for the winner, also from the loser\'s own phone', n6(s6().concat([l6])), { matches: '', pend: 'idan>kiko', need: 'idan', p1: 'idan', p2: 'kiko' });
+expect('the winner agrees: it counts, with the perfects the loser owned up to', n6(s6().concat([l6, ok6(l6, 'idan')])), { matches: 'idan>kiko:conf', pf: '2', brk: 'idan' });
+expect('the loser first, then the winner with the same report: agreed', n6(s6().concat([win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko'), win6(1, 'idan', 'kiko', 'idan', 'kiko', 'idan')])), { matches: 'idan>kiko:conf', pf: '0', brk: 'idan' });
+expect('somebody who was not in the fight can answer for the winner', n6(s6().concat([l6, E({ k: 'confirm', of: l6.id, p: 'idan', bp: 'tal' })])), { matches: 'idan>kiko:wit' });
+const lw = win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko', { lf: 1 });
+expect('"I lost, but one round was my perfect" waits for the winner', n6(s6().concat([lw])), { matches: '', pend: 'idan>kiko', need: 'idan' });
+expect('and the loser cannot confirm it alone', n6(s6().concat([lw, ok6(lw, 'kiko')])), { matches: '', need: 'idan' });
+expect('the winner agrees', n6(s6().concat([lw, ok6(lw, 'idan')])), { matches: 'idan>kiko:conf', lf: '1', perfs: 'idan:0/1 kiko:1/0' });
+expect('the winner agrees without that perfect', n6(s6().concat([lw, ok6(lw, 'idan', { np: 1 })])), { matches: 'idan>kiko:conf', lf: '0', perfs: '' });
+expect('at most two perfect rounds for the winner and one for the loser', n6(s6().concat([win6(1, 'idan', 'kiko', 'idan', 'kiko', 'avsha', { pf: 3, lf: 3 })].flatMap(w => [w, ok6(w, 'kiko')]))), { pf: '2', lf: '1' });
+const w26 = win6(2, 'idan', 'avsha', 'idan', 'avsha', 'avsha'), b6 = [...a8, w26, ok6(w26, 'idan')];
+expect('two in a row', n6(b6), { brk: 'idan', cur: 'idan:2', p1: 'idan', p2: 'tal', queue: 'kiko,avsha' });
+const out6 = E({ k: 'bench', p: 'idan', bp: 'idan' });
+expect('the winner sits out: the streak ends and the next two fight', n6(b6.concat([out6])), { brk: null, cur: '', p1: 'kiko', p2: 'tal', queue: 'avsha', bench: 'idan' });
+expect('taking that back brings the streak and the break back', n6(b6.concat([out6, E({ k: 'undo', of: out6.id, bp: 'idan' })])), { brk: 'idan', cur: 'idan:2', bench: '' });
+expect('back in line: at the end, from nought', n6(b6.concat([out6, E({ k: 'back', p: 'idan', bp: 'idan' })])), { queue: 'avsha,idan', cur: '', bench: '' });
+const q6 = E({ k: 'perfask', of: r1.id, n: 2, p: 'idan', bp: 'idan', voters: ['kiko', 'avsha', 'tal'] }), yes6 = (a, p, yes = true) => E({ k: 'pvote', of: a.id, p, yes, bp: p });
+expect('a perfect that is asked for in the break holds the next fight', n6(a7.concat([q6, go6(2, 'idan')])), { brk: 'idan', asks: 'open', pf: '1' });
+expect('the one it was scored against says yes: it counts at once', n6(a7.concat([q6, yes6(q6, 'kiko'), go6(2, 'idan')])), { brk: null, asks: 'ok', pf: '2' });
+expect('without them it takes two', n6(a7.concat([q6, yes6(q6, 'avsha')])), { asks: 'open', pf: '1' });
+expect('and two are enough', n6(a7.concat([q6, yes6(q6, 'kiko', false), yes6(q6, 'avsha'), yes6(q6, 'tal')])), { asks: 'ok', pf: '2' });
+expect('"they had a perfect against me" needs nobody else', n6(a7.concat([E({ k: 'perfask', of: r1.id, n: 2, p: 'kiko', bp: 'kiko', voters: ['idan', 'avsha', 'tal'] })])), { asks: 'ok', pf: '2' });
+expect('giving a perfect back needs nobody else either', n6(a7.concat([E({ k: 'perfask', of: r1.id, n: 0, p: 'idan', bp: 'idan', voters: ['kiko', 'avsha', 'tal'] })])), { asks: 'ok', pf: '0' });
+const c6 = E({ k: 'contest', of: r1.id, claim: 'flip', p: 'kiko', bp: 'kiko', voters: ['idan', 'avsha', 'tal'] }), v6 = p => E({ k: 'vote', of: c6.id, p, yes: true, bp: p });
+expect('the jury turns a result around: its perfects go with it, and the other one is in the ring', n6(a6.concat([c6, v6('avsha'), v6('tal')])), { matches: 'kiko>idan:jury', pf: '0', brk: 'kiko', p1: 'avsha', p2: 'kiko' });
+expect('the next fight does not start while the jury is out', n6(a7.concat([c6, go6(2, 'idan')])), { brk: 'idan' });
+expect('a 5.5 night has no break', fold(n5([...s6(), win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko')])), { brk: null, p1: 'idan', p2: 'avsha', matches: 'idan>kiko:self' });
 
 // One shared phone without Firebase: everyone is in from the start
 expect('without Firebase everyone is checked in', foldLocal(night([E({ k: 'start', order: ['idan', 'kiko', 'tal'], bp: 'tal' })])), { here: 'idan,kiko,tal' });
