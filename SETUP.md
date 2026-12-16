@@ -116,6 +116,10 @@ the top of Ringside and as news there. Two rejections out of three end it, and t
 
 On nights from before 5.6 (`v:5`) every request takes two approvals, as it did then.
 
+**The owner's correction** (from 5.6.1). When a perfect went to the wrong match, the owner can have it put right on a night of any version: a
+`perffix` event (`of`, `pf`, `lf`, `p`) in that night's log. The app has no button for it; it is written by hand, at the owner's word. It
+takes nothing out of the log and adds no vote: the log says who corrected which match, and Ringside has it as news.
+
 In the log these are three events: `perfask` (with the voters, the checked-in fighters other than the one asking),
 `pvote` and `pcancel`; `fold()` works them out next to the contests. A perfect of the one who lost the match is asked for
 with `lperfask`, an event of its own: a phone with an older version passes over it, where it would have given a

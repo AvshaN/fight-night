@@ -183,6 +183,16 @@ expect('the jury turns a result around: its perfects go with it, and the other o
 expect('the next fight does not start while the jury is out', n6(a7.concat([c6, go6(2, 'idan')])), { brk: 'idan' });
 expect('a 5.5 night has no break', fold(n5([...s6(), win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko')])), { brk: null, p1: 'idan', p2: 'avsha', matches: 'idan>kiko:self' });
 
+// 5.6.1: the owner's correction, on a night of any version
+const fx = (of, pf, lf = 0, p = 'avsha', x = {}) => E({ k: 'perffix', of: of.id, pf, lf, p, bp: p, ...x });
+const had = p5.concat([ask, ...okBy(ask, 'avsha', 'tal')]), st5 = view(fold(n5(had)));
+expect('a correction takes a perfect off an older night and changes nothing else', fold(n5(had.concat([fx(pw, 0)]))), { ...st5, pf: '0', perfs: '' });
+expect('and puts one on', fold(n5(p5.concat([fx(pw, 1)]))), { pf: '1', perfs: 'idan:1/0 kiko:0/1' });
+expect('also after the night ended, and on a 4.2 night', fold(night(over5.concat([fx(pw, 1)]))), { pf: '1', endOk: true });
+expect('on a 5.6 night too', n6(a7.concat([fx(r1, 0)])), { pf: '0', brk: 'idan' });
+expect('what the crew approves after a correction counts', n6(a7.concat([fx(r1, 0), E({ k: 'perfask', of: r1.id, n: 1, p: 'kiko', bp: 'kiko', voters: ['idan', 'avsha', 'tal'] })])), { pf: '1' });
+expect('a correction in somebody else\'s name counts for nothing', fold(n5(had.concat([fx(pw, 0, 0, 'avsha', { bp: 'kiko' })]))), { pf: '1' });
+
 // One shared phone without Firebase: everyone is in from the start
 expect('without Firebase everyone is checked in', foldLocal(night([E({ k: 'start', order: ['idan', 'kiko', 'tal'], bp: 'tal' })])), { here: 'idan,kiko,tal' });
 

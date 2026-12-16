@@ -867,7 +867,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble,body.film-on .app,bod
 <script src="films/films.js"></script>
 <script>
 {
-const NIGHT_V=6,UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.6',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const NIGHT_V=6,UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.6.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -921,7 +921,7 @@ en:{
   joinLine:'Join the line',trash:'Talk trash',
   contestStamp:'Contest',
   beat:(w,l)=>`${w} beat ${l}`,
-  perfFor:w=>'Perfect rounds for '+w,perfect:'Perfect',perfOf:p=>`Perfect: ${p}`,lPerfAskL:(p,m,k,l)=>`${p?p+' asked for':'Asked for'} ${k} perfect round${k===1?'':'s'} for ${l} on match ${m}`,stPerfL:(l,w,n)=>n>1?`${l} lost the match, but won ${n} rounds without a scratch.`:`${l} lost the match, but won a round without a scratch.`,tPerfClosed:"Perfects go on tonight's matches, or on the last night's until the next night starts.",nLate:'after the night ended',perfAskStamp:'Perfect?',tPerfWaiting:'A perfect for this match is already waiting for approval.',tPerfSame:'It is already marked like that.',tAskClosed:'Voting on that perfect is closed.',sayPerfAsk:(w,l)=>`Perfect for ${w} over ${l}? Vote now.`,lPerfAsk:(p,m,k)=>`${p?p+' asked for':'Asked for'} ${k} perfect round${k===1?'':'s'} on match ${m}`,lPVote:(p,y,m)=>`${p} ${y?'approved':'rejected'} the perfect on match ${m}`,lPCancel:m=>`The perfect request on match ${m} was taken back`,nAskOpen:(y,need)=>`waiting · ${y} of ${need} approvals`,nAskOk:'approved',nAskNo:'not approved',nAskBack:'taken back',nPerfOld:'from an older version of the app, not counted',fAskWhere:d=>`Night of ${d}. The vote is at the top of Ringside.`,fPerfLate:(w,l,m,d,k)=>k?`<b>Perfect added afterwards:</b> ${w} on ${l}, match ${m} on the night of ${d}`+(k>1?` (${k} rounds).`:'.'):`<b>Perfect taken off</b> match ${m} on the night of ${d} (${w} v ${l}).`,
+  perfFor:w=>'Perfect rounds for '+w,perfect:'Perfect',perfOf:p=>`Perfect: ${p}`,lPerfAskL:(p,m,k,l)=>`${p?p+' asked for':'Asked for'} ${k} perfect round${k===1?'':'s'} for ${l} on match ${m}`,stPerfL:(l,w,n)=>n>1?`${l} lost the match, but won ${n} rounds without a scratch.`:`${l} lost the match, but won a round without a scratch.`,tPerfClosed:"Perfects go on tonight's matches, or on the last night's until the next night starts.",nLate:'after the night ended',perfAskStamp:'Perfect?',tPerfWaiting:'A perfect for this match is already waiting for approval.',tPerfSame:'It is already marked like that.',tAskClosed:'Voting on that perfect is closed.',sayPerfAsk:(w,l)=>`Perfect for ${w} over ${l}? Vote now.`,lPerfAsk:(p,m,k)=>`${p?p+' asked for':'Asked for'} ${k} perfect round${k===1?'':'s'} on match ${m}`,lPVote:(p,y,m)=>`${p} ${y?'approved':'rejected'} the perfect on match ${m}`,lPCancel:m=>`The perfect request on match ${m} was taken back`,lPerfFix:(p,m,k)=>`<b>${p}</b> corrected match ${m}: ${k?`${k} perfect round${k>1?'s':''}`:'no perfect'}`,nAskOpen:(y,need)=>`waiting · ${y} of ${need} approvals`,nAskOk:'approved',nAskNo:'not approved',nAskBack:'taken back',nPerfOld:'from an older version of the app, not counted',fAskWhere:d=>`Night of ${d}. The vote is at the top of Ringside.`,fPerfLate:(w,l,m,d,k)=>k?`<b>Perfect added afterwards:</b> ${w} on ${l}, match ${m} on the night of ${d}`+(k>1?` (${k} rounds).`:'.'):`<b>Perfect taken off</b> match ${m} on the night of ${d} (${w} v ${l}).`,
   stPerf1:(w,l)=>[`PERFECT. ${l} never laid a finger on ${w}.`,`PERFECT. Somebody check on ${l}.`,`PERFECT. ${l} was only there for the walkout.`],stPerfN:(n,l)=>`${n} perfect rounds. ${l} may need a minute.`,
   stBreak:(w,l,n)=>`${w} snapped ${l}'s ${n}-win streak.`,stMil:{3:w=>`${w} is heating up: 3 in a row.`,5:w=>`${w}: 5 straight. Somebody stop this.`,7:w=>`7 in a row. ${w} owns the controller now.`,10:w=>`10 straight. ${w} should start charging rent.`},
   stLoss:(l,n)=>[`${l} has lost ${n} in a row.`,`That's ${n} straight losses for ${l}.`],stDom:(w,l,s)=>`${w} leads ${l} ${s} tonight.`,stRev:(w,l)=>`Revenge: ${w} pays ${l} back.`,
@@ -1038,7 +1038,7 @@ he:{
   joinLine:'להיכנס לתור',trash:'לעקוץ',
   contestStamp:'ערעור',
   beat:(w,l)=>`ניצחון ${le(w)} על ${l}`,
-  perfFor:w=>'סיבובי פרפקט '+le(w),perfect:'פרפקט',perfOf:p=>`פרפקט: ${p}`,lPerfAskL:(p,m,k,l)=>`בקשת פרפקט ${le(l)}${p?', מאת '+p:''}, בקרב ${m}: ${k}`,stPerfL:(l,w,n)=>n>1?`הקרב הלך ${le(w)}, אבל ${n} סיבובים נגמרו בפרפקט של ${l}.`:`הקרב הלך ${le(w)}, אבל סיבוב אחד נגמר בפרפקט של ${l}.`,tPerfClosed:'פרפקט אפשר לסמן בקרבות של הערב, או בקרבות של הערב האחרון עד שהערב הבא מתחיל.',nLate:'אחרי סוף הערב',perfAskStamp:'פרפקט?',tPerfWaiting:'בקשת פרפקט לקרב הזה כבר מחכה לאישור.',tPerfSame:'כבר מסומן כך.',tAskClosed:'ההצבעה על הפרפקט הזה נסגרה.',sayPerfAsk:(w,l)=>`פרפקט ${le(w)} על ${l}? מצביעים עכשיו.`,lPerfAsk:(p,m,k)=>`בקשת פרפקט${p?' של '+p:''} בקרב ${m}: ${k}`,lPVote:(p,y,m)=>`${p}: ${y?'בעד':'נגד'} הפרפקט בקרב ${m}`,lPCancel:m=>`בקשת הפרפקט בקרב ${m} בוטלה`,nAskOpen:(y,need)=>`ממתין · ${y} מתוך ${need} אישורים`,nAskOk:'אושר',nAskNo:'לא אושר',nAskBack:'בוטל',nPerfOld:'מגרסה ישנה של האפליקציה, לא נספר',fAskWhere:d=>`הערב של ${d}. ההצבעה בראש היציע.`,fPerfLate:(w,l,m,d,k)=>k?`<b>פרפקט שנוסף אחרי הערב:</b> ${w} על ${l}, קרב ${m} בערב של ${d}`+(k>1?` (${k} סיבובים).`:'.'):`<b>פרפקט הוסר</b> מקרב ${m} בערב של ${d} (${w} מול ${l}).`,
+  perfFor:w=>'סיבובי פרפקט '+le(w),perfect:'פרפקט',perfOf:p=>`פרפקט: ${p}`,lPerfAskL:(p,m,k,l)=>`בקשת פרפקט ${le(l)}${p?', מאת '+p:''}, בקרב ${m}: ${k}`,stPerfL:(l,w,n)=>n>1?`הקרב הלך ${le(w)}, אבל ${n} סיבובים נגמרו בפרפקט של ${l}.`:`הקרב הלך ${le(w)}, אבל סיבוב אחד נגמר בפרפקט של ${l}.`,tPerfClosed:'פרפקט אפשר לסמן בקרבות של הערב, או בקרבות של הערב האחרון עד שהערב הבא מתחיל.',nLate:'אחרי סוף הערב',perfAskStamp:'פרפקט?',tPerfWaiting:'בקשת פרפקט לקרב הזה כבר מחכה לאישור.',tPerfSame:'כבר מסומן כך.',tAskClosed:'ההצבעה על הפרפקט הזה נסגרה.',sayPerfAsk:(w,l)=>`פרפקט ${le(w)} על ${l}? מצביעים עכשיו.`,lPerfAsk:(p,m,k)=>`בקשת פרפקט${p?' של '+p:''} בקרב ${m}: ${k}`,lPVote:(p,y,m)=>`${p}: ${y?'בעד':'נגד'} הפרפקט בקרב ${m}`,lPCancel:m=>`בקשת הפרפקט בקרב ${m} בוטלה`,lPerfFix:(p,m,k)=>`תיקון של <b>${p}</b> בקרב ${m}: ${k?(k===1?'פרפקט אחד':k+' פרפקטים'):'בלי פרפקט'}`,nAskOpen:(y,need)=>`ממתין · ${y} מתוך ${need} אישורים`,nAskOk:'אושר',nAskNo:'לא אושר',nAskBack:'בוטל',nPerfOld:'מגרסה ישנה של האפליקציה, לא נספר',fAskWhere:d=>`הערב של ${d}. ההצבעה בראש היציע.`,fPerfLate:(w,l,m,d,k)=>k?`<b>פרפקט שנוסף אחרי הערב:</b> ${w} על ${l}, קרב ${m} בערב של ${d}`+(k>1?` (${k} סיבובים).`:'.'):`<b>פרפקט הוסר</b> מקרב ${m} בערב של ${d} (${w} מול ${l}).`,
   stPerf1:(w,l)=>[`פרפקט. אפס פגיעות של ${l}.`,`פרפקט. שמישהו יבדוק מה שלום ${l}.`,`פרפקט. ${le(l)} היה רק תפקיד של ניצב.`],stPerfN:(n,l)=>`${n} סיבובי פרפקט. תנו ${le(l)} רגע.`,
   stBreak:(w,l,n)=>`סוף לרצף של ${n} ניצחונות של ${l}, באדיבות ${w}.`,stMil:{3:w=>`3 ברצף ${le(w)}. מתחמם פה.`,5:w=>`5 ברצף ${le(w)}. שמישהו יעצור את זה.`,7:w=>`7 ברצף. השלט כבר רשום על שם ${w}.`,10:w=>`10 ברצף. ${le(w)} מגיע לגבות שכירות על השלט.`},
   stLoss:(l,n)=>[`${n} הפסדים ברצף ${le(l)}.`,`עוד הפסד ${le(l)}, ${n} ברצף.`],stDom:(w,l,s)=>`${w} מול ${l}: ${s} הערב.`,stRev:(w,l)=>`נקמה מתוקה: ${w} מול ${l}, החשבון נסגר.`,
@@ -1211,7 +1211,9 @@ function fold1(n,dead){
   // before 4.7 (v below 5) and only if it was written before 4.7 came out, so old nights replay as they were played.
   // From 5.3 the one who lost the match can have won a round of it perfect too: that request is an event of its own
   // (lperfask), because an older app would give a perfask to the winner whatever else it says.
-  const pv5=!!(n&&n.v>=5),PERF_VOTES=1797079573347,asks={},askOf={},askOk={};
+  const pv5=!!(n&&n.v>=5),PERF_VOTES=1797079573347,asks={},askOf={},askOk={},fixed={};
+  // perffix: the owner corrects the perfect rounds of a match, on a night of any version and without a vote. The app has no button for it:
+  // it is written by hand when a perfect went to the wrong match. The log and the news say who did it, and nothing is taken out of the log.
   // v 6: the perfect rounds as they stand at a place in the log, and who won by then (the jury may have turned the result around)
   const stars={},capW=x=>Math.max(0,Math.min(2,x|0)),capL=x=>Math.max(0,Math.min(1,x|0)),needOf=i=>{const e=ev[i];return v6&&e.bp&&e.bp===e.l?e.w:e.l;};
   const turned=(tg,i)=>(contestOf[tg]||[]).map(ci=>contests[ci]).find(c=>c.status==='upheld'&&c.claim==='flip'&&c.at<i);
@@ -1230,6 +1232,7 @@ function fold1(n,dead){
       a.votes[e.p]=!!e.yes;const vv=Object.values(a.votes),y=vv.filter(Boolean).length;
       if(y>=a.need||(v6&&e.yes&&e.p===a.hurt)){a.status='ok';a.at=i;askOk[i]=a;if(v6)stars[a.of]=Object.assign({},starsAt(a.of,i),{[a.lo?'lf':'pf']:a.n,at:i});}else if(a.voters.length-(vv.length-y)<a.need){a.status='no';a.at=i;}}
     else if(e.k==='pcancel'){const a=asks[ix[e.of]];if(a&&a.status==='open'&&(!V||e.bp===a.p)){a.status='back';a.at=i;}else ignored[i]=1;}
+    else if(e.k==='perffix'){const tg=ix[e.of];if(tg===undefined||ev[tg].k!=='win'||!e.p||(V&&e.bp!==e.p)){ignored[i]=1;return;}fixed[i]={of:tg,pf:capW(e.pf),lf:capL(e.lf),at:i};if(v6)stars[tg]=fixed[i];}
     else if(v6&&e.k==='confirm'&&e.np){const tg=ix[e.of];if(tg!==undefined&&ev[tg].k==='win'&&(!V||e.bp===needOf(tg)))stars[tg]=Object.assign({},starsAt(tg,i),{[needOf(tg)===ev[tg].l?'pf':'lf']:0,at:i});}
   });
   const stack=[],undoneBy={},liveM={},agreed={};
@@ -1245,6 +1248,7 @@ function fold1(n,dead){
     if(c.at>=0&&(c.status==='upheld'||c.status==='rejected')&&!(settle[c.of]&&settle[c.of].at<=c.at))settle[c.of]={at:c.at,how:'jury',by:null};}
   ev.forEach((e,i)=>{const tg=ix[e.of];
     if(askOk[i]){const a=askOk[i];(a.lo?lperf:perf)[a.of]=a.n;(a.lo?lperfAt:perfAt)[a.of]=i;}
+    if(fixed[i]){const x=fixed[i];perf[x.of]=x.pf;lperf[x.of]=x.lf;perfAt[x.of]=lperfAt[x.of]=i;}
     if(e.k==='perf'&&tg!==undefined){if(pv5||e.t>=PERF_VOTES){ignored[i]=1;return;}perf[tg]=Math.max(0,Math.min(3,e.n|0));perfAt[tg]=i;}
     else if(e.k==='confirm'&&tg!==undefined){(confirmed[tg]||(confirmed[tg]={}))[e.p||'']=1;
       const w=ev[tg],nd=w.k==='win'?needOf(tg):null;if(nd&&(!V||(e.bp&&(v6?e.bp===nd||(e.bp!==w.w&&e.bp!==w.l):e.bp!==w.w)))&&!(settle[tg]&&settle[tg].at<=i))settle[tg]={at:i,how:V&&e.bp!==nd?'wit':'conf',by:e.bp||null};}
@@ -2164,6 +2168,7 @@ function describe(e,i,ev,s){
   switch(e.k){
     case 'start':return esc(t('lStart',e.order.map(nm).join(', ')));
     case 'win':{const m=s.matches.find(x=>x.i===i),w=m?m.w:e.w,l=m?m.l:e.l;let r=`<span class="m">${esc(t('match',m?m.m:e.m))}</span>${t('beat','<b>'+N(w)+'</b>',N(l))}`;if(m&&m.pf)r+=`<span class="stamp">${esc(t('perfect'))}${m.pf>1?' ×'+m.pf:''}</span>`;if(m&&m.lf)r+=`<span class="stamp">${esc(t('perfOf',nm(l)))}${m.lf>1?' ×'+m.lf:''}</span>`;if(m&&(m.conf||m.how))r+=' <span class="ok">✓</span>';return r;}
+    case 'perffix':return t('lPerfFix',N(e.p),matchNum(s,ev,e.of),(e.pf|0)+(e.lf|0));
     case 'perf':return esc(t('lPerf',matchNum(s,ev,e.of),e.n|0));
     case 'perfask':return esc(t('lPerfAsk',e.p?nm(e.p):'',matchNum(s,ev,e.of),e.n|0));
     case 'lperfask':{const x=s.matches.find(y=>y.id===e.of);return esc(t('lPerfAskL',e.p?nm(e.p):'',matchNum(s,ev,e.of),e.n|0,x?nm(x.l):''));}
@@ -2196,7 +2201,7 @@ function logHtml(n,s,live){
     const off=e.k==='win'&&s.strict&&!(i in s.undoneBy||i in s.voided||i in s.ignored)&&!s.matches.some(x=>x.i===i),wait=off&&!!s.pend&&s.pend.i===i;
     const undone=i in s.undoneBy||i in s.voided||i in s.ignored||(off&&!wait),notes=[];
     const by=e.bp?nm(e.bp):'';
-    if(by&&!['taunt','vote','contest','confirm','perfask','lperfask','pvote'].includes(e.k)&&!(own[e.k]&&e.p===e.bp))notes.push(esc(t('nBy',by)));
+    if(by&&!['taunt','vote','contest','confirm','perfask','lperfask','pvote','perffix'].includes(e.k)&&!(own[e.k]&&e.p===e.bp))notes.push(esc(t('nBy',by)));
     if(i in s.ignored)notes.push(esc(t(e.k==='perf'?'nPerfOld':'nIgnored')));
     if((e.k==='perfask'||e.k==='lperfask')&&s.asks[i]){const a=s.asks[i];notes.push(esc(a.status==='open'?t('nAskOpen',Object.values(a.votes).filter(Boolean).length,a.need):a.status==='ok'?t('nAskOk'):a.status==='back'?t('nAskBack'):t('nAskNo')));}
     if(i in s.undoneBy)notes.push(esc(t('nUndoneAt',hhmm(ev[s.undoneBy[i]].t))));
@@ -2204,7 +2209,7 @@ function logHtml(n,s,live){
     if(off)notes.push(esc(wait?t('nPending',nm(s.pend.need)):t('nNeverConf')));
     if(e.k==='win'){const m=s.matches.find(x=>x.i===i);if(m&&m.flipped)notes.push(esc(t('nReportedAs',nm(e.w))));}
     if(e.k==='contest'){const c=s.contests[i];if(c){const v=Object.values(c.votes),y=v.filter(Boolean).length,no=v.length-y;notes.push(esc(c.status==='open'?t('cOpen',v.length,c.voters.length):c.status==='upheld'?t('cUpheld',sc(y,no)):c.status==='rejected'?t('cRej',sc(y,no)):c.status==='withdrawn'?t('cWithdrawn'):t('cMoot')));}}
-    if(e.k==='perf'&&end&&e.t>end)notes.push(esc(t('nLate')));
+    if((e.k==='perf'||e.k==='perffix')&&end&&e.t>end)notes.push(esc(t('nLate')));
     const un=live&&!readOnly&&i===s.lastUndoable&&canUndo(s,n)?`<button type="button" class="mini" data-undo="${esc(e.id)}">${esc(t('undo'))}</button>`:'';
     const pb=pfOk&&e.k==='win'&&s.matches.some(x=>x.i===i)?`<button type="button" class="mini" data-pf="${esc(e.id)}" data-night="${esc(n.id)}" aria-label="${esc(t('perfFor',nm(s.matches.find(x=>x.i===i).w)))}"><span class="st-on${s.matches.find(x=>x.i===i).pf?'':' off'}">${STAR}</span></button>`:'';
     const btn=un||pb?`<span class="lb">${pb}${un}</span>`:'<span></span>';
@@ -2233,6 +2238,7 @@ function feedItems(D){
     const r0=i.rows[0],id=esc(n.id);
     if(n.ended){const end=ms(n.ended),ev=n.events||[],S=i.s,late=(m,k,tt,by,lo)=>it.push({t:tt,p:lo?m.l:m.w,h:t('fPerfLate',N(lo?m.l:m.w),N(lo?m.w:m.l),m.m,esc(day(n.created)),k)+(by?' · '+esc(t('nBy',nm(by))):'')});
       ev.forEach((e,k)=>{if(e.k==='perf'&&e.t>end&&!(k in S.ignored)){const m=S.matches.find(x=>x.id===e.of);if(m)late(m,e.n|0,e.t,e.bp);}});
+      ev.forEach((e,k)=>{if(e.k==='perffix'&&e.t>end&&!(k in S.ignored)){const m=S.matches.find(x=>x.id===e.of);if(m){if(e.lf)late(m,e.lf,e.t,e.p,true);if(e.pf||!e.lf)late(m,e.pf|0,e.t,e.p);}}});
       Object.values(S.asks).forEach(a=>{const e=ev[a.at];if(a.status==='ok'&&e&&e.t>end){const m=S.matches.find(x=>x.i===a.of);if(m)late(m,a.n,e.t,a.p,a.lo);}});
       // a request still open on a finished night: news on Ringside, so the voters see it
       Object.values(S.asks).forEach(a=>{if(a.status==='open'&&a.t>end){const m=S.matches.find(x=>x.i===a.of),[by,on]=m?perfBy(a,m):[];if(m)it.push({t:a.t,p:a.p||m.w,h:`${t(a.n?'perfQ':'perfNoQ',N(by),N(on))} ${esc(t('fAskWhere',day(n.created)))}`});}});}
