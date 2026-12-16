@@ -82,7 +82,7 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
 - **Shame gear**: whoever tops a night picks what last place wears until the next night ends.
 - **Predictions**: 3 points for calling who tops the night, 2 for who gets perfected.
 
-### A fight, stage by stage (from version 5.6, nights with `v:6`)
+### A fight, stage by stage (from version 5.6; nights with `v:7` from version 5.7)
 
 `stageOf()` in `index.html` says which stage a night is in, and `fold1()` enforces it. Nothing moves on before a stage is over.
 
@@ -94,10 +94,15 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
    be wrong: no perfect (the result stands without it), the other one won, or the match does not count (the last two go to a vote). Whoever
    reported it can take it back. After half a minute somebody who was not in the fight can answer. Two equal reports from the two
    fighters are an agreement.
-3. `brk`, the break. The result is on the board and the two of it are still on the card. The winner's phone offers **Stay on** and **Sit out**;
-   the crossed-out flame says that sitting out ends the streak. Only then the next fight comes up (event `go`, or the winner's `bench`).
-   After half a minute anybody can start it. The stars can still be changed here: the change is asked of the fighter it goes against.
-   A report that arrives during the break counts for nothing.
+   From 5.7 the one who answers can change the stars on the question itself. One star fewer against them: agreed without it (`np`). One more:
+   the result stands, and the star is asked of the other one at once, in the middle of their screen (`askNow()`).
+3. Agreed: the next fight is on at once and nobody has to tap for it. For as long as the knockout plays (`KO_MS`) every phone still shows the two of it,
+   **K.O.** and who won (`ko`, only on the screen; nothing in the log waits for it). Until the next fight is reported the winner's phone has **Sit out**, at the
+   bottom left where those who wait have theirs (`canRest()`); the crossed-out flame says that it ends the streak. The next one in line then takes
+   that corner against the same opponent. It can be undone from the message at the bottom.
+
+On a 5.6 night (`v:6`) there was a break instead (`brk`): the winner tapped **Stay on** (event `go`) or **Sit out** after every fight, and the next
+fight came up only then. The app still plays such a night to its end.
 
 `vote` (contested, "Who won?"), `roll` (somebody has to check in) and `wait` (a corner is empty) can come in between. After every change the
 buttons take no tap for a moment (0.9 s after something another phone did, 0.35 s after a tap here; `zoneUntil`), so a tap that was meant for
@@ -106,9 +111,9 @@ second report on the next fight four times, and a perfect asked for while a win 
 `tools/check-rules.mjs`.
 
 A phone whose app is older than the night (`v` above its `NIGHT_V`) shows only a button to refresh. Versions up to 5.5 do not know this and would
-show a `v:6` night wrongly, so everybody has to be on 5.6 before the first night that is started with it.
+show a `v:6` or `v:7` night wrongly. 5.6 shows the button to refresh on a `v:7` night.
 
-**Perfect rounds** normally come with the result. One that was forgotten is asked for in the break, or on any match of tonight (the last result
+**Perfect rounds** normally come with the result. One that was forgotten is asked for on any match of tonight (the last result
 on the Fight tab, or the star beside a result in the **Match log** on Ringside), or in the log of the **last finished night** (Table, Nights,
 Log) until the next night starts. It counts as soon as the fighter it was scored against says yes; without them it takes **two others**, as
 from 4.7 to 5.5. Saying "they had one against me", or giving back one's own, needs nobody else. A request on a finished night shows at
@@ -131,6 +136,36 @@ carry `v:5`. Older nights than the last one cannot be changed from the app (`per
 A night nobody ended closes itself after five quiet hours (it can be reopened from Ringside for 12 hours). A night that was
 opened again by mistake is closed by the fighter who opened it, alone, as long as nothing was played since (`s.re` in
 `fold1()`, from version 5.3). It then ends at the time it had really ended.
+
+### Sweeps, tags and profiles (from version 5.7)
+
+**A sweep** is everybody who is in tonight beaten in one run of wins. The next one starts from nobody, so 11 wins in a row against three others are
+3 sweeps. Somebody who sits out still has to be beaten, somebody who was removed from the night does not, and it takes at least two others. `fold1()`
+counts them (`rec.sw`), on every night there ever was, and no rule depends on it. They stand under the broom in every table (tonight, past nights, all time,
+the sign-off, the arena), on the profile, in the records and on the recap picture.
+
+**Tags** (`TAGS` in `index.html`). A yellow one is a record to take, a grey one is one to get rid of. Each is a number for every fighter; the first
+place has it, with whoever is level, and nobody has it when all are level. The grey ones wear off: they look at the win rate, at the head to
+head, or at the last `TAG_NIGHTS` (3) nights only. A tap on a tag opens a popup with everybody's number and the one it takes.
+
+| Yellow | | Grey | |
+|---|---|---|---|
+| Tonight's champ, On fire | only while a night is on | Punching bag | lowest win rate, from 10 matches |
+| Streak king | longest win streak, from 3 | Ice cold | longest losing streak, from 3, last 3 nights |
+| Sweeper | most sweeps | Got perfected | most perfect rounds taken, last 3 nights |
+| Perfectionist | most perfect rounds | Owned | furthest behind one opponent: 3 or more, from 5 meetings |
+| Most nights won | | One-hit wonder | most losses right after a single win: 2 or more, last 3 nights |
+| Streak breaker | most streaks of 3 or more ended | Chicken | most callouts ducked |
+| Dragon slayer | most wins over whoever holds the trophy | | |
+| Comeback kid | most wins right after 3 losses in a row or more | | |
+| Fortune teller | most prediction points | | |
+
+To add one: a line in `TAGS`, its name and one short line of text under `tg` in both languages.
+
+**Round icons** lead to the fighter's profile everywhere (one click handler on `document`; `av()` marks them), except where the icon is part of a button that does
+something else or stands in a form. A profile that was opened from another sheet closes back to it (`BACK`).
+
+**The model on a profile** fills its frame: `measure()` in `fighter3d.js` takes the outline of the body over its idle move, and `fitSolo()` sets the camera to it.
 
 ### The arena screen (from version 4.5)
 
@@ -311,7 +346,7 @@ and a past night's page in the Table tab has buttons for its own. `films/films.j
 - **Sign-off.** When the night ends, every phone shows the final score: champion, belt, trophy, table and last
   place. The champion picks the shame gear there, and the sign-off comes up once more on every phone when they do.
 - **Sitting out.** A fighter who sits out keeps their place in the night and is skipped; **Back in** puts them at
-  the end of the line. From 5.6 the winner is offered it after every fight, and it ends a streak.
+  the end of the line. The winner has **Sit out** on their phone until the next fight is reported, and it ends a streak.
 - A night keeps the rules of the app version that started it, so everyone should be on the same version before a
   night starts. Practice mode and a phone without Firebase check everyone in and let one phone tap for all.
 - If the 3D fighters turn into white boxes after the phone slept, the app rebuilds the picture by itself. The menu

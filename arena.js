@@ -42,8 +42,8 @@ function matTex() {
     g.addColorStop(0, 'rgba(29,88,207,.7)'); g.addColorStop(.4, 'rgba(29,88,207,0)'); g.addColorStop(.6, 'rgba(212,42,31,0)'); g.addColorStop(1, 'rgba(212,42,31,.7)');
     x.fillStyle = g; x.fillRect(0, 0, w, w);
     ring(990, 16, 'rgba(255,255,255,.55)'); ring(930, 5, 'rgba(255,255,255,.3)'); ring(640, 3, 'rgba(255,255,255,.16)');
-    x.fillStyle = 'rgba(9,10,14,.8)'; x.beginPath(); x.arc(m, m, 350, 0, 7); x.fill(); ring(350, 10, '#b98f24'); ring(322, 3, 'rgba(185,143,36,.5)');
-    x.fillStyle = '#b98f24'; x.font = '400 168px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(9,10,14,.8)'; x.beginPath(); x.arc(m, m, 350, 0, 7); x.fill(); ring(350, 10, '#e6b52e'); ring(322, 3, 'rgba(230,181,46,.5)');
+    x.fillStyle = '#e6b52e'; x.font = '400 168px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText('FIGHT', m, m - 88); x.fillText('NIGHT', m, m + 96);
   });
 }
@@ -54,16 +54,16 @@ function beamTex() {
     x.fillStyle = g; x.fillRect(0, 0, w, h);
   });
 }
-// The walls: old brick, darker toward the floor and the ceiling, with one lamp and its pool of light per repeat.
+// The walls: slate brick, darker toward the floor and the ceiling, with one lamp and its pool of light per repeat.
 function brickTex() {
   return canvasTex(1024, 1024, (x, w, h) => {
     let sd = 11; const rand = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    x.fillStyle = '#0c0a09'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#090a0c'; x.fillRect(0, 0, w, h);
     const bw = 64, bh = 26;
-    for (let j = 0; j * bh < h; j++) for (let i = -1; i * bw < w; i++) { const v = .55 + rand() * .6; x.fillStyle = `rgb(${46 * v | 0},${30 * v | 0},${25 * v | 0})`; const at = i * bw + (j % 2) * bw / 2; x.fillRect(at + 2, j * bh + 2, bw - 4, bh - 4); if (i < 0) x.fillRect(at + w + 2, j * bh + 2, bw - 4, bh - 4); }
+    for (let j = 0; j * bh < h; j++) for (let i = -1; i * bw < w; i++) { const v = .55 + rand() * .6; x.fillStyle = `rgb(${32 * v | 0},${36 * v | 0},${46 * v | 0})`; const at = i * bw + (j % 2) * bw / 2; x.fillRect(at + 2, j * bh + 2, bw - 4, bh - 4); if (i < 0) x.fillRect(at + w + 2, j * bh + 2, bw - 4, bh - 4); }
     const dark = x.createLinearGradient(0, 0, 0, h); dark.addColorStop(0, 'rgba(0,0,0,.96)'); dark.addColorStop(.3, 'rgba(0,0,0,.6)'); dark.addColorStop(.65, 'rgba(0,0,0,.66)'); dark.addColorStop(1, 'rgba(0,0,0,.93)'); x.fillStyle = dark; x.fillRect(0, 0, w, h);
     x.globalCompositeOperation = 'lighter';
-    const lamp = x.createRadialGradient(w / 2, h * .36, 4, w / 2, h * .5, h * .42); lamp.addColorStop(0, 'rgba(255,176,96,.55)'); lamp.addColorStop(.12, 'rgba(190,104,44,.28)'); lamp.addColorStop(1, 'rgba(60,24,8,0)'); x.fillStyle = lamp; x.fillRect(0, 0, w, h);
+    const lamp = x.createRadialGradient(w / 2, h * .36, 4, w / 2, h * .5, h * .42); lamp.addColorStop(0, 'rgba(255,226,170,.55)'); lamp.addColorStop(.12, 'rgba(140,156,190,.26)'); lamp.addColorStop(1, 'rgba(20,28,50,0)'); x.fillStyle = lamp; x.fillRect(0, 0, w, h);
     x.globalCompositeOperation = 'source-over'; x.fillStyle = '#15161a'; x.fillRect(w / 2 - 34, h * .325, 68, 12); x.fillStyle = '#ffe0b0'; x.fillRect(w / 2 - 26, h * .337, 52, 8);
   });
 }
@@ -71,7 +71,7 @@ function brickTex() {
 function boardTex() {
   return canvasTex(1024, 128, (x, w, h) => {
     x.fillStyle = '#06070b'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#c79a27'; x.font = '400 86px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#e6b52e'; x.font = '400 86px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText('FIGHT NIGHT', w * .5, h * .56);
     x.fillRect(0, 6, w, 5); x.fillRect(0, h - 11, w, 5);
     for (const u of [.06, .94]) { x.beginPath(); x.arc(w * u, h * .5, 13, 0, 7); x.fill(); }

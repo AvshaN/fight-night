@@ -28,6 +28,7 @@ const view = s => ({
   pend: s.pend ? s.pend.w + '>' + s.pend.l : null, need: s.pend ? s.pend.need : null, brk: s.brk ? s.brk.w : null, cur: Object.keys(s.rec).filter(p => s.rec[p].cur).map(p => p + ':' + s.rec[p].cur).join(' '), matches: s.matches.map(m => m.w + '>' + m.l + ':' + m.how).join(' '),
   end: s.end ? Object.keys(s.end.by).sort().join(',') : null, endOk: s.endOk, bench: s.bench.join(','),
   pf: s.matches.map(m => m.pf).join(','), lf: s.matches.map(m => m.lf).join(','), end0: s.re ? s.re.t : null,
+  sw: Object.keys(s.rec).filter(p => s.rec[p].sw).map(p => p + ':' + s.rec[p].sw).join(' '), tag: Object.keys(s.rec).filter(p => s.rec[p].sb || s.rec[p].cb || s.rec[p].oh).map(p => p + ':' + [s.rec[p].sb, s.rec[p].cb, s.rec[p].oh].join('/')).join(' '),
   perfs: Object.keys(s.rec).filter(p => s.rec[p].pd || s.rec[p].pt).sort().map(p => p + ':' + s.rec[p].pd + '/' + s.rec[p].pt).join(' '), asks: Object.values(s.asks || {}).map(a => a.status).join(',')
 });
 function expect(name, s, want) {
@@ -182,6 +183,41 @@ const c6 = E({ k: 'contest', of: r1.id, claim: 'flip', p: 'kiko', bp: 'kiko', vo
 expect('the jury turns a result around: its perfects go with it, and the other one is in the ring', n6(a6.concat([c6, v6('avsha'), v6('tal')])), { matches: 'kiko>idan:jury', pf: '0', brk: 'kiko', p1: 'avsha', p2: 'kiko' });
 expect('the next fight does not start while the jury is out', n6(a7.concat([c6, go6(2, 'idan')])), { brk: 'idan' });
 expect('a 5.5 night has no break', fold(n5([...s6(), win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko')])), { brk: null, p1: 'idan', p2: 'avsha', matches: 'idan>kiko:self' });
+
+// 5.7: no break. An agreed result puts the next fight on at once, and the winner can sit out until that one is reported
+const n7 = (evs, f = fold) => f(night(evs, 7)), r7 = win6(1, 'idan', 'kiko', 'idan', 'kiko', 'idan', { pf: 1 }), a1 = [...s6(), r7], a2 = a1.concat([ok6(r7, 'kiko')]), out7 = E({ k: 'bench', p: 'idan', bp: 'idan' });
+expect('5.7: a win and its perfect still wait for the loser, and nothing moves', n7(a1), { pend: 'idan>kiko', need: 'kiko', matches: '', p1: 'idan', p2: 'kiko' });
+expect('agreed: the next fight is on at once', n7(a2), { matches: 'idan>kiko:conf', pf: '1', brk: null, pend: null, p1: 'idan', p2: 'avsha', cur: 'idan:1' });
+expect('"I lost" still waits for the winner', n7(s6().concat([win6(1, 'idan', 'kiko', 'idan', 'kiko', 'kiko')])), { matches: '', need: 'idan', p1: 'idan', p2: 'kiko' });
+expect('the winner sits out: the next in line takes that corner, against the same opponent', n7(a2.concat([out7])), { p1: 'tal', p2: 'avsha', queue: 'kiko', bench: 'idan', cur: '' });
+expect('the same from the other corner', n7([...a2, win6(2, 'avsha', 'idan', 'idan', 'avsha', 'avsha')].flatMap(w => w.m === 2 ? [w, ok6(w, 'idan'), E({ k: 'bench', p: 'avsha', bp: 'avsha' })] : [w])), { p1: 'tal', p2: 'kiko', queue: 'idan', bench: 'avsha' });
+expect('taking that back puts everything where it was, the streak too', n7(a2.concat([out7, E({ k: 'undo', of: out7.id, bp: 'idan' })])), { p1: 'idan', p2: 'avsha', queue: 'tal,kiko', bench: '', cur: 'idan:1' });
+const n2 = win6(2, 'avsha', 'idan', 'idan', 'avsha', 'avsha');
+expect('once the next fight is reported it is too late to sit out', n7(a2.concat([n2, out7])), { pend: 'avsha>idan', bench: '', p1: 'idan', p2: 'avsha' });
+expect('a report of the fight that is off counts for nothing, and does not block the one that is on', n7(a2.concat([out7, n2, win6(2, 'avsha', 'tal', 'tal', 'avsha', 'avsha')].flatMap(w => w.l === 'tal' ? [w, ok6(w, 'tal')] : [w]))), { matches: 'idan>kiko:conf avsha>tal:conf' });
+expect('with two fighters left a winner who sits out waits for nobody: the corner is empty', n7([E({ k: 'start', order: ['idan', 'kiko'], bp: 'idan' }), E({ k: 'in', p: 'kiko', bp: 'kiko' }), r7, ok6(r7, 'kiko'), out7]), { p1: null, p2: 'kiko' });
+const c7 = E({ k: 'contest', of: r7.id, claim: 'flip', p: 'kiko', bp: 'kiko', voters: ['idan', 'avsha', 'tal'] });
+expect('contested with the next fight on: turned around, the other one is in the ring', n7(a2.concat([c7, ...['avsha', 'tal'].map(p => E({ k: 'vote', of: c7.id, p, yes: true, bp: p }))])), { matches: 'kiko>idan:conf', p1: 'avsha', p2: 'kiko', queue: 'tal,idan' });
+
+// 5.7: sweeps, and what the tags count. run7: who wins each fight, winner stays and the other one goes to the end of the line
+const run7 = (wins, order = all, v = 7, mix = {}) => {
+  const ev = [E({ k: 'start', order, bp: order[0] }), ...order.slice(1).map(p => E({ k: 'in', p, bp: p }))];
+  wins.forEach((w, i) => { const s = fold(night(ev, v)), l = s.p1 === w ? s.p2 : s.p1, r = win6(s.matchNo, w, l, s.p1, s.p2, w); ev.push(r, ok6(r, l)); if (mix[i + 1]) ev.push(...mix[i + 1]); });
+  return fold(night(ev, v));
+};
+const x = (p, k) => Array(k).fill(p);
+expect('11 wins in a row against three others are 3 sweeps', run7(x('idan', 11)), { sw: 'idan:3', cur: 'idan:11' });
+expect('three in a row are one, two are none', run7(x('idan', 3)), { sw: 'idan:1' }); expect('two are none', run7(x('idan', 2)), { sw: '' });
+expect('a loss starts it over', run7(['idan', 'idan', 'tal', 'tal', 'tal']), { sw: 'tal:1' });
+expect('also on an older night', run7(x('idan', 6), all, 4), { sw: 'idan:2' });
+expect('with one opponent there is nothing to sweep', run7(x('idan', 5), ['idan', 'kiko']), { sw: '' });
+expect('with two others it takes two', run7(x('idan', 4), ['idan', 'kiko', 'tal']), { sw: 'idan:2' });
+expect('somebody who sits out still has to be beaten', run7(x('idan', 4), all, 7, { 1: [E({ k: 'bench', p: 'tal', bp: 'tal' })] }), { sw: '' });
+expect('and completes it when they are back', run7(x('idan', 5), all, 7, { 1: [E({ k: 'bench', p: 'tal', bp: 'tal' })], 2: [E({ k: 'back', p: 'tal', bp: 'tal' })] }), { sw: 'idan:1' });
+expect('somebody who left does not', run7(x('idan', 3), all, 7, { 1: [E({ k: 'leave', p: 'tal', bp: 'tal' })] }), { sw: 'idan:1' });
+expect('sitting out ends the run', run7(['idan', 'idan', 'avsha'], all, 7, { 2: [E({ k: 'bench', p: 'idan', bp: 'idan' }), E({ k: 'back', p: 'idan', bp: 'idan' })] }), { sw: '', bench: '' });
+expect('a run of three ended, and lost right after a single win', run7(['idan', 'idan', 'idan', 'kiko', 'avsha']), { sw: 'idan:1', tag: 'kiko:1/0/1' });
+expect('a win after three losses in a row', run7([...x('idan', 9), 'kiko']), { sw: 'idan:3', tag: 'kiko:1/1/0' });
 
 // 5.6.1: the owner's correction, on a night of any version
 const fx = (of, pf, lf = 0, p = 'avsha', x = {}) => E({ k: 'perffix', of: of.id, pf, lf, p, bp: p, ...x });

@@ -24,7 +24,7 @@
    COLOUR white or near-black ground, corner red #d42a1f, corner blue #1d58cf, streak yellow #ffd24a, one colour per fighter
    TYPE Anton (Karantina for Hebrew) for names, title and stamps; Barlow (Heebo for Hebrew) for everything else
    LAYOUT slim title row, full-bleed versus card, one action bar (what this phone has to answer or declare), queue, last result, fighter cards, standings, log; mirrors for Hebrew except the corners, which match the TV */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17181b,#f1f0ec);--mute:light-dark(#5c5f67,#a2a5ac);--line:light-dark(#e2e3e7,#2a2c31);--panel:light-dark(#f2f2f4,#1c1d21);--red:#d42a1f;--blue:#1d58cf;--sun:#ffd24a;--stampc:light-dark(#c8261b,#ff6a5c);--vs:clamp(68px,9vw,112px);--disp:Anton,Karantina,Impact,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17181b,#f1f0ec);--mute:light-dark(#5c5f67,#a2a5ac);--line:light-dark(#e2e3e7,#2a2c31);--panel:light-dark(#f2f2f4,#1c1d21);--red:#d42a1f;--blue:#1d58cf;--sun:#ffd24a;--stampc:light-dark(#c8261b,#ff6a5c);--gl:light-dark(#17181b,#ffd24a);--vs:clamp(68px,9vw,112px);--disp:Anton,Karantina,Impact,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -51,7 +51,7 @@ h1{font:400 clamp(22px,3.6vw,36px)/1.05 var(--disp);margin:0;white-space:nowrap;
 .sub{margin:2px 0 0;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tools{display:flex;align-items:center;gap:8px;flex:none}
 .mechip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding-block:4px;padding-inline:4px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
-.mechip.ask{padding-inline-start:14px;background:var(--sun);color:#221a00;border-color:var(--sun)}
+.mechip.ask{padding-inline-start:14px;background:var(--sun);color:#17181b;border-color:var(--sun)}
 .iconbtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;cursor:pointer}
 .iconbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .langbtn{border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:Heebo,Barlow,system-ui,sans-serif}
@@ -71,7 +71,7 @@ body:has(#gate:not([hidden])) .sync{display:none}
 .banner .inner{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .banner .sp{flex:1 1 260px}
 .banner b{display:block}
-.banner.prac{background:repeating-linear-gradient(-45deg,#ffd24a 0 16px,#ffdc6e 16px 32px);color:#221a00;padding-block:6px}
+.banner.prac{background:repeating-linear-gradient(-45deg,#ffd24a 0 16px,#ffdc6e 16px 32px);color:#17181b;padding-block:6px}
 .banner.prac .pb{font-size:14px}
 body.fightlive .banner.prac .pb,body.fightlive #install{display:none}
 body.fightlive .banner.prac .inner{flex-wrap:nowrap}
@@ -79,7 +79,7 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .banner.prac b{display:inline;margin-inline-end:8px}
 .banner.upd{background:var(--ink);color:var(--bg);padding-block:8px}
 .banner.upd .mini{background:var(--bg);color:var(--ink);border-color:var(--bg)}
-.prac .mini{border-color:#221a00;color:#221a00;background:transparent}
+.prac .mini{border-color:#17181b;color:#17181b;background:transparent}
 .sync[data-s=practice] i{background:var(--sun)}
 .pbox{margin-top:24px;padding-top:18px;border-top:1.5px solid var(--line)}
 .pbox .note{margin-bottom:10px}
@@ -98,7 +98,8 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .mine{padding-block:7px;background:var(--panel);font-size:15px;flex:none}
 .mine[data-k=red]{background:color-mix(in srgb,var(--red) 16%,var(--bg))}
 .mine[data-k=blue]{background:color-mix(in srgb,var(--blue) 16%,var(--bg))}
-.mine[data-k=next],.mine[data-k=who]{background:color-mix(in srgb,var(--sun) 34%,var(--bg))}
+.mine[data-k=who]{background:var(--sun);color:#17181b}
+.mine .mini.hot{background:#17181b;color:#fff;border-color:#17181b}
 #mineIn{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-weight:600}
 #mineIn .sp{flex:1 1 150px}
 .card{position:relative;direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:clamp(200px,34vh,380px)}
@@ -119,7 +120,7 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .ctags{position:absolute;z-index:2;bottom:calc(50% + var(--vs)/2 + 8px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}
 .ctags.low{bottom:auto;top:calc(50% + var(--vs)/2 + 8px)}
 .ctags:empty{display:none}
-.ctags .stamp{font-size:14px;background:var(--sun);color:#221a00;border-color:#221a00;transform:rotate(-3deg);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ctags .stamp{font-size:14px;background:var(--sun);color:#17181b;border-color:#17181b;transform:rotate(-3deg);max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ctags .stamp.dark{background:#17181b;color:var(--sun);border-color:var(--sun);transform:rotate(2deg)}
 :root[dir=rtl] .ctags{direction:rtl}
 .corner.blue{background:var(--blue);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:calc(var(--vs)/2 + 14px)}
@@ -131,7 +132,7 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .red .c{align-items:flex-end}
 .cav:empty{display:none}
 .side{font-size:14px;font-weight:600;opacity:.92}
-.streak{display:inline-block;background:var(--sun);color:#221a00;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px}
+.streak{display:inline-block;background:var(--sun);color:#17181b;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px}
 .name{font:400 clamp(30px,min(7.2vw,9.5vh),96px)/.95 var(--disp);overflow-wrap:anywhere}
 .tg{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;vertical-align:middle;font-size:.9em;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
 .tg svg{width:1.15em;height:1.15em;flex:none}
@@ -163,8 +164,8 @@ body.fightlive .banner.prac .sp{flex:1 1 auto;min-width:0}
 .hub .notes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .hub .notes::-webkit-scrollbar{display:none}
 .hub .notes li{flex:none;white-space:nowrap;padding:6px 12px;font-size:14px}
-.hub .notes li.gold{background:var(--sun);color:#221a00}
-.hub .notes li.gold i{color:#5a4700}
+.hub .notes li.gold{background:var(--sun);color:#17181b}
+.hub .notes li.gold i{color:#17181b}
 .hub .actions{flex-wrap:nowrap}
 .hub .actions>*{flex:1 1 auto;padding-inline:10px}
 .res-t small{display:block;font-size:14px;color:var(--mute)}
@@ -199,14 +200,59 @@ h2.mt{margin-top:28px}
 .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .fcard{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--c);color:#fff;text-align:start;cursor:pointer;display:flex;flex-direction:column}
 .fcard:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.ph{position:relative;aspect-ratio:1;background:color-mix(in srgb,var(--c) 70%,#000);display:grid;place-items:center;overflow:hidden}
+.ph{position:relative;aspect-ratio:1;background:color-mix(in srgb,var(--c) 82%,#fff);display:grid;place-items:center;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph .ini{font:400 72px/1 var(--disp);opacity:.9}
 .you{position:absolute;top:8px;inset-inline-start:8px;background:#fff;color:#111;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
 .fcard .nm{font:400 26px/1.05 var(--disp);padding:10px 12px 2px;overflow-wrap:anywhere}
 .fcard .tl{font-size:14px;padding:0 12px;opacity:.92;line-height:1.3}
-.fcard .rc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:8px 12px 12px;margin-top:auto}
-.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sun);color:#221a00;white-space:nowrap}
+.fcard .rc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:4px 12px 0}
+/* tags: yellow ones to go after, grey ones to get rid of */
+.tc{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--sun);color:#17181b;font:400 18px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;cursor:pointer;--gl:#17181b}
+.tc.bad{background:#3a3f4b;color:#fff}
+.tc svg{width:20px;height:20px}
+.tc svg:not(.ic){fill:#fff;stroke:#17181b;stroke-width:1.5;stroke-linejoin:round}
+.tc svg.ic{--sun:#fff}
+.tc.xl{width:58px;height:58px;font-size:32px;cursor:default}
+.tc.xl svg{width:36px;height:36px}
+.tcs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 12px;margin-top:auto}
+.fcard>span:last-child{padding-bottom:12px}
+.tcs .tc{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.tgs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.tb{display:inline-flex;align-items:center;gap:6px;min-height:40px;border:0;border-radius:999px;padding:0;padding-inline:4px 14px;background:var(--sun);color:#17181b;font-weight:700;font-size:14px;cursor:pointer;text-align:start}
+.tb.bad{background:#3a3f4b;color:#fff}
+.tb .tc{background:none}
+.pop{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55);backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1)}
+.popin{width:min(400px,100%);max-height:86svh;overflow:auto;border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);box-shadow:0 16px 50px rgba(0,0,0,.5);animation:popin .18s ease-out}
+@keyframes popin{from{transform:scale(.94);opacity:0}}
+.popin:focus{outline:none}
+.popin h3{font:400 28px/1.05 var(--disp);margin:0}
+.popin .x{float:inline-end;margin-inline-start:8px}
+.tp{display:flex;align-items:center;gap:14px}
+.tp p{margin:4px 0 0;font-weight:600;line-height:1.3}
+.rk{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;font-variant-numeric:tabular-nums}
+.rk li{display:flex;align-items:center;gap:12px}
+.rk .bar{flex:1 1 auto;height:14px;border-radius:7px;background:var(--panel);overflow:hidden}
+.rk .bar i{display:block;height:100%;border-radius:7px;background:color-mix(in srgb,var(--mute) 60%,var(--panel))}
+.rk b{flex:none;min-width:2.2em;text-align:end;font-size:17px;color:var(--mute)}
+.rk .on b{color:var(--ink)}
+.good .rk .on .bar i{background:var(--sun)}
+.bad .rk .on .bar i{background:var(--ink)}
+.av.me{outline:2px solid var(--ink);outline-offset:3px}
+.goal{margin:14px 0 0;text-align:center;font:400 22px/1.2 var(--disp)}
+[data-av],[data-who]{cursor:pointer}
+button [data-av]{cursor:inherit}
+.wb{display:inline-flex;align-items:center;gap:10px;min-height:32px;padding:0 2px;margin-inline-start:-2px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:700;text-align:start;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.wb:focus-visible,.thi button:focus-visible,.tb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+td.pl .wb .av{margin:0}
+.thi button{font:400 17px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+td.rt{line-height:1.15}
+td.rt span{display:block}
+.thi svg{width:20px;height:20px;display:block}
+.ar-t .thi svg{width:1.9em;height:1.9em}
+.thi svg:not(.ic){fill:var(--sun);stroke:var(--gl);stroke-width:1.5;stroke-linejoin:round}
+.thi button,.thi span{display:inline-grid;place-items:center;vertical-align:middle}
+.thi button{min-width:32px;height:32px;margin:-6px -6px -6px 0;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .tabs{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;padding:3px;margin-bottom:18px}
 .tabs button{border:0;background:transparent;padding:6px 16px;border-radius:6px;font-weight:600;cursor:pointer;min-height:40px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -271,7 +317,7 @@ td.pl .av{margin-inline-end:8px}
 .form i.l{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute)}
 .h2h th,.h2h td{text-align:center}
 .h2h th:first-child,.h2h td:first-child{text-align:start;font-weight:700;color:var(--ink)}
-.h2h td.up{font-weight:700;background:color-mix(in srgb,var(--sun) 28%,transparent)}
+.h2h td.up{font-weight:700;background:color-mix(in srgb,#1fa463 26%,transparent)}
 .h2h td.self{color:var(--line)}
 .shame,.past{list-style:none;margin:8px 0 0;padding:0}
 .shame li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -306,8 +352,12 @@ td.pl .av{margin-inline-end:8px}
 .roster small{color:var(--mute);font-size:14px;margin-inline-start:8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding-block:10px;padding-inline:18px 10px;border-radius:10px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.22)}
 .toast button{border:0;background:var(--bg);color:var(--ink);border-radius:6px;padding:0 14px;min-height:38px;font-weight:700;cursor:pointer}
-.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1)}
 .panel{background:var(--bg);color:var(--ink);width:min(560px,100%);max-height:90svh;overflow:auto;border-radius:16px 16px 0 0;padding:20px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.panel{position:relative}
+.panel:has(>.hero3d:not(.duo)){padding-top:0}
+.panel:has(>.hero3d:not(.duo))>.x{float:none;position:absolute;top:16px;inset-inline-end:16px;margin:0;z-index:1;background:rgba(16,17,20,.6);color:#fff;border-color:rgba(255,255,255,.35)}
+.panel>.hero3d:not(.duo){width:calc(100% + 40px);height:min(50vh,400px);margin-inline:-20px;border-radius:0}
 .panel h3{font:400 30px/1.05 var(--disp);margin:0 0 6px}
 .panel .x{float:inline-end;margin-block-start:-4px;margin-inline:8px -4px}
 .pc-top{display:flex;align-items:center;gap:16px;margin-bottom:12px}
@@ -332,14 +382,14 @@ td.pl .av{margin-inline-end:8px}
 .opt i{font-style:normal;font-size:22px;line-height:1;width:24px;text-align:center}
 .opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{display:none}
-.beltbox{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:22px;border-radius:12px;background:linear-gradient(135deg,#ffd24a,#f0a91f);color:#221a00}
+.beltbox{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:22px;border-radius:12px;background:linear-gradient(135deg,#ffd24a,#f0a91f);color:#17181b}
 .beltbox .bi{flex:none;width:54px;height:54px}
 .beltbox b{display:block;font:400 26px/1.05 var(--disp)}
 .beltbox span{display:block;font-size:14px;font-weight:600}
 .beltbox>div{flex:1 1 auto;min-width:0}
 @media(max-width:420px){.beltbox{gap:10px;padding-inline:12px}.beltbox .bi{width:42px;height:42px}}
-.beltbox .av{display:inline-grid;box-shadow:0 0 0 3px #221a00}
-.beltbox .mini{margin-inline-start:auto;border-color:#221a00;color:#221a00;flex:none}
+.beltbox .av{display:inline-grid;box-shadow:0 0 0 3px #17181b}
+.beltbox .mini{margin-inline-start:auto;border-color:#17181b;color:#17181b;flex:none}
 .up{color:#1fa463;font-weight:700;font-size:13px}
 .dn{color:var(--stampc);font-weight:700;font-size:13px}
 .recs{list-style:none;margin:8px 0 0;padding:0}
@@ -386,11 +436,11 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .avw{position:relative;display:inline-block;flex:none;line-height:0}
 .avw .gr{position:absolute;bottom:-6px;inset-inline-end:-8px;font-size:30px;line-height:1}
 @media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.rec{font-size:15px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.rec{font-size:15px}.st .wb{gap:7px}.st th,.st td{padding-inline:4px}.st th:first-child,.st td:first-child{padding-inline-start:0}.st th:last-child,.st td:last-child{padding-inline-end:2px}.st .thi button{min-width:26px;margin-inline:0 -3px}.st .thi:last-child button{margin-inline:-3px 0}}
 @media(max-height:620px){.hub .notes{display:none}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
 .call{flex:none;padding-block:10px;border-bottom:1.5px solid var(--line)}
-.call[data-k=me]{background:color-mix(in srgb,var(--sun) 22%,var(--bg))}
+.call[data-k=me]{background:var(--panel);box-shadow:inset 0 4px 0 var(--sun)}
 #callIn{display:grid;gap:8px}
 .zone{min-height:124px;display:grid;gap:8px;align-content:center}
 /* a phone held sideways: the two on one side, what is asked on the other */
@@ -407,14 +457,17 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .ppl small{display:block;font-weight:500;font-size:14px;color:var(--mute)}
 .ppl.waits .av{animation:waits 1.4s ease-in-out infinite}
 @keyframes waits{50%{box-shadow:0 0 0 2px var(--c),0 0 0 9px color-mix(in srgb,var(--c) 30%,transparent)}}
-.crown{width:24px;height:24px;fill:var(--sun);stroke:#7a5200;stroke-width:1.2;stroke-linejoin:round;flex:none}
+.crown{width:24px;height:24px;fill:var(--sun);stroke:#17181b;stroke-width:1.2;stroke-linejoin:round;flex:none}
 .big .crown{margin-inline-end:8px}
 .big.duel{min-height:124px;max-height:190px;align-self:center;height:100%;flex-direction:column;gap:4px;font-size:27px}
 .big.duel .crown{width:40px;height:40px;margin:0}
 .big.duel i{font-style:normal;font-size:32px;line-height:40px}
-.big s{position:relative;margin-inline-start:10px;text-decoration:none}
-.big s [role=img]{opacity:.6}
-.big s::after{content:"";position:absolute;inset:calc(50% - 1px) -5px auto;height:3px;border-radius:2px;background:currentColor;transform:rotate(-16deg)}
+.mini.rest{display:inline-flex;align-items:center;gap:8px}
+.mini.rest [role=img]{font-weight:700}
+.big s,.rest s{position:relative;text-decoration:none}
+.big s{margin-inline-start:10px}
+.big s [role=img],.rest s [role=img]{opacity:.6}
+.big s::after,.rest s::after{content:"";position:absolute;inset:calc(50% - 1px) -5px auto;height:3px;border-radius:2px;background:currentColor;transform:rotate(-16deg)}
 .big [role=img]{margin-inline-start:8px;font:700 18px/1 Barlow,Heebo,system-ui,sans-serif}
 .big s [role=img]{margin:0}
 .big.wide{width:100%;margin-top:10px}
@@ -426,12 +479,12 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 :root[dir=rtl] .stars>b{letter-spacing:0}
 .star{width:52px;height:48px;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .star svg{width:36px;height:36px;fill:color-mix(in srgb,var(--mute) 16%,transparent);stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round;transition:transform .15s}
-.star[aria-pressed=true] svg{fill:var(--sun);stroke:#8a5a12;transform:scale(1.12)}
+.star[aria-pressed=true] svg{fill:var(--sun);stroke:var(--gl);transform:scale(1.12)}
 .star:disabled{cursor:default}
 .star:disabled[aria-pressed=false]{visibility:hidden}
 .star:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
 .st-on{display:inline-flex;flex:none;vertical-align:-.2em}
-.st-on svg{width:1.2em;height:1.2em;min-width:20px;min-height:20px;fill:var(--sun);stroke:#8a5a12;stroke-width:1.5;stroke-linejoin:round}
+.st-on svg{width:1.2em;height:1.2em;min-width:20px;min-height:20px;fill:var(--sun);stroke:var(--gl);stroke-width:1.5;stroke-linejoin:round}
 .st-on.off svg{fill:none;stroke:var(--mute)}
 .askb{display:grid;gap:8px}
 .askb .st-on svg{width:34px;height:34px}
@@ -449,11 +502,12 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .strip .ic{width:46px}
 .lastline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:0;text-align:start;font-size:16px;cursor:pointer}
 .lastline .m{margin:0;min-width:1.2em}
-.lastline .lt{flex:1 1 auto}
+.lastline .lt{flex:1 1 auto;line-height:1.25}
+.lastline small{display:block;font-size:13px;font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lastline i{font-style:normal;font-size:22px;line-height:1;color:var(--mute)}
 :root[dir=rtl] .lastline i{transform:scaleX(-1)}
 .say{margin:0;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:16px;line-height:1.3}
-.say.gold{background:var(--sun);color:#221a00;border-radius:10px;padding:6px 12px}
+.say.gold{background:var(--sun);color:#17181b;border-radius:10px;padding:6px 12px}
 .pair{direction:ltr;display:grid;grid-template-columns:1fr 1fr;margin:14px 0 6px}
 .pair>div{position:relative;display:grid;justify-items:center;gap:8px;font-size:18px;padding-top:26px}
 .pair>div:not(.won){opacity:.6}
@@ -468,7 +522,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .big.blue{background:var(--blue);color:#fff}
 .big.red{background:var(--red);color:#fff}
 .big.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.big.armed{background:var(--sun);color:#221a00;box-shadow:none;font:700 16px/1.2 Barlow,Heebo,system-ui,sans-serif}
+.big.armed{background:var(--sun);color:#17181b;box-shadow:none;font:700 16px/1.2 Barlow,Heebo,system-ui,sans-serif}
 .big.sm{min-height:46px;font:700 16px/1.2 Barlow,Heebo,system-ui,sans-serif;letter-spacing:0}
 .big:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 /* the card: who won stands out, the other one fades. While the two fight, each half is a button */
@@ -503,14 +557,16 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .so-kick{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--mute)}
 .so-notes{margin:10px 0}
 .so-notes li{display:flex;align-items:center;gap:8px;border-radius:12px}
-.so-notes li.gold{background:var(--sun);color:#221a00}
+.so-notes li.gold{background:var(--sun);color:#17181b}
 .so-notes svg{width:22px;height:22px;flex:none}
 .so-last{margin:14px 0 4px;font-size:17px;font-weight:700}
 .so-gear{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel);margin:8px 0}
 .so-gear i{font-style:normal;font-size:40px;line-height:1;flex:none}
 .so-gear p{margin:0;font-weight:600}
-.hero3d.duo{background:radial-gradient(ellipse at 50% 100%,#6b4a0c,#101114 75%)}
+.hero3d.duo{background:radial-gradient(ellipse at 50% 100%,#3a4254,#101114 75%)}
 .beltbox{margin-bottom:10px}
+.beltbox{--gl:#17181b}
+.beltbox.cup,.corner,.arena{--gl:#ffd24a}
 .beltbox.cup{margin-bottom:22px;background:linear-gradient(135deg,#2b2d33,#131417);color:#ffd24a}
 .beltbox.cup .av{box-shadow:0 0 0 3px #ffd24a}
 .fcard .tr{position:absolute;top:8px;inset-inline-end:8px;width:34px;height:34px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
@@ -550,7 +606,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .ar-mid{text-align:center;padding-top:.3em;text-shadow:0 .05em .3em #000}
 .ar-mid b{display:block;font:400 2.3em/1 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
 .ar-mid small{display:block;margin-top:.4em;font-size:1.05em;font-weight:500;opacity:.85}
-.ar-mid .pend{position:absolute;left:50%;top:7em;transform:translateX(-50%);white-space:nowrap;padding:.35em 1em;border-radius:99em;background:var(--sun);color:#221a00;font-weight:700;font-size:1.3em;text-shadow:none;animation:arPulse 1.4s ease-in-out infinite}
+.ar-mid .pend{position:absolute;left:50%;top:7em;transform:translateX(-50%);white-space:nowrap;padding:.35em 1em;border-radius:99em;background:var(--sun);color:#17181b;font-weight:700;font-size:1.3em;text-shadow:none;animation:arPulse 1.4s ease-in-out infinite}
 .ar-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:.9em 1.2em 1em;border-radius:.8em;background:var(--pn);border:1px solid var(--ln)}
 :root[dir=rtl] .ar-panel,:root[dir=rtl] .ar-foot{direction:rtl}
 .ar-panel h4{flex:none;display:flex;align-items:baseline;gap:.7em;margin:0 0 .35em;font:400 1.75em/1.1 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
@@ -575,7 +631,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .ar-h2h td.cell{border-inline-start:1px solid var(--ln);color:var(--dim)}
 .ar-h2h td.cell b{display:block;font:400 2.75em/1.1 var(--disp)}
 .ar-h2h td.cell i{display:block;font:700 1.55em/1.1 Barlow,Heebo,sans-serif;color:var(--sun)}
-.ar-h2h td.won{color:#fff;background:rgba(255,210,74,.13)}
+.ar-h2h td.won{color:#fff;background:rgba(31,163,99,.3)}
 .ar-h2h td.cur{box-shadow:inset 0 0 0 .18em var(--sun)}
 .ar-h2h td.self{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 .35em,transparent .35em .8em)}
 .ar-tape h4{--tk:var(--sun);color:var(--tk)}
@@ -633,8 +689,8 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .ar-tale.ice{--tk:#7fd0ff}
 .ar-tale.blood{--tk:#ff5a48}
 .ar-tale.out{animation:arGone .4s ease-in forwards}
-.ar-plate .streak.hot{background:linear-gradient(90deg,#ff5a1f,#ffb21f);color:#1c0d00;animation:arPulse 1s ease-in-out infinite}
-@keyframes arBump{0%,45%{color:#221a00;background:var(--sun)}}
+.ar-plate .streak.hot{background:linear-gradient(90deg,#ff5a1f,#ffb21f);color:#17181b;animation:arPulse 1s ease-in-out infinite}
+@keyframes arBump{0%,45%{color:#17181b;background:var(--sun)}}
 @keyframes arGlow{0%,40%{border-color:var(--sun);box-shadow:0 0 0 .15em var(--sun)}}
 @keyframes arIn{from{transform:translateY(.8em);opacity:0}}
 @keyframes arTale{from{transform:translateX(-50%) skewX(-8deg) scaleX(.2);opacity:0}}
@@ -647,7 +703,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 @keyframes arSlam{from{transform:rotate(-4deg) scale(3.2);opacity:0}}
 @keyframes arRise{from{transform:translateY(.5em);opacity:0}}
 @keyframes arGone{to{opacity:0}}
-@keyframes arPulse{50%{opacity:.6}}
+@keyframes arPulse{50%{filter:brightness(1.3)}}
 body.arena-on .app{visibility:hidden}
 body.arena-on .bubble{top:auto;bottom:60vh;left:27vw;max-width:46vw;border:.12em solid var(--sun);font-size:clamp(16px,1.5vw,34px);padding:.6em 1em;border-radius:.6em}
 body.arena-on .bubble q{font-size:1.25em}
@@ -661,7 +717,7 @@ body.arena-on .toast{display:none}
 .playbox .pt{display:grid;align-content:center;justify-items:center;gap:3px;padding:12px 8px}
 .playbox b{font:400 26px/1.05 var(--disp);letter-spacing:.02em;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .playbox small{font-size:13.5px;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.playbox i{font:700 14px/1 Barlow,Heebo,sans-serif;margin-top:6px;padding:9px 20px;border-radius:6px;background:var(--sun);color:#221a00}
+.playbox i{font:700 14px/1 Barlow,Heebo,sans-serif;margin-top:6px;padding:9px 20px;border-radius:6px;background:var(--sun);color:#17181b}
 .playbox:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .mini.pad{display:inline-grid;place-items:center;padding:0 9px}
 .mini.pad svg{width:22px;height:22px}
@@ -674,7 +730,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble,body.film-on .app,bod
 .film .fp{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#14161c center/cover}
 .film .fp svg{width:44px;height:44px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .film .fp i{position:absolute;bottom:6px;inset-inline-end:6px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;font:600 13px/1.3 Barlow,Heebo,sans-serif;direction:ltr}
-.film .fp em{position:absolute;top:6px;inset-inline-start:6px;padding:2px 8px;border-radius:4px;background:var(--sun);color:#221a00;font:700 13px/1.4 Barlow,Heebo,sans-serif}
+.film .fp em{position:absolute;top:6px;inset-inline-start:6px;padding:2px 8px;border-radius:4px;background:var(--sun);color:#17181b;font:700 13px/1.4 Barlow,Heebo,sans-serif}
 .film b{display:block;margin-top:8px;font-size:17px;line-height:1.25}
 .film small{display:block;color:var(--mute);font-size:14px}
 .film:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:8px}
@@ -838,6 +894,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble,body.film-on .app,bod
 <div class="bubble" id="bubble" role="status" hidden></div>
 <div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="toastUndo" data-t="undo"></button></div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="pop" id="pop" hidden><div class="popin" id="popin" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="popH"></div></div>
 <div class="arena idle" id="arena" hidden>
   <div class="ar-col ar-main">
     <div class="ar-ring">
@@ -867,13 +924,13 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble,body.film-on .app,bod
 <script src="films/films.js"></script>
 <script>
 {
-const NIGHT_V=6,UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.6.1',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const NIGHT_V=7,UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.7',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
-const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
-const CUP_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 4.8H4.2v1.4a3.6 3.6 0 0 0 3.6 3.6M17 4.8h2.8v1.4a3.6 3.6 0 0 1-3.6 3.6" fill="none" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 13v4" stroke="#8a5a12" stroke-width="2.2"/><rect x="7.5" y="17" width="9" height="4" rx="1" fill="#8a5a12"/></svg>';
+const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#6b7180"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke-width="1.5" style="stroke:var(--gl)"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#17181b"/></svg>';
+const CUP_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffd24a" stroke-width="1.5" stroke-linejoin="round" style="stroke:var(--gl)"/><path d="M7 4.8H4.2v1.4a3.6 3.6 0 0 0 3.6 3.6M17 4.8h2.8v1.4a3.6 3.6 0 0 1-3.6 3.6" fill="none" stroke-width="1.5" style="stroke:var(--gl)"/><path d="M12 13v4" stroke-width="2.2" style="stroke:var(--gl)"/><rect x="7.5" y="17" width="9" height="4" rx="1" fill="#6b7180"/></svg>';
 const DEFAULT_CREW=['Avsha','Kiko','Idan','Tal'];
-const PALETTE=['#1e7a4c','#6a3fc1','#a35a00','#0b7a7a','#b0275e','#3b4cc0','#b8430f','#4a5260'];
+const PALETTE=['#1e7a4c','#6a3fc1','#0b74b5','#0b7a7a','#b0275e','#3b4cc0','#d4480b','#4a5260'];
 const UNDOABLE={win:1,join:1,leave:1,swap:1,bench:1,back:1};
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const $=s=>document.querySelector(s);
@@ -937,9 +994,11 @@ en:{
   sayWin:(w,st,nx)=>`${w} wins!`+(st>=3?` That's ${st} in a row.`:'')+(nx?` ${nx}, you're up.`:''),sayPerf:(w,l)=>`Perfect! ${w} perfected ${l}.`,sayTaunt:(f,to,x)=>`${f} says to ${to}: ${x}`,sayContest:(p,m)=>`${p} is contesting match ${m}. Jury, vote now.`,
   sayVerdict:(up,m,claim)=>up?`The jury has spoken. Match ${m} is ${claim==='void'?'voided':'overturned'}.`:'The jury has spoken. The result stands.',annOn:'Announcer on. Fighters, take your corners.',
   bPerf:(w,l,n)=>`${w} on ${l}${n>1?` · ${n} rounds`:''}`,bTaunt:(f,to)=>`<b>${f}</b> to ${to}`,bContest:(p,m)=>`${p} disputes match ${m}. Jury, check your phones.`,bVerdictStamp:up=>up?'Overturned':'Stands',bVerdict:m=>`The jury has spoken on match ${m}.`,
-  bChamp:"Tonight's champ",bFire:'On fire',bBag:'Punching bag',bGotPerf:'Got perfected',bPerfectionist:'Perfectionist',bStreakKing:'Streak king',bMostNights:'Most nights won',
+  tg:{champ:["Tonight's champ",'Most wins tonight'],fire:['On fire','3 wins in a row or more, right now'],streak:['Streak king','Longest win streak'],sweep:['Sweeper','Most sweeps: everyone there beaten in one streak'],perf:['Perfectionist','Most perfect rounds'],nights:['Most nights won',''],breaker:['Streak breaker','Most streaks of 3 or more ended'],dragon:['Dragon slayer',p=>`Most wins over ${p}`],comeback:['Comeback kid','Most wins right after 3 losses in a row or more'],pundit:['Fortune teller','Most prediction points'],
+    bag:['Punching bag','Lowest win rate'],cold:['Ice cold','Longest losing streak, last 3 nights'],hurt:['Got perfected','Most perfect rounds taken, last 3 nights'],owned:['Owned','Furthest behind one opponent'],onehit:['One-hit wonder','Most losses right after a single win, last 3 nights'],duck:['Chicken','Most callouts ducked']},
+  tgTake:v=>`${v} to take it`,tgDrop:(v,up)=>`${up?'Over':'Down to'} ${v} to get rid of it`,stSweep:w=>`Clean sweep: ${w} beat everyone in a row.`,cSweep:'Sweeps',
   shameH:'Wall of shame',shPerf:n=>`Perfected ${n} time${n>1?'s':''}`,shLoss:n=>`Lost ${n} in a row`,shTaunt:n=>`Taunted ${n} time${n>1?'s':''}`,shMost:n=>`Most losses: ${n}`,
-  thT:['#','Player','W','L','Win %','Perf','Form'],thA:['#','Player','Rating','Nights','W','L','Win %','Perf','Top'],pastH:'Nights',tonightTag:' (tonight)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p} perfect${p>1?'s':''}`:''} · top: ${top} (${n})`,
+  thT:['#','Player','W','L','%','Perfect rounds','Sweeps','Form'],thA:['#','Player','Rating','W','L','%','Perfect rounds','Sweeps','Nights won / played'],pastH:'Nights',tonightTag:' (tonight)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p} perfect${p>1?'s':''}`:''} · top: ${top} (${n})`,
   h2hEmpty:'Fills in after the first match.',formAria:'Last results',mainLbl:'Main',youBadge:'You',
   cardThis:'This is you',cTonight:'Tonight',cAll:'All time',cWin:'Win %',cBest:'Best run',cPd:'Perfects dealt',cPt:'Times perfected',cNights:'Nights won',cTaunts:'Taunts sent / got',
   nemesis:'Nemesis',noNemesis:'No nemesis yet.',victim:'Favourite victim',tauntX:p=>`Taunt ${p}`,editProfile:'Edit profile',
@@ -960,7 +1019,7 @@ en:{
   beltH:'Title belt',beltVacant:'Vacant',beltVacantNote:'Goes to whoever tops the first night.',beltSince:(d,k)=>`since ${d} · ${k===1?'1 defence':k+' defences'}`,beltTag:'Champion',beltHist:'Reigns',reignLine:(d,k)=>`${d} · ${k===1?'1 defence':k+' defences'}`,reignNow:'now',
   nNewChamp:(w,l)=>`NEW CHAMPION. ${w} takes the belt from ${l}.`,nFirstChamp:w=>`${w} wins the vacant belt.`,nDefend:(w,k)=>`Belt defended. ${k===1?'First defence':k+' defences'} for ${w}.`,sayNewChamp:w=>`And new champion: ${w}!`,grudge:'Grudge match',
   ratingHelp:'Everyone starts at 1000. Beating a higher rating moves it more.',cRating:'Rating',cPeak:'Peak rating',cReigns:'Title reigns',cCalls:'Grudges won / lost',cPundit:'Pundit points',
-  recordsH:'Records',recStreak:'Longest win streak',recLose:'Longest losing streak',recPerf:'Most perfects in a night',recLong:'Longest night',recReign:'Longest title reign',recUpset:'Biggest upset',recPeak:'Highest rating',recDef:k=>k===1?'1 defence':k+' defences',recUpsetLine:(w,l,p)=>`${w} over ${l} (${p}% chance)`,recNone:'Fills in as you play.',
+  recordsH:'Records',recStreak:'Longest win streak',recLose:'Longest losing streak',recPerf:'Most perfects in a night',recSweep:'Most sweeps in a night',recLong:'Longest night',recReign:'Longest title reign',recUpset:'Biggest upset',recPeak:'Highest rating',recDef:k=>k===1?'1 defence':k+' defences',recUpsetLine:(w,l,p)=>`${w} over ${l} (${p}% chance)`,recNone:'Fills in as you play.',
   flH:'Films',flTrailer:'Trailer',flRecap:'Recap film',flNew:'New',flAll:'Show all films',flLoad:(a,b)=>`Loading: ${a} of ${b} MB`,flFail:'The film did not load. Check the connection and try again.',flAgain:'Try again',flWatch:'Watch',flSee:k=>`Watch the ${k==='recap'?'recap film':'trailer'}`,
   fFilm:(k,d)=>`<b>New film.</b> The ${k==='recap'?'recap':'trailer'} of ${d}.`,
   feedH:'News',feedEmpty:'Quiet out here. Call someone out.',showMore:'Show more',
@@ -979,7 +1038,7 @@ en:{
   gearH:'Shame gear',gearPickH:l=>`Dress ${l}`,gearBtn:l=>`Pick ${l}'s shame gear`,gearLine:(l,x,by)=>`${l} wears the ${x}. Courtesy of ${by}.`,gearWait:(c,l)=>`${c} still has to pick ${l}'s shame gear.`,fGear:(by,l,x)=>`<b>${by}</b> made ${l} wear the ${x}`,tGearSet:'Done.',tGearNotYou:c=>`Only ${c} picks this one.`,
   gear:{skirt:'pink fluffy skirt',clown:'clown nose',chicken:'chicken hat',bow:'pink bow',baby:'baby bottle',poop:'poop hat',duck:'rubber duck'},
   recapH:'Night recap',shareImg:'Share',saveImg:'Save image',tRecapFail:'Could not make the picture.',recapText:d=>`Fight night, ${d}`,
-  rcTitle:'FIGHT NIGHT',rcTop:'TOPPED THE NIGHT',rcFire:'ON FIRE',rcFireL:(p,k)=>`${p} · ${k} in a row`,rcPerf:'PERFECTIONIST',rcPerfL:(p,k)=>`${p} · ${k===1?'1 perfect':k+' perfects'}`,rcBag:'PUNCHING BAG',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'UPSET',rcUpsetL:(w,l)=>`${w} over ${l}`,rcBelt:'TITLE BELT',rcBeltNew:w=>`New champion: ${w}`,rcBeltKeep:w=>`Still with ${w}`,rcWorst:'WORST MOMENT',rcWorstPerf:(l,k)=>`${l} got perfected ${k===1?'once':k+' times'}`,rcWorstLose:(l,k)=>`${l} lost ${k} in a row`,rcClimb:'BIGGEST CLIMBER',rcClimbL:(p,k)=>`${p} · +${k} rating`,rcGrudge:'GRUDGE SETTLED',rcTaunt:'TRASH TALK',
+  rcTitle:'FIGHT NIGHT',rcTop:'TOPPED THE NIGHT',rcFire:'ON FIRE',rcFireL:(p,k)=>`${p} · ${k} in a row`,rcPerf:'PERFECTIONIST',rcPerfL:(p,k)=>`${p} · ${k===1?'1 perfect':k+' perfects'}`,rcSweep:'SWEEPER',rcSweepL:(p,k)=>`${p} · ${k===1?'1 sweep':k+' sweeps'}`,rcBag:'PUNCHING BAG',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'UPSET',rcUpsetL:(w,l)=>`${w} over ${l}`,rcBelt:'TITLE BELT',rcBeltNew:w=>`New champion: ${w}`,rcBeltKeep:w=>`Still with ${w}`,rcWorst:'WORST MOMENT',rcWorstPerf:(l,k)=>`${l} got perfected ${k===1?'once':k+' times'}`,rcWorstLose:(l,k)=>`${l} lost ${k} in a row`,rcClimb:'BIGGEST CLIMBER',rcClimbL:(p,k)=>`${p} · +${k} rating`,rcGrudge:'GRUDGE SETTLED',rcTaunt:'TRASH TALK',
   nightLogH:d=>`Night of ${d}`,lReopen:'Night reopened',tCallWithdrawn:'Callout withdrawn.',tNightOnPred:'The night already started. Predictions are locked.',
   cupTag:'All-time champion',cupH:'All-time trophy',cupNone:'Nobody yet',cupNoneNote:'Goes to the all-time leader.',cupLine:(w,p)=>`${w===1?'1 win':w+' wins'} · ${p}`,
   cupHolds:p=>`The all-time trophy stays with ${p}.`,cupTakes:(p,o)=>`${p} takes the all-time trophy from ${o}.`,cupFirst:p=>`${p} takes the all-time trophy.`,rcCup:'ALL-TIME TROPHY',rcCupL:p=>`Now with ${p}`,
@@ -1054,9 +1113,11 @@ he:{
   sayWin:(w,st,nx)=>`ניצחון ${le(w)}!`+(st>=3?` ${st} ברצף.`:'')+(nx?` ${nx}, התור שלך.`:''),sayPerf:(w,l)=>`פרפקט! ${w} על ${l}.`,sayTaunt:(f,to,x)=>`${f} ${le(to)}: ${x}`,sayContest:(p,m)=>`ערעור של ${p} על קרב ${m}. חבר המושבעים, להצביע.`,
   sayVerdict:(up,m,claim)=>up?`חבר המושבעים הכריע. קרב ${m} ${claim==='void'?'בוטל':'התהפך'}.`:'חבר המושבעים הכריע. התוצאה נשארת.',annOn:'הכרוז כאן. לוחמים, לפינות.',
   bPerf:(w,l,n)=>`${w} על ${l}${n>1?` · ${n} סיבובים`:''}`,bTaunt:(f,to)=>`<b>${f}</b> ${le(to)}`,bContest:(p,m)=>`ערעור של ${p} על קרב ${m}. חבר המושבעים, לטלפונים.`,bVerdictStamp:up=>up?'התהפך':'נשאר',bVerdict:m=>`חבר המושבעים הכריע בקרב ${m}.`,
-  bChamp:'מקום ראשון הערב',bFire:'על הגל',bBag:'שק חבטות',bGotPerf:'קורבן פרפקט',bPerfectionist:'מכונת פרפקטים',bStreakKing:'שיא רצף',bMostNights:'הכי הרבה ערבים במקום 1',
+  tg:{champ:['מקום ראשון הערב','הכי הרבה ניצחונות הערב'],fire:['על הגל','3 ניצחונות ברצף ומעלה, כרגע'],streak:['שיא רצף','רצף הניצחונות הארוך ביותר'],sweep:['שיא סוויפים','הכי הרבה סוויפים: ניצחון על כולם ברצף אחד'],perf:['מכונת פרפקטים','הכי הרבה סיבובי פרפקט'],nights:['הכי הרבה ערבים במקום 1',''],breaker:['סוף לרצף','הכי הרבה רצפים של 3 ומעלה שנקטעו'],dragon:['קוטל הדרקון',p=>`הכי הרבה ניצחונות על ${p}`],comeback:['חזרה מהמתים','הכי הרבה ניצחונות מיד אחרי 3 הפסדים ברצף ומעלה'],pundit:['נביא','הכי הרבה נקודות ניחוש'],
+    bag:['שק חבטות','אחוז הניצחונות הנמוך ביותר'],cold:['במקפיא','רצף ההפסדים הארוך ביותר, 3 הערבים האחרונים'],hurt:['קורבן פרפקט','הכי הרבה סיבובי פרפקט נגד, 3 הערבים האחרונים'],owned:['בכיס הקטן','הפיגור הגדול ביותר מול יריב אחד'],onehit:['להיט חד־פעמי','הכי הרבה הפסדים מיד אחרי ניצחון בודד, 3 הערבים האחרונים'],duck:['תרנגולת','הכי הרבה התחמקויות מאתגרים']},
+  tgTake:v=>`${v} כדי לקחת`,tgDrop:(v,up)=>`${up?'מעל ':'לרדת ל־'}${v} כדי להיפטר`,stSweep:w=>`סוויפ ${le(w)}: ניצחון על כולם ברצף.`,cSweep:'סוויפים',
   shameH:'קיר הבושה',shPerf:n=>`פרפקטים נגד: ${n}`,shLoss:n=>`הפסדים ברצף: ${n}`,shTaunt:n=>`עקיצות שהתקבלו: ${n}`,shMost:n=>`הכי הרבה הפסדים: ${n}`,
-  thT:['#','שחקן','נ׳','ה׳','% ניצחון','פרפקט','כושר'],thA:['#','שחקן','דירוג','ערבים','נ׳','ה׳','% ניצחון','פרפקט','מקום 1'],pastH:'ערבים',tonightTag:' (הערב)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p===1?'פרפקט אחד':p+' פרפקטים'}`:''} · בראש: ${top} (${n})`,
+  thT:['#','שחקן','נ׳','ה׳','%','סיבובי פרפקט','סוויפים','כושר'],thA:['#','שחקן','דירוג','נ׳','ה׳','%','סיבובי פרפקט','סוויפים','ערבים: מקום 1 / סך הכול'],pastH:'ערבים',tonightTag:' (הערב)',pastLine:(m,p,top,n)=>`${m}${p?` · ${p===1?'פרפקט אחד':p+' פרפקטים'}`:''} · בראש: ${top} (${n})`,
   h2hEmpty:'יתמלא אחרי הקרב הראשון.',formAria:'תוצאות אחרונות',mainLbl:'דמות קבועה',youBadge:'אני',
   cardThis:'זה אני',cTonight:'הערב',cAll:'כל הזמנים',cWin:'% ניצחון',cBest:'הרצף הטוב',cPd:'פרפקטים בעד',cPt:'פרפקטים נגד',cNights:'ערבים במקום 1',cTaunts:'עקיצות: נשלחו / התקבלו',
   nemesis:'האויב המושבע',noNemesis:'אין עדיין אויב מושבע.',victim:'הקורבן האהוב',tauntX:p=>`לעקוץ את ${p}`,editProfile:'עריכת פרופיל',
@@ -1077,7 +1138,7 @@ he:{
   beltH:'חגורת האליפות',beltVacant:'פנויה',beltVacantNote:'הולכת למקום הראשון בערב הראשון.',beltSince:(d,k)=>`מאז ${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,beltTag:'אלוף',beltHist:'תקופות אליפות',reignLine:(d,k)=>`${d} · ${k===1?'הגנה אחת':k+' הגנות'}`,reignNow:'עכשיו',
   nNewChamp:(w,l)=>`אלוף חדש! החגורה של ${l} עוברת אל ${w}.`,nFirstChamp:w=>`החגורה הפנויה הולכת אל ${w}.`,nDefend:(w,k)=>`החגורה נשארת אצל ${w}. ${k===1?'הגנה ראשונה':k+' הגנות'}.`,sayNewChamp:w=>`ויש אלוף חדש: ${w}!`,grudge:'קרב כבוד',
   ratingHelp:'כולם מתחילים מ-1000. ניצחון על דירוג גבוה יותר שווה יותר.',cRating:'דירוג',cPeak:'שיא הדירוג',cReigns:'תקופות אליפות',cCalls:'קרבות כבוד: נ׳ / ה׳',cPundit:'נקודות ניחוש',
-  recordsH:'שיאים',recStreak:'רצף הניצחונות הארוך',recLose:'רצף ההפסדים הארוך',recPerf:'הכי הרבה פרפקטים בערב',recLong:'הערב הארוך ביותר',recReign:'האליפות הארוכה ביותר',recUpset:'ההפתעה הגדולה',recPeak:'הדירוג הגבוה ביותר',recDef:k=>k===1?'הגנה אחת':k+' הגנות',recUpsetLine:(w,l,p)=>`${w} על ${l} (סיכוי של ${p}%)`,recNone:'יתמלא ככל שמשחקים.',
+  recordsH:'שיאים',recStreak:'רצף הניצחונות הארוך',recLose:'רצף ההפסדים הארוך',recPerf:'הכי הרבה פרפקטים בערב',recSweep:'הכי הרבה סוויפים בערב',recLong:'הערב הארוך ביותר',recReign:'האליפות הארוכה ביותר',recUpset:'ההפתעה הגדולה',recPeak:'הדירוג הגבוה ביותר',recDef:k=>k===1?'הגנה אחת':k+' הגנות',recUpsetLine:(w,l,p)=>`${w} על ${l} (סיכוי של ${p}%)`,recNone:'יתמלא ככל שמשחקים.',
   flH:'סרטים',flTrailer:'טריילר',flRecap:'סרט סיכום',flNew:'חדש',flAll:'כל הסרטים',flLoad:(a,b)=>`בטעינה: ${a} מתוך ${b} מ״ב`,flFail:'הסרט לא נטען. בדקו את החיבור ונסו שוב.',flAgain:'ניסיון נוסף',flWatch:'לצפייה',flSee:k=>k==='recap'?'לסרט הסיכום':'לטריילר',
   fFilm:(k,d)=>`<b>סרט חדש.</b> ${k==='recap'?'הסיכום':'הטריילר'} של ${d}.`,
   feedH:'מהיציע',feedEmpty:'שקט פה. אולי לאתגר מישהו?',showMore:'עוד',
@@ -1096,7 +1157,7 @@ he:{
   gearH:'אביזר הבושה',gearPickH:l=>`מלבישים את ${l}`,gearBtn:l=>`בחירת אביזר בושה ${le(l)}`,gearLine:(l,x,by)=>`${l} עם ${x}. באדיבות ${by}.`,gearWait:(c,l)=>`אביזר הבושה ${le(l)} עוד לא נבחר. הבחירה אצל ${c}.`,fGear:(by,l,x)=>`באדיבות <b>${by}</b>: ${l} עם ${x}`,tGearSet:'נבחר.',tGearNotYou:c=>`הבחירה הזו אצל ${c}.`,
   gear:{skirt:'חצאית ורודה ונפוחה',clown:'אף ליצן',chicken:'כובע תרנגולת',bow:'פפיון ורוד',baby:'בקבוק תינוק',poop:'כובע קקי',duck:'ברווז גומי'},
   recapH:'סיכום הערב',shareImg:'שיתוף',saveImg:'שמירת התמונה',tRecapFail:'לא הצלחנו ליצור את התמונה.',recapText:d=>`ערב קרבות, ${d}`,
-  rcTitle:'ערב הקרבות',rcTop:'מקום ראשון',rcFire:'על הגל',rcFireL:(p,k)=>`${p} · ${k} ברצף`,rcPerf:'מכונת פרפקטים',rcPerfL:(p,k)=>`${p} · ${k===1?'פרפקט אחד':k+' פרפקטים'}`,rcBag:'שק חבטות',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'הפתעת הערב',rcUpsetL:(w,l)=>`${w} על ${l}`,rcBelt:'חגורת האליפות',rcBeltNew:w=>`אלוף חדש: ${w}`,rcBeltKeep:w=>`נשארת אצל ${w}`,rcWorst:'רגע השפל',rcWorstPerf:(l,k)=>k===1?`פרפקט על ${l}`:`${k} פרפקטים על ${l}`,rcWorstLose:(l,k)=>`${k} הפסדים ברצף ${le(l)}`,rcClimb:'הקפיצה בדירוג',rcClimbL:(p,k)=>`${p} · ‎+${k}`,rcGrudge:'קרב הכבוד',rcTaunt:'עקיצת הערב',
+  rcTitle:'ערב הקרבות',rcTop:'מקום ראשון',rcFire:'על הגל',rcFireL:(p,k)=>`${p} · ${k} ברצף`,rcPerf:'מכונת פרפקטים',rcPerfL:(p,k)=>`${p} · ${k===1?'פרפקט אחד':k+' פרפקטים'}`,rcSweep:'סוויפים',rcSweepL:(p,k)=>`${p} · ${k===1?'סוויפ אחד':k+' סוויפים'}`,rcBag:'שק חבטות',rcBagL:(p,s)=>`${p} · ${s}`,rcUpset:'הפתעת הערב',rcUpsetL:(w,l)=>`${w} על ${l}`,rcBelt:'חגורת האליפות',rcBeltNew:w=>`אלוף חדש: ${w}`,rcBeltKeep:w=>`נשארת אצל ${w}`,rcWorst:'רגע השפל',rcWorstPerf:(l,k)=>k===1?`פרפקט על ${l}`:`${k} פרפקטים על ${l}`,rcWorstLose:(l,k)=>`${k} הפסדים ברצף ${le(l)}`,rcClimb:'הקפיצה בדירוג',rcClimbL:(p,k)=>`${p} · ‎+${k}`,rcGrudge:'קרב הכבוד',rcTaunt:'עקיצת הערב',
   nightLogH:d=>`הערב של ${d}`,lReopen:'הערב נפתח מחדש',tCallWithdrawn:'האתגר בוטל.',tNightOnPred:'הערב כבר התחיל. הניחושים נעולים.',
   cupTag:'אלוף כל הזמנים',cupH:'גביע כל הזמנים',cupNone:'עוד אין',cupNoneNote:'הולך למקום הראשון בכל הזמנים.',cupLine:(w,p)=>`${w===1?'ניצחון אחד':w+' ניצחונות'} · ${p}`,
   cupHolds:p=>`גביע כל הזמנים נשאר אצל ${p}.`,cupTakes:(p,o)=>`גביע כל הזמנים עובר אל ${p}. עד עכשיו היה אצל ${o}.`,cupFirst:p=>`גביע כל הזמנים הולך אל ${p}.`,rcCup:'גביע כל הזמנים',rcCupL:p=>`עכשיו אצל ${p}`,
@@ -1154,7 +1215,9 @@ const myPid=()=>localMe&&players[localMe]?localMe:null;
 const verified=()=>mode==='fb';
 const canEditProfile=p=>!readOnly&&!PRACTICE&&(!verified()||p.id===myPid()||!p.pinHash);
 function av(pid,cls){const p=players[pid]||{},c=okColor(p.color),ph=okPhoto(p.photo),ini=esc(String(p.name||pid||'?').trim().slice(0,1).toUpperCase());
-  return ph?`<img class="av ${cls||''}" src="${ph}" alt="" style="--c:${c}">`:`<span class="av ${cls||''}" style="--c:${c}" aria-hidden="true">${ini}</span>`;}
+  const at=`class="av ${cls||''}"${players[pid]?` data-av="${esc(pid)}"`:''} style="--c:${c}"`;return ph?`<img ${at} src="${ph}" alt="">`:`<span ${at} aria-hidden="true">${ini}</span>`;}
+// In a table: the icon and the name together are one button to the profile. Everywhere else the icon alone is enough (see the click on document).
+const whoBtn=(pid,cls)=>`<button type="button" class="wb" data-who="${esc(pid)}">${av(pid,cls||'sm')}<span>${esc(nm(pid))}</span></button>`;
 const current=()=>nights.find(n=>!n.ended)||null;
 const ms=x=>typeof x==='number'?x:(Date.parse(x)||0);
 const dayTime=x=>new Date(x).toLocaleString(loc(),{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1189,13 +1252,15 @@ function arm(k){armKey=k;armUntil=Date.now()+4000;setTimeout(()=>{if(armKey===k&
 //     ends their streak, and then the next two in line fight. A report during the break counts for nothing, so a late tap
 //     can no longer land on the next fight;
 //   - a perfect that is asked for later counts as soon as the one it was scored against says yes. Without them it takes two, as before.
+// From 5.7 (v 7) there is no break: an agreed result puts the next fight on at once, as before 5.6, and nobody has to say that they stay.
+// The winner can sit out until the next fight is reported; the next one in line then takes their corner. Everything else of v 6 stands.
 function fold(n){
   const dead={};
   for(let k=0;k<40;k++){const s=fold1(n,dead);if(s.dead<0||!s.strict)return s;dead[s.dead]=1;}
   return fold1(n,dead);
 }
 function fold1(n,dead){
-  const ev=(n&&n.events)||[],ix={},ignored=Object.assign({},dead),strict=!!(n&&n.v>=4),V=verified(),free=!strict||mode==='local',v6=!!(n&&n.v>=6);
+  const ev=(n&&n.events)||[],ix={},ignored=Object.assign({},dead),strict=!!(n&&n.v>=4),V=verified(),free=!strict||mode==='local',v6=!!(n&&n.v>=6),v7=!!(n&&n.v>=7);
   ev.forEach((e,i)=>{if(e.id&&!(e.id in ix))ix[e.id]=i;});
   const contests={},contestOf={};
   const decide=(c,i)=>{const N=c.voters.length,v=Object.values(c.votes),y=v.filter(Boolean).length,no=v.length-y;if(y*2>N){c.status='upheld';c.at=i;}else if((N-no)*2<=N){c.status='rejected';c.at=i;}};
@@ -1255,8 +1320,13 @@ function fold1(n,dead){
     else if(e.k==='win'&&e.bp&&e.bp===e.l&&needOf(i)===e.l)settle[i]={at:i,how:'self',by:e.bp};
   });
   for(const f in agreed)if(!(settle[f]&&settle[f].at<=agreed[f]))settle[f]={at:agreed[f],how:'conf',by:ev[agreed[f]].bp};
-  const s={p1:null,p2:null,queue:[],active:[],all:[],bench:[],here:{},matches:[],voided:{},ignored,re:null,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,asks,askOf,pv5,ix,started:false,strict,dead:-1,startBy:null,last:null,pend:null,brk:null,v:(n&&n.v)|0,v6,open:null,end:null,meet:{},lastUndoable:-1,lastUndoableId:null};
-  const R=p=>s.rec[p]||(s.rec[p]={w:0,l:0,cur:0,best:0,lcur:0,lbest:0,form:[],pd:0,pt:0,ts:0,tr:0});
+  const s={p1:null,p2:null,queue:[],active:[],all:[],bench:[],here:{},matches:[],voided:{},ignored,re:null,rec:{},h2h:{},matchNo:1,undoneBy,contests,contestOf,asks,askOf,pv5,ix,started:false,strict,dead:-1,startBy:null,last:null,pend:null,brk:null,v:(n&&n.v)|0,v6,v7,open:null,end:null,meet:{},lastUndoable:-1,lastUndoableId:null};
+  const R=p=>s.rec[p]||(s.rec[p]={w:0,l:0,cur:0,best:0,lcur:0,lbest:0,form:[],pd:0,pt:0,ts:0,tr:0,sw:0,sb:0,cb:0,oh:0});
+  // Counted for the tables and the tags, and no rule depends on it. sw: sweeps, everybody who is in tonight beaten in one run of wins; the
+  // next one starts from nobody, so 11 wins in a row against three others are 3 sweeps. Somebody who sits out still has to be beaten, somebody
+  // who left does not, and it takes at least two others. sb: runs of 3 wins or more ended. cb: own runs of 3 losses or more ended.
+  // oh: lost right after a single win.
+  const beat={},swept=(w,l)=>{const b=beat[w]||(beat[w]={}),o=s.active.filter(p=>p!==w&&s.here[p]);b[l]=1;beat[l]={};if(o.length>1&&o.every(p=>b[p])){s.rec[w].sw++;beat[w]={};}};
   const fill=()=>{if(!s.p1&&s.queue.length)s.p1=s.queue.shift();if(!s.p2&&s.queue.length)s.p2=s.queue.shift();};
   const enter=p=>{if(!s.all.includes(p))s.all.push(p);R(p);};
   const inPend=p=>!!s.pend&&(p===s.pend.w||p===s.pend.l);
@@ -1269,17 +1339,19 @@ function fold1(n,dead){
       if(pf)notes.push(pf>1?t('stPerfN',pf,L):pick(t('stPerf1',W,L),m));
       if(lf)notes.push(t('stPerfL',L,W,lf));
       if(rl.cur>=3)notes.push(t('stBreak',W,L,rl.cur));
+      if(rl.cur>=3)rw.sb++;if(rl.cur===1)rl.oh++;if(rw.lcur>=3)rw.cb++;
       const pk=[w,l].sort().join('|'),prev=s.meet[pk];s.meet[pk]=w;
       rw.w++;rw.cur++;rw.best=Math.max(rw.best,rw.cur);rw.lcur=0;rw.form.push(1);rw.pd+=pf;rw.pt+=lf;
       rl.l++;rl.cur=0;rl.lcur++;rl.lbest=Math.max(rl.lbest,rl.lcur);rl.form.push(0);rl.pt+=pf;rl.pd+=lf;
       const h=s.h2h[w]||(s.h2h[w]={});h[l]=(h[l]||0)+1;
+      const sw=rw.sw;swept(w,l);if(rw.sw>sw)notes.push(t('stSweep',W));
       const mil=t('stMil')[rw.cur];if(mil)notes.push(mil(W));
       if(rl.lcur>=3)notes.push(pick(t('stLoss',L,rl.lcur),m));
       if(h[l]>=3&&!((s.h2h[l]||{})[w]))notes.push(t('stDom',W,L,sc(h[l],0)));
       else if(prev===l)notes.push(t('stRev',W,L));
       s.matches.push({m,w,l,side,t:e.t,i,id:e.id,pf,lf,by:e.by||null,bp:e.bp||null,conf:!!(confirmed[i]&&confirmed[i][l]),how:st.how||'',cb:st.by||null,at:strict&&st.at!==undefined?st.at:i,flipped:!!v,notes:notes.slice(0,2),streak:rw.cur});
       s.queue.push(l);const nx=s.queue.shift();if(side===1)s.p2=nx;else s.p1=nx;
-      if(v6)s.brk={i,id:e.id,m,w,l,side,t:st.at!==undefined?ev[st.at].t:e.t};
+      if(v6&&!v7)s.brk={i,id:e.id,m,w,l,side,t:st.at!==undefined?ev[st.at].t:e.t};
       s.end=s.re=null;                             // a new result means the night is still going
   };
   const need=()=>strict&&s.matches.length?Math.max(1,Math.min(2,s.active.filter(p=>s.here[p]).length)):1;
@@ -1302,8 +1374,8 @@ function fold1(n,dead){
     // the break is over: the winner stays, and the next fight is on. Not while the result or a perfect of it is still being argued about
     else if(e.k==='go'){const L=s.brk;if(!L||e.m!==s.matchNo||!s.p1||!s.p2||[...(contestOf[L.i]||[]).map(c=>contests[c]),...(askOf[L.i]||[]).map(a=>asks[a])].some((x,k)=>(x.ci===undefined?x.ai:x.ci)<i&&(x.status==='open'||x.at>i))){ignored[i]=1;return;}s.brk=null;}
     // nobody is taken out of a fight whose result is still waiting to be agreed
-    else if(e.k==='leave'){if(!s.active.includes(e.p)||inPend(e.p)){ignored[i]=1;return;}s.active=s.active.filter(x=>x!==e.p);s.bench=s.bench.filter(x=>x!==e.p);delete s.here[e.p];out(e.p);R(e.p).cur=0;fill();if(s.brk&&s.brk.w===e.p)s.brk=null;}
-    else if(e.k==='bench'){if(!s.active.includes(e.p)||s.bench.includes(e.p)||inPend(e.p)){ignored[i]=1;return;}s.bench.push(e.p);out(e.p);if(v6)R(e.p).cur=0;fill();if(s.brk&&s.brk.w===e.p)s.brk=null;}
+    else if(e.k==='leave'){if(!s.active.includes(e.p)||inPend(e.p)){ignored[i]=1;return;}s.active=s.active.filter(x=>x!==e.p);s.bench=s.bench.filter(x=>x!==e.p);delete s.here[e.p];out(e.p);R(e.p).cur=0;beat[e.p]={};fill();if(s.brk&&s.brk.w===e.p)s.brk=null;}
+    else if(e.k==='bench'){if(!s.active.includes(e.p)||s.bench.includes(e.p)||inPend(e.p)){ignored[i]=1;return;}s.bench.push(e.p);out(e.p);if(v6){R(e.p).cur=0;beat[e.p]={};}fill();if(s.brk&&s.brk.w===e.p)s.brk=null;}
     else if(e.k==='back'){if(!s.bench.includes(e.p)){ignored[i]=1;return;}s.bench=s.bench.filter(x=>x!==e.p);if(strict&&e.bp===e.p)s.here[e.p]=1;s.queue.push(e.p);fill();}
     else if(e.k==='move'){const a=s.queue.indexOf(e.p),b=a+(e.d<0?-1:1);if(a<0||b<0||b>=s.queue.length){ignored[i]=1;return;}s.queue[a]=s.queue[b];s.queue[b]=e.p;}
     else if(e.k==='swap'){if(s.pend||s.brk||(e.p1&&(e.p1!==s.p1||e.p2!==s.p2))){ignored[i]=1;return;}const x=s.p1;s.p1=s.p2;s.p2=x;}
@@ -1324,20 +1396,24 @@ function fold1(n,dead){
 }
 const contestById=(s,id)=>Object.values(s.contests).find(c=>c.id===id)||null;
 
+const TAG_NIGHTS=3;   // the tags nobody wants look at the last nights only, so they wear off
 function allTime(F){
-  const A={},H={},past=[];let bestPd=null;
+  const A={},H={},past=[];let bestPd=null,bestSw=null,k3=0;
   for(const n of nights){
     const s=F?F.get(n.id):fold(n);
-    for(const p in s.rec){const r=s.rec[p],a=A[p]||(A[p]={id:p,nights:0,w:0,l:0,top:0,best:0,lbest:0,pd:0,pt:0,ts:0,tr:0});
+    for(const p in s.rec){const r=s.rec[p],a=A[p]||(A[p]={id:p,nights:0,w:0,l:0,top:0,best:0,lbest:0,pd:0,pt:0,ts:0,tr:0,sw:0,sb:0,cb:0,lb3:0,pt3:0,oh3:0});
+      if(k3<TAG_NIGHTS){a.lb3=Math.max(a.lb3,r.lbest);a.pt3+=r.pt;a.oh3+=r.oh;}
+      a.sw+=r.sw;a.sb+=r.sb;a.cb+=r.cb;
       if(r.w+r.l)a.nights++;a.w+=r.w;a.l+=r.l;a.best=Math.max(a.best,r.best);a.lbest=Math.max(a.lbest,r.lbest);a.pd+=r.pd;a.pt+=r.pt;a.ts+=r.ts;a.tr+=r.tr;
-      if(r.pd>0&&(!bestPd||r.pd>bestPd.k))bestPd={p,k:r.pd,n};}
+      if(r.pd>0&&(!bestPd||r.pd>bestPd.k))bestPd={p,k:r.pd,n};if(r.sw>0&&(!bestSw||r.sw>bestSw.k))bestSw={p,k:r.sw,n};}
     if(!s.matches.length)continue;
+    k3++;
     const top=Math.max(0,...s.all.map(p=>s.rec[p].w)),tops=s.all.filter(p=>top>0&&s.rec[p].w===top);
     tops.forEach(p=>A[p].top++);
     past.push({n,count:s.matches.length,tops,top,perfects:s.matches.reduce((a,m)=>a+m.pf+m.lf,0)});
     for(const w in s.h2h)for(const l in s.h2h[w]){const hw=H[w]||(H[w]={});hw[l]=(hw[l]||0)+s.h2h[w][l];}
   }
-  return{rows:Object.values(A).filter(a=>a.w+a.l>0),A,H,past,bestPd};
+  return{rows:Object.values(A).filter(a=>a.w+a.l>0),A,H,past,bestPd,bestSw};
 }
 // Everything worked out from the logs: one pass over all nights (oldest first) for ratings, the belt and the all-time trophy,
 // then the crew feed for callouts, predictions, who's in, the next date and shame gear. Nothing here is stored.
@@ -1426,19 +1502,6 @@ function defaultSetup(LG){
   const ins=Object.keys(LG.rsvp).filter(p=>LG.rsvp[p].v&&players[p]).sort((a,b)=>LG.rsvp[a].t-LG.rsvp[b].t);
   if(ins.length>=2)return ins;
   return (LG.lastNight?LG.lastNight.s.all:plist().map(p=>p.id)).filter(id=>players[id]&&!(LG.rsvp[id]&&!LG.rsvp[id].v));
-}
-function badges(s,AT){
-  const B={},add=(p,k)=>{(B[p]||(B[p]=[])).push(t(k));};
-  if(s&&s.matches.length){const ids=s.all,mx=k=>Math.max(0,...ids.map(p=>s.rec[p][k]));
-    const tw=mx('w');if(tw>0)ids.filter(p=>s.rec[p].w===tw).forEach(p=>add(p,'bChamp'));
-    ids.filter(p=>s.rec[p].cur>=3).forEach(p=>add(p,'bFire'));
-    const tl=mx('l');if(tl>=3)ids.filter(p=>s.rec[p].l===tl).forEach(p=>add(p,'bBag'));
-    ids.filter(p=>s.rec[p].pt>0).forEach(p=>add(p,'bGotPerf'));}
-  const rows=AT.rows,mxa=k=>Math.max(0,...rows.map(r=>r[k]));
-  const pd=mxa('pd');if(pd>0)rows.filter(r=>r.pd===pd).forEach(r=>add(r.id,'bPerfectionist'));
-  const bs=mxa('best');if(bs>=3)rows.filter(r=>r.best===bs).forEach(r=>add(r.id,'bStreakKing'));
-  const tp=mxa('top');if(tp>0&&AT.past.length>1)rows.filter(r=>r.top===tp).forEach(r=>add(r.id,'bMostNights'));
-  return B;
 }
 
 // ---- storage: Firebase (shared, works offline, syncs later) or this device only ----
@@ -1599,7 +1662,7 @@ function canUndo(s,n){
   const i=s.lastUndoable;if(i<0||readOnly)return false;
   const e=n.events[i];if(e.k!=='win')return true;
   if(!verified())return true;
-  if(e.by!==DEV||(s.v6&&!s.pend&&!s.brk))return false;         // the next fight has begun: from here on it is for the jury
+  if(e.by!==DEV||(s.v6&&!s.pend&&!s.brk))return false;         // both have agreed and the next fight has begun: from here on it is for the jury
   return !!(s.pend&&s.pend.i===i)||Date.now()-e.t<UNDO_MS;      // a result nobody agreed to yet can be taken back any time
 }
 function undo(targetId){
@@ -1615,6 +1678,54 @@ const perfOpen=n=>!!n&&(n.ended?!current()&&nights[0]===n:n===current());
 // Perfect rounds are stars under the two fighters, in the corner they stood in. A match goes to the first with two rounds, so the
 // winner can have two of them and the one who lost the match one. lo: the one who lost the match.
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>',starsOf=k=>k>0?`<span class="st-on" role="img" aria-label="${esc(t('perfect'))}${k>1?' ×'+k:''}">${STAR.repeat(k)}</span>`:'';
+// ---- tags: who holds which record, the good ones and the ones nobody wants. A tap on one shows how everybody stands and what it takes ----
+// v: a fighter's number, or null when it is not for them. a: all time, r: tonight. min: less than that earns nothing. low: the lowest number has it.
+// live: only while a night is on. all: everybody from min up has it, otherwise the first place and whoever is level with it.
+const BROOM='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M9.8 9.2l5 5c-.4 4-3.6 6.6-11.3 6.6C3.5 13.2 6 9.6 9.8 9.2z" fill="var(--sun)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.4 20.4l2.8-3.6M4 16.6l3.2-2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const TAGS=[
+  {k:'champ',ic:'🥇',min:1,live:1,v:(a,r)=>r.w},
+  {k:'fire',ic:'🔥',min:3,live:1,all:1,v:(a,r)=>r.cur},
+  {k:'streak',ic:'⚡',min:3,v:a=>a.best},
+  {k:'sweep',ic:BROOM,min:1,v:a=>a.sw},
+  {k:'perf',ic:STAR,min:1,v:a=>a.pd},
+  {k:'nights',ic:'🌙',min:1,v:(a,r,D)=>D.AT.past.length>1?a.top:0},
+  {k:'breaker',ic:'🧯',min:1,v:a=>a.sb},
+  {k:'dragon',ic:'🐉',min:1,v:(a,r,D)=>{const c=D.LG.trophy.holder;return !c||a.id===c?null:(D.AT.H[a.id]||{})[c]||0;}},
+  {k:'comeback',ic:'🧟',min:1,v:a=>a.cb},
+  {k:'pundit',ic:'🔮',min:1,v:(a,r,D)=>(D.LG.pund[a.id]||{pts:0}).pts},
+  {k:'bag',ic:'🥊',bad:1,low:1,min:0,f:v=>Math.round(v)+'%',v:a=>a.w+a.l>=10?100*a.w/(a.w+a.l):null},
+  {k:'cold',ic:'🧊',bad:1,min:3,v:a=>a.lb3},
+  {k:'hurt',ic:'😵',bad:1,min:1,v:a=>a.pt3},
+  {k:'owned',ic:'🔗',bad:1,min:3,v:(a,r,D)=>{const H=D.AT.H,w=(x,y)=>(H[x]||{})[y]||0;return D.AT.rows.filter(o=>o.id!==a.id&&w(a.id,o.id)+w(o.id,a.id)>=5).map(o=>({v:w(o.id,a.id)-w(a.id,o.id),o:o.id})).sort((x,y)=>y.v-x.v).filter(x=>x.v>0)[0]||0;}},
+  {k:'onehit',ic:'🎈',bad:1,min:2,v:a=>a.oh3},
+  {k:'duck',ic:'🐔',bad:1,min:1,v:(a,r,D)=>(D.LG.cs[a.id]||{duck:0}).duck}
+];
+// goal: the number that takes a good tag, or the one to get past to be rid of a bad one
+function tagList(D){
+  if(D.tags)return D.tags;
+  const n=current(),s=n?D.F.get(n.id):null,on=!!(s&&s.matches.length);
+  return D.tags=TAGS.filter(T=>!T.live||on).map(T=>{
+    const ids=T.live?s.all.filter(p=>s.rec[p].w+s.rec[p].l):D.AT.rows.map(r=>r.id);
+    const rows=ids.map(id=>{const x=T.v(D.AT.A[id],T.live?s.rec[id]:null,D);return x===null?null:typeof x==='object'?{id,v:x.v,o:x.o}:{id,v:x};}).filter(Boolean).sort((a,b)=>(T.low?a.v-b.v:b.v-a.v)||nm(a.id).localeCompare(nm(b.id)));
+    const top=rows.length?rows[0].v:0;let hold=rows.filter(r=>r.v>=T.min&&(T.all||r.v===top)).map(r=>r.id);
+    if(!T.all&&hold.length===rows.length)hold=[];                     // all level: nobody stands out
+    const next=rows.find(r=>!hold.includes(r.id)),goal=T.all?T.min:!T.bad?Math.max(top+1,T.min):T.low?(hold.length>1||!next?top:next.v):Math.max(hold.length>1||!next?top:next.v,T.min)-1;
+    return{k:T.k,T,rows,hold,goal};
+  });
+}
+const tagsOf=(pid,D)=>tagList(D).filter(x=>x.hold.includes(pid)),tagName=k=>t('tg')[k][0];
+const tagIcon=(T,cls)=>`<span class="tc ${T.bad?'bad':'good'} ${cls||''}">${T.ic}</span>`;
+function openTag(k){
+  const D=derive(),x=tagList(D).find(y=>y.k===k);if(!x)return;
+  const T=x.T,f=T.f||String,d=t('tg')[k][1],mp=myPid(),max=Math.max(1,T.bad?0:x.goal,...x.rows.map(r=>r.v));
+  $('#popin').className='popin '+(T.bad?'bad':'good');
+  $('#popin').innerHTML=`<button type="button" class="mini x" data-act="close" aria-label="${esc(t('close'))}">✕</button>
+  <div class="tp">${tagIcon(T,'xl')}<div><h3 id="popH">${esc(tagName(k))}</h3>${d?`<p>${esc(typeof d==='function'?d(nm(D.LG.trophy.holder)):d)}</p>`:''}</div></div>
+  ${x.rows.length?`<ul class="rk">${x.rows.map(r=>`<li class="${x.hold.includes(r.id)?'on':''}">${av(r.id,r.id===mp?'me':'')}<span class="vh">${esc(nm(r.id))}</span><span class="bar"><i style="width:${(100*r.v/max).toFixed(1)}%"></i></span><b>${esc(f(r.v))}</b>${r.o?av(r.o,'sm'):''}</li>`).join('')}</ul>`:''}
+  ${x.rows.length&&(!T.bad||x.hold.length)?`<p class="goal">${esc(T.bad?t('tgDrop',f(x.goal),!!T.low):t('tgTake',f(x.goal)))}</p>`:''}`;
+  $('#pop').hidden=false;$('#popin').focus({preventScroll:true});
+}
+const closeTag=()=>{$('#pop').hidden=true;};
 const CROWN='<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4L12 5l4.4 6.5 4.6-4L19 18.5H5z"/></svg>';
 function starRow(win,w,l,pf,lf,live,bare){   // bare: the title above it already says perfect
   const set=(p,k,max,lo)=>`<span role="group" aria-label="${esc(t('perfFor',nm(p)))}">${Array.from({length:max},(_,i)=>`<button type="button" class="star" data-star="${i+1}" data-lo="${lo}" aria-pressed="${i<k}"${live?'':' disabled'}>${STAR}</button>`).join('')}</span>`;
@@ -1772,10 +1883,10 @@ function react(n,fresh){
   const s=fold(n),ev=n.events,say=[],mp=myPid();let bub='',clr=false;
   const buzz=a=>{if(navigator.vibrate)try{navigator.vibrate(a);}catch(e){}};
   for(const [e,i] of fresh){
-    if(i in s.ignored)continue;
-    // a result is called out when it goes on the board: at once, or when the loser agrees to it
+    // a result is called out when it goes on the board: at once, or when the loser agrees to it. The same report from both counts as that too, though the second one is not a result of its own
     const m=s.matches.find(x=>x.at===i);
-    if(m){const nx=m===s.last?(m.side===1?s.p2:s.p1):null;say.push(t('sayWin',nm(m.w),m.streak,nx?nm(nx):''));if(m===s.last)winFx(m);if(e.k!=='win')clr=true;}
+    if(!m&&i in s.ignored)continue;
+    if(m){const nx=m===s.last?(m.side===1?s.p2:s.p1):null;say.push(t('sayWin',nm(m.w),m.streak,nx?nm(nx):''));if(m===s.last){if(!arenaOn){ko={n:n.id,i:m.i,until:Date.now()+KO_MS};clearTimeout(koT);koT=setTimeout(render,KO_MS+30);}winFx(m);}if(e.k!=='win')clr=true;}
     if(e.k==='undo')clr=true;
     if(e.k==='win'){const P=s.pend;if(!m&&P&&P.i===i){say.push(t('sayPend',nm(P.w),nm(P.l),nm(P.need)));bub=`<span class="stamp">${esc(t('pendStamp'))}</span><span>${esc(t('bPend',nm(P.w),nm(P.l),nm(P.need)))}</span>`;if(mp===P.need)buzz([90,60,90]);}}
     else if(e.k==='perf'&&e.n>0){const x=s.matches.find(y=>y.id===e.of);if(x){say.push(t('sayPerf',nm(x.w),nm(x.l)));bub=`<span class="stamp big">${esc(t('perfect'))}</span><span>${t('bPerf',esc(nm(x.w)),esc(nm(x.l)),e.n)}</span>`;}}
@@ -1851,8 +1962,8 @@ const fire=n=>`<span role="img" aria-label="${esc(t('streak',n))}">🔥${n}</spa
 function paintQueue(list,label,live,LG,s){
   $('#lineLbl').textContent=label;
   const away=p=>!!(s&&s.strict&&!s.here[p]),mp=myPid(),rec=p=>{const r=s&&s.rec[p];return r&&(r.w+r.l)?`<b>${esc(sc(r.w,r.l))}</b>`:'';};
-  $('#queue').innerHTML=(list.length?list.map((p,i)=>`<li class="${away(p)?'q':''}${p===mp?' me':''}">${av(p,'sm')}${esc(nm(p))}${away(p)?`<b>${esc(t('qNotIn'))}</b>`:rec(p)}</li>`).join(''):`<li class="none">${esc(live?t('nobodyWaiting'):t('nobodyElse'))}</li>`)
-    +(s?s.bench.map(p=>`<li class="off${p===mp?' me':''}" aria-label="${esc(nm(p)+': '+t('stOut'))}">${av(p,'sm')}${esc(nm(p))}<b aria-hidden="true">💤</b></li>`).join(''):'');
+  $('#queue').innerHTML=(list.length?list.map((p,i)=>`<li data-who="${esc(p)}" class="${away(p)?'q':''}${p===mp?' me':''}">${av(p,'sm')}${esc(nm(p))}${away(p)?`<b>${esc(t('qNotIn'))}</b>`:rec(p)}</li>`).join(''):`<li class="none">${esc(live?t('nobodyWaiting'):t('nobodyElse'))}</li>`)
+    +(s?s.bench.map(p=>`<li data-who="${esc(p)}" class="off${p===mp?' me':''}" aria-label="${esc(nm(p)+': '+t('stOut'))}">${av(p,'sm')}${esc(nm(p))}<b aria-hidden="true">💤</b></li>`).join(''):'');
 }
 function renderHeader(){
   const ready=nLoaded&&pLoaded,chip=$('#meChip'),mp=ready?myPid():null;
@@ -1865,7 +1976,7 @@ function renderHeader(){
 }
 function renderTags(n,s,LG){
   let h='';
-  if(n&&s.p1&&s.p2&&stageOf(s)==='fight'){const g=grudgeOf(s.p1,s.p2,LG);if(g)h=`<span class="stamp dark">${esc(t('grudge'))}${g.stake?' · '+esc(g.stake):''}</span>`;}
+  if(n&&s.p1&&s.p2&&stageNow(n,s)==='fight'){const g=grudgeOf(s.p1,s.p2,LG);if(g)h=`<span class="stamp dark">${esc(t('grudge'))}${g.stake?' · '+esc(g.stake):''}</span>`;}
   $('#ctags').innerHTML=h;
 }
 function renderInstall(){
@@ -1882,24 +1993,32 @@ function renderMine(n){
 //   fight  who won? Tap the winner; a popup on this phone only asks about perfect rounds, and sends it
 //   pend   the result waits for the other one of the two to agree to it
 //   vote   it is contested, and the others vote
-//   brk    it is settled. The two of it stay on the card until the winner stays on (or sits out), and only then the next ones come up
+//   ko     it is settled: for a moment the card shows the two of it, K.O. and who won. Then the next ones come up by themselves
+//   brk    the same on a night of 5.6, until the winner stays on (or sits out)
 // and besides them roll (somebody still has to check in) and wait (a corner is empty).
-// draft: the report this phone is putting together. fix: the stars it is changing on the result that was just settled.
-let draft=null,fix=null,zoneKey='',zoneUntil=0,zoneMine=false,zoneT=0;
+// draft: the report this phone is putting together. fix: the stars it is changing on the report it has to answer (5.6: on the settled result).
+const KO_MS=3200;   // as long as the knockout plays (HOLD in fighter3d.js)
+let draft=null,fix=null,ko=null,koT=0,zoneKey='',zoneUntil=0,zoneMine=false,zoneT=0;
 const notIn=(s,p)=>s.strict&&!s.here[p];
 function stageOf(s){
   if(s.v>NIGHT_V)return 'old';
   const mp=myPid(),V=verified(),roll=s.active.filter(p=>notIn(s,p)&&!s.bench.includes(p));
   return s.open?'vote':s.pend?'pend':V&&roll.includes(mp)?'roll':s.brk?'brk':(!V&&!readOnly&&roll.length)||[s.p1,s.p2].some(p=>p&&notIn(s,p))?'roll':s.p1&&s.p2?'fight':'wait';
 }
+const koOn=(n,s)=>!!ko&&ko.n===n.id&&!!s.last&&s.last.i===ko.i&&Date.now()<ko.until&&!s.pend&&!s.open&&!s.brk&&(s.p1===s.last.w||s.p2===s.last.w);
+const stageNow=(n,s)=>koOn(n,s)?'ko':stageOf(s);
+// The winner of the last fight, for as long as they can still sit out: until the next one is reported.
+const canRest=s=>s.v7&&s.last&&!s.pend&&!s.open&&(s.p1===s.last.w||s.p2===s.last.w)?s.last.w:null;
+// A perfect this fighter is asked about, while they are not in the fight that is on: it takes the middle of the screen. Otherwise it stands under the line-up.
+const askNow=(n,s)=>{const mp=myPid(),st=stageNow(n,s);if(!s.v7||!verified()||readOnly||!mp||!['ko','fight','wait'].includes(st)||(st==='fight'&&(mp===s.p1||mp===s.p2)))return null;return openAsks(s).find(a=>a.hurt===mp&&!(mp in a.votes))||null;};
 const draftOf=(n,s)=>draft&&draft.n===n.id&&draft.m===s.matchNo&&draft.p1===s.p1&&draft.p2===s.p2&&stageOf(s)==='fight'?draft:null;
 // The two on the card, left and right, and which of them won: 0 while nobody has said.
 function ringOf(n,s){
   const L=s.last;
-  if(L&&!s.pend&&(s.open||s.brk))return{a:L.side===1?L.w:L.l,b:L.side===1?L.l:L.w,win:L.side,m:L.m,done:!s.open};
+  if(L&&!s.pend&&(s.open||s.brk||koOn(n,s)))return{a:L.side===1?L.w:L.l,b:L.side===1?L.l:L.w,win:L.side,m:L.m,done:!s.open};
   return{a:s.p1,b:s.p2,win:s.pend?s.pend.side:0,m:s.matchNo,done:false};
 }
-const nextUp=s=>s.brk?(s.p1===s.brk.w?s.p2:s.p1):null;
+const nextUp=(s,n)=>{const w=s.brk?s.brk.w:n&&koOn(n,s)?s.last.w:null;return w?(s.p1===w?s.p2:s.p1):null;};
 // A tap on the winner opens a popup: was there a perfect round, and how many? Nothing is sent before its button is tapped, and when the
 // fight is settled from another phone meanwhile, it closes by itself.
 function pickWinner(side){
@@ -1917,7 +2036,15 @@ const pairHtml=(side,w,l)=>{const f=(p,win)=>`<div class="${win?'won':''}">${win
 // Two phones may report the same fight at once. The stars of the report that came second are not lost: they are offered on the settled result.
 function tidyDrafts(n,s){
   if(!n){draft=fix=null;return;}
-  const L=s.last;
+  const L=s.last,P=s.pend;
+  // The stars can be changed on the report itself, by the one who has to answer it. The ones this phone was just putting on its own report of the
+  // same fight are there already. What the answer cannot say by itself (a star more) is asked for as soon as the result is on the board.
+  if(s.v7){
+    if(P&&draft&&draft.n===n.id&&draft.m===P.m&&draft.side===P.side&&P.need===myPid()&&!(fix&&fix.of===P.id)&&(draft.pf>P.pf||draft.lf>P.lf))fix={of:P.id,pf:Math.max(draft.pf,P.pf),lf:Math.max(draft.lf,P.lf)};
+    if(draft&&(P||draft.n!==n.id||draft.m!==s.matchNo))draft=null;
+    if(fix&&!(P&&P.id===fix.of)){const f=fix,m=s.matches.find(x=>x.id===f.of);fix=null;if(f.go&&m&&(f.pf!==m.pf||f.lf!==m.lf))setTimeout(()=>askStars(n.id,f.of,f.pf,f.lf));}
+    return;
+  }
   if(draft&&s.brk&&draft.n===n.id&&draft.m===L.m){
     if(draft.side===L.side&&L.bp!==myPid()&&(draft.pf>L.pf||draft.lf>L.lf)&&!(s.askOf[L.i]||[]).length)fix={of:L.id,pf:Math.max(draft.pf,L.pf),lf:Math.max(draft.lf,L.lf)};
     draft=null;
@@ -1931,7 +2058,7 @@ function renderCall(n,s,LG){
   const el=$('#call'),box=$('#callIn'),mp=myPid(),V=verified(),ro=readOnly,N=x=>esc(nm(x));
   clearTimeout(witT);callK='';
   if(!n||!plist().length){el.hidden=true;fill(box,'');zoneKey='';return;}
-  const st=stageOf(s),r=ringOf(n,s),P=s.pend,B=s.brk,col=k=>k===1?'blue':'red',inNow=!!mp&&s.active.includes(mp)&&!notIn(s,mp);
+  const ask0=askNow(n,s),st=ask0?'ask':stageNow(n,s),r=ringOf(n,s),P=s.pend,B=s.brk,col=k=>k===1?'blue':'red',inNow=!!mp&&s.active.includes(mp)&&!notIn(s,mp);
   const big=(cls,act,label,extra)=>`<button type="button" class="big ${cls}" data-act="${act}"${extra||''}>${label}</button>`;
   const mini=(act,label,hot,extra)=>`<button type="button" class="mini${hot?' hot':''}" data-act="${act}"${extra||''}>${esc(label)}</button>`;
   const two=(side,x,y)=>`<div class="btns lr">${side===1?x+y:y+x}</div>`;                                    // x in the corner of `side`, y in the other
@@ -1949,7 +2076,7 @@ function renderCall(n,s,LG){
     if(!ro&&(!V||(c.p&&c.p===mp)))h+=`<div class="row">${mini('withdraw',t('takeBack'))}</div>`;
   }
   else if(st==='pend'){
-    const won=P.need===P.w,stars=P.pf||P.lf?starRow(P.side,P.w,P.l,P.pf,P.lf,false):'',mine=!ro&&(!V||mp===P.need);id=P.id+P.need;
+    const won=P.need===P.w,mine=!ro&&(!V||mp===P.need),F=fix&&fix.of===P.id?fix:P,live=mine&&s.v7,stars=live||P.pf||P.lf?starRow(P.side,P.w,P.l,F.pf,F.lf,live):'';id=P.id+P.need;
     if(mine){k='me';
       // "yes" stands under the winner, where a moment ago a tap said that they won
       h=q(V&&won?t('youBeatQ',N(P.l)):t('beatQ',N(P.w),V?'':N(P.l)))+stars+two(P.side,big(col(P.side),'okloss','✓ '+esc(t(!V?'yes':won?'okWin':'okLoss'))),big('line','dispute','✗ '+esc(t('no'))));
@@ -1959,6 +2086,8 @@ function renderCall(n,s,LG){
       h=stars+who(P.need,esc(t('waitFor',nm(P.need))),ro?'':(canUndo(s,n)&&s.lastUndoable===P.i?mini('undo',t('takeBack')):'')+(wit?mini('witness',t('witness',nm(P.need)),1):''));
     }
   }
+  else if(st==='ask'){k='me';id=ask0.id;h=askHtml(ask0,s,n.id,false);}
+  else if(st==='ko'){const L=s.last;h=L.pf||L.lf?starRow(r.win,L.w,L.l,L.pf,L.lf,false):'';}
   else if(st==='brk'){
     const L=s.last,nx=nextUp(s),ask=(s.askOf[L.i]||[]).map(i=>s.asks[i]).find(a=>a.status==='open'),own=!ro&&(!V||mp===B.w),cur=s.rec[B.w].cur;
     if(ask){id=ask.id;h=askHtml(ask,s,n.id,true);if(voterOf(ask,ask.hurt))k='me';}
@@ -1984,8 +2113,8 @@ function renderCall(n,s,LG){
   else h=q(esc(t('waitingPlayer')));
   h=`<div class="zone">${h}</div>`;
   if(!ro&&st!=='old'&&!(st==='roll'&&k==='me'&&V)){
-    const wt=!!mp&&(s.queue.includes(mp)||mp===nextUp(s)),wrong=V?inNow:true;
-    h+=`<div class="strip">${!mp?mini('claim',t('pickMine'),1):s.bench.includes(mp)?mini('back',t('imBack'),1):!s.active.includes(mp)?mini('join',t('joinLine'),1):wt&&(V||st!=='brk')?mini('bench',t('sitOut')):''}<span></span>
+    const wt=!!mp&&(s.queue.includes(mp)||mp===nextUp(s,n)),wrong=V?inNow:true,W=canRest(s),rest=!!W&&(!V||mp===W),cur=rest?s.rec[W].cur:0;
+    h+=`<div class="strip">${rest?`<button type="button" class="mini rest" data-act="rest" data-p="${esc(W)}">${V?'':av(W,'sm')}${esc(t('sitOut'))}${cur>1?`<s>${fire(cur)}</s>`:''}</button>`:!mp?mini('claim',t('pickMine'),1):s.bench.includes(mp)?mini('back',t('imBack'),1):!s.active.includes(mp)?mini('join',t('joinLine'),1):wt&&(V||st!=='brk')?mini('bench',t('sitOut')):''}<span></span>
       ${wrong&&((st==='brk'&&!fix)||(st==='pend'&&!(V&&(mp===P.need||mp===P.bp))&&V))?ico('dispute',t('wrongRes'),'<path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/>'):''}
       ${mp?ico('trash',t('trash'),'<path d="M3 10v4h3l8 4.5V5.5L6 10H3z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>'):''}</div>`;
   }
@@ -1996,29 +2125,28 @@ function renderCall(n,s,LG){
   }
   const key=[n.id,r.m,st,k,id].join('|');
   if(key!==zoneKey){
-    if(zoneKey){const ms=zoneMine?350:900;zoneUntil=Date.now()+ms;box.style.setProperty('--ms',ms+'ms');box.classList.remove('fresh');void box.offsetWidth;box.classList.add('fresh');clearTimeout(zoneT);zoneT=setTimeout(()=>box.classList.remove('fresh'),ms);}
+    if(zoneKey){const ms=zoneMine||zoneKey.split('|')[2]==='ko'?350:900;/* after the knockout there was nothing to tap by mistake */zoneUntil=Date.now()+ms;box.style.setProperty('--ms',ms+'ms');box.classList.remove('fresh');void box.offsetWidth;box.classList.add('fresh');clearTimeout(zoneT);zoneT=setTimeout(()=>box.classList.remove('fresh'),ms);}
     zoneKey=key;
   }
   zoneMine=false;
   el.hidden=false;el.dataset.k=callK=k;fill(box,h);
 }
 const ico=(act,label,path)=>`<button type="button" class="mini ic" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></button>`;
-// One line under the line-up. While a fight is on: the last result, and a tap opens it. In the break: what Ringside makes of the result.
+// One line under the line-up: the last result and what Ringside makes of it, and a tap opens it. (In the break of a 5.6 night: only what Ringside makes of it.)
 // A perfect somebody asks for on an earlier match stands here too, for those who can answer.
 function renderHub(n,s,LG){
-  const L=s.last,st=stageOf(s);
+  const L=s.last,st=stageOf(s),gs=L&&LG.calls.find(c=>c.status==='settled'&&c.night===n.id&&c.st===L.t),gold=gs?`<p class="say gold">${esc(t('fSettled',nm(gs.win),nm(gs.lose))+(gs.stake?' · '+gs.stake:''))}</p>`:'';
   $('#hubWrap').hidden=false;
-  const asks=openAsks(s).filter(a=>!(s.brk&&a.of===s.brk.i)&&(voterOf(a,a.hurt)||(a.p&&a.p===myPid()))).map(a=>askHtml(a,s,n.id)).join('');
+  const a0=askNow(n,s),asks=openAsks(s).filter(a=>a!==a0&&!(s.brk&&a.of===s.brk.i)&&(voterOf(a,a.hurt)||(a.p&&a.p===myPid()))).map(a=>askHtml(a,s,n.id)).join('');
   let h='';
-  if(L&&st==='brk'){const gs=LG.calls.find(c=>c.status==='settled'&&c.night===n.id&&c.st===L.t);
-    h=gs?`<p class="say gold">${esc(t('fSettled',nm(gs.win),nm(gs.lose))+(gs.stake?' · '+gs.stake:''))}</p>`:L.notes[0]?`<p class="say">${esc(L.notes[0])}</p>`:'';}
-  else if(L&&st!=='pend'&&st!=='vote')h=`<button type="button" class="lastline" data-act="match"><span class="m">${L.m}</span>${av(L.w,'sm')}<span class="lt">${t('beat','<b>'+esc(nm(L.w))+'</b>',esc(nm(L.l)))}</span>${starsOf(L.pf)}<i>›</i></button>`;
+  if(L&&st==='brk')h=gold||(L.notes[0]?`<p class="say">${esc(L.notes[0])}</p>`:'');
+  else if(L&&st!=='pend'&&st!=='vote')h=gold+`<button type="button" class="lastline" data-act="match"><span class="m">${L.m}</span>${av(L.w,'sm')}<span class="lt">${t('beat','<b>'+esc(nm(L.w))+'</b>',esc(nm(L.l)))}${L.notes[0]&&!gs?`<small>${esc(L.notes[0])}</small>`:''}</span>${starsOf(L.pf)}<i>›</i></button>`;
   fill($('#hub'),asks+h);
 }
-function renderCrew(s,B,LG){
-  const mp=myPid();
-  $('#crew').innerHTML=plist().map(p=>{const r=s&&s.rec[p.id],ph=picOf(p.id),b=(B[p.id]||[])[0],R=LG.R[p.id],g=wears(p.id,LG);
-    return `<button type="button" class="fcard" data-card="${esc(p.id)}" style="--c:${okColor(p.color)}"><span class="ph">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(String(p.name||'?').slice(0,1).toUpperCase())}</span>`}${p.id===mp?`<span class="you">${esc(t('youBadge'))}</span>`:''}${LG.belt.holder===p.id?`<span class="bl" role="img" aria-label="${esc(t('beltTag'))}">${BELT_SVG}</span>`:''}${LG.trophy.holder===p.id?`<span class="tr" role="img" aria-label="${esc(t('cupTag'))}">${CUP_SVG}</span>`:''}${g?`<span class="gr" role="img" aria-label="${esc(t('gear')[g])}">${GEAR[g]}</span>`:''}</span><span class="nm">${esc(p.name)}</span><span class="tl">${esc(p.tagline||(p.main?t('mainLbl')+': '+p.main:''))}</span>${R&&R.n?`<span class="rt">${esc(t('cRating'))} ${Math.round(R.r)} ${arrow(R.d)}</span>`:''}<span class="rc">${r&&(r.w+r.l)?esc(t('recTonight',sc(r.w,r.l))):''}${b?`<span class="badge">${esc(b)}</span>`:''}</span></button>`;}).join('')||`<p class="note">${esc(t('noPlayers'))}</p>`;
+function renderCrew(s,D){
+  const mp=myPid(),LG=D.LG;
+  $('#crew').innerHTML=plist().map(p=>{const r=s&&s.rec[p.id],ph=picOf(p.id),b=tagsOf(p.id,D),R=LG.R[p.id],g=wears(p.id,LG);
+    return `<button type="button" class="fcard" data-card="${esc(p.id)}" style="--c:${okColor(p.color)}"><span class="ph">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(String(p.name||'?').slice(0,1).toUpperCase())}</span>`}${p.id===mp?`<span class="you">${esc(t('youBadge'))}</span>`:''}${LG.belt.holder===p.id?`<span class="bl" role="img" aria-label="${esc(t('beltTag'))}">${BELT_SVG}</span>`:''}${LG.trophy.holder===p.id?`<span class="tr" role="img" aria-label="${esc(t('cupTag'))}">${CUP_SVG}</span>`:''}${g?`<span class="gr" role="img" aria-label="${esc(t('gear')[g])}">${GEAR[g]}</span>`:''}</span><span class="nm">${esc(p.name)}</span><span class="tl">${esc(p.tagline||(p.main?t('mainLbl')+': '+p.main:''))}</span>${R&&R.n?`<span class="rt">${esc(t('cRating'))} ${Math.round(R.r)} ${arrow(R.d)}</span>`:''}${r&&(r.w+r.l)?`<span class="rc">${esc(t('recTonight',sc(r.w,r.l)))}</span>`:''}${b.length?`<span class="tcs">${b.map(x=>`<span class="tc ${x.T.bad?'bad':'good'}" data-tag="${x.k}" role="img" aria-label="${esc(tagName(x.k))}">${x.T.ic}</span>`).join('')}</span>`:''}</button>`;}).join('')||`<p class="note">${esc(t('noPlayers'))}</p>`;
 }
 function formHtml(f){const last=f.slice(-10);return `<span class="form" aria-label="${esc(t('formAria'))}: ${last.map(x=>x?'W':'L').join(' ')}">${last.map(x=>`<i class="${x?'w':'l'}"></i>`).join('')}</span>`;}
 function shameHtml(rows,cs){
@@ -2028,7 +2156,7 @@ function shameHtml(rows,cs){
   r=top('tr');if(r)items.push([r.id,t('shTaunt',r.tr)]);
   r=top('l');if(r)items.push([r.id,t('shMost',r.l)]);
   if(cs){const d=Object.keys(cs).filter(p=>cs[p].duck>0).sort((a,b)=>cs[b].duck-cs[a].duck)[0];if(d)items.push([d,t('shDuck',cs[d].duck)]);}
-  return items.length?`<h2 class="mt">${esc(t('shameH'))}</h2><ul class="shame">${items.map(([p,x])=>`<li>${av(p,'sm')}<b>${esc(nm(p))}</b><span>${esc(x)}</span></li>`).join('')}</ul>`:'';
+  return items.length?`<h2 class="mt">${esc(t('shameH'))}</h2><ul class="shame">${items.map(([p,x])=>`<li>${whoBtn(p)}<span>${esc(x)}</span></li>`).join('')}</ul>`:'';
 }
 // Two prizes. The belt belongs to whoever topped the last finished night. The trophy belongs to whoever leads the all-time table.
 function renderBelt(LG,AT){
@@ -2041,6 +2169,7 @@ function recordItems(AT,LG){
   let r=top('best',2);if(r)items.push([t('recStreak'),`${nm(r.id)} · ${r.best}`]);
   r=top('lbest',2);if(r)items.push([t('recLose'),`${nm(r.id)} · ${r.lbest}`]);
   if(AT.bestPd)items.push([t('recPerf'),`${nm(AT.bestPd.p)} · ${AT.bestPd.k} · ${day(AT.bestPd.n.created)}`]);
+  if(AT.bestSw)items.push([t('recSweep'),`${nm(AT.bestSw.p)} · ${AT.bestSw.k} · ${day(AT.bestSw.n.created)}`]);
   const ln=AT.past.slice().sort((a,b)=>b.count-a.count)[0];if(ln)items.push([t('recLong'),`${t('matches',ln.count)} · ${day(ln.n.created)}`]);
   const rg=LG.belt.reigns.slice().sort((a,b)=>b.def-a.def)[0];if(rg&&rg.def>0)items.push([t('recReign'),`${nm(rg.p)} · ${t('recDef',rg.def)}`]);
   if(LG.up)items.push([t('recUpset'),t('recUpsetLine',nm(LG.up.w),nm(LG.up.l),Math.max(1,Math.round(LG.up.ex*100)))]);
@@ -2051,8 +2180,10 @@ function renderRecords(AT,LG){
   const items=recordItems(AT,LG);
   $('#records').innerHTML=`<h2 class="mt">${esc(t('recordsH'))}</h2>`+(items.length?`<ul class="recs">${items.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`:`<p class="note">${esc(t('recNone'))}</p>`);
   const pr=Object.values(LG.pund).sort((a,b)=>b.pts-a.pts||b.c-a.c||nm(a.id).localeCompare(nm(b.id)));
-  $('#pundits').innerHTML=pr.length?`<h2 class="mt">${esc(t('punditH'))}</h2><p class="note">${esc(t('punditHelp'))}</p><div class="scroll"><table class="st"><tr>${t('thP').map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${pr.map((x,i)=>`<tr${i===0&&x.pts?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(x.id,'sm')}${esc(nm(x.id))}</td><td>${x.pts}</td><td>${x.c}</td><td>${x.pf}</td></tr>`).join('')}</table></div>`:'';
+  $('#pundits').innerHTML=pr.length?`<h2 class="mt">${esc(t('punditH'))}</h2><p class="note">${esc(t('punditHelp'))}</p><div class="scroll"><table class="st"><tr>${t('thP').map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${pr.map((x,i)=>`<tr${i===0&&x.pts?' class="lead"':''}><td>${i+1}</td><td class="pl">${whoBtn(x.id)}</td><td>${x.pts}</td><td>${x.c}</td><td>${x.pf}</td></tr>`).join('')}</table></div>`:'';
 }
+// The heads of the tables. Perfect rounds and sweeps are icons, and a tap on one opens the tag for it, which says what it is.
+const thRow=(a,k,flat)=>'<tr>'+a.map((x,i)=>{const g=i===k?'perf':i===k+1?'sweep':i===k+2&&i===a.length-1&&!flat&&k===6?'nights':'',ic=g&&TAGS.find(T=>T.k===g).ic;return !g?`<th>${esc(x)}</th>`:flat?`<th class="thi"><span role="img" aria-label="${esc(x)}">${ic}</span></th>`:`<th class="thi"><button type="button" data-tag="${g}" aria-label="${esc(x)}" title="${esc(x)}">${ic}</button></th>`;}).join('')+'</tr>';
 // Finished nights, newest first.
 const pastNights=LG=>Object.values(LG.info).filter(i=>i.ended).sort((a,b)=>ms(b.n.created)-ms(a.n.created));
 function renderStats(n,s,AT,LG){
@@ -2063,7 +2194,6 @@ function renderStats(n,s,AT,LG){
   const io=view==='night'?ended.find(i=>i.id===nightSel)||ended[0]:null,has={tonight:hasT,night:ended.length>0,all:true};
   document.querySelectorAll('#period button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===view));b.hidden=!has[b.dataset.v];});
   $('#period').hidden=!hasT&&!ended.length;
-  const th=a=>'<tr>'+a.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr>';
   let rows,H,head,body;
   renderBelt(LG,AT);renderRecords(AT,LG);
   $('#nightBox').hidden=!io;if(io)renderPick(io,ended,AT);
@@ -2072,13 +2202,13 @@ function renderStats(n,s,AT,LG){
     if(io){rows=io.rows;H=io.s.h2h;}
     else{const i=LG.info[n.id],pos=i?i.rows.map(r=>r.id):[];
       rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort((a,b)=>{const x=pos.indexOf(a.id),y=pos.indexOf(b.id);return x>=0&&y>=0?x-y:rank(a,b);});H=s.h2h;}
-    $('#standTitle').textContent=t(io?'nightStand':'tonight');head=th(io?t('thT').slice(0,6):t('thT'));
+    $('#standTitle').textContent=t(io?'nightStand':'tonight');head=thRow(io?t('thT').slice(0,7):t('thT'),5);
     // an old night has the columns of its sign-off, and no belt, cup or shame gear beside the names: those are where they are today
-    body=rows.map((r,i)=>`<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(r.id,'sm')}${esc(nm(r.id))}${io?'':tags(r.id,LG)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td>${io?'':`<td>${formHtml(r.form)}</td>`}</tr>`).join('');
+    body=rows.map((r,i)=>`<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${whoBtn(r.id)}${io?'':tags(r.id,LG)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${r.sw||''}</td>${io?'':`<td>${formHtml(r.form)}</td>`}</tr>`).join('');
   }else{
     rows=AT.rows.slice().sort(rank);H=AT.H;
-    $('#standTitle').textContent=t('alltime');head=th(t('thA'));
-    body=rows.map((r,i)=>{const R=LG.R[r.id]||{r:1000,d:0};return `<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(r.id,'sm')}${esc(nm(r.id))}${tags(r.id,LG)}</td><td><b>${Math.round(R.r)}</b> ${arrow(R.d)}</td><td>${r.nights}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${r.top||''}</td></tr>`;}).join('');
+    $('#standTitle').textContent=t('alltime');head=thRow(t('thA'),6);
+    body=rows.map((r,i)=>{const R=LG.R[r.id]||{r:1000,d:0};return `<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${whoBtn(r.id)}${tags(r.id,LG)}</td><td class="rt"><b>${Math.round(R.r)}</b>${arrow(R.d)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${r.sw||''}</td><td>${r.top}/${r.nights}</td></tr>`;}).join('');
   }
   $('#stand').innerHTML=rows.length?head+body:'';
   $('#standEmpty').hidden=!!rows.length;
@@ -2091,7 +2221,7 @@ function renderStats(n,s,AT,LG){
   const cols=rows.slice(0,8);
   $('#h2h').innerHTML=cols.length<2?`<tr><td class="self" style="text-align:start">${esc(t('h2hEmpty'))}</td></tr>`:
     `<tr><th></th>${cols.map(c=>`<th title="${esc(nm(c.id))}">${av(c.id,'sm')}</th>`).join('')}</tr>`+
-    cols.map(r=>`<tr><td>${esc(nm(r.id))}</td>${cols.map(c=>{if(c.id===r.id)return '<td class="self">·</td>';const w=(H[r.id]||{})[c.id]||0,l=(H[c.id]||{})[r.id]||0;return `<td class="${w>l?'up':''}">${w+l?sc(w,l):'–'}</td>`;}).join('')}</tr>`).join('');
+    cols.map(r=>`<tr><td data-who="${esc(r.id)}">${esc(nm(r.id))}</td>${cols.map(c=>{if(c.id===r.id)return '<td class="self">·</td>';const w=(H[r.id]||{})[c.id]||0,l=(H[c.id]||{})[r.id]||0;return `<td class="${w>l?'up':''}">${w+l?sc(w,l):'–'}</td>`;}).join('')}</tr>`).join('');
 }
 // Which finished night: the one before, the one after, or any of them from the list. Two nights on one date also show their hour.
 function renderPick(io,ended,AT){
@@ -2291,7 +2421,7 @@ function renderRing(n,s,D){
     const g=LG.calls.filter(c=>c.status==='accepted').sort((a,b)=>a.at-b.at)[0],pn=LG.predsBy.next||{},myP=mp&&pn[mp],cnt=Object.keys(pn).length,mine=mp?LG.rsvp[mp]:null;
     h=`<div class="nbox"><div class="nb-h"><h2>${esc(t('nextH'))}</h2>${ro?'':`<button type="button" class="mini" data-act="setdate">${esc(ok?t('changeDate'):t('setDate'))}</button>`}</div>
       <p class="nb-when">${ok?`${esc(dayTime(nx))}<small>${esc(t('inDays',days))}</small>`:esc(t('nextNone'))}</p>
-      <div><p class="lbl2" style="margin:0 0 6px">${esc(t('whoIn'))}</p><ul class="rsvp">${plist().map(p=>{const r=LG.rsvp[p.id];return `<li class="${r?(r.v?'in':'out'):''}">${av(p.id,'sm')}${esc(p.name)}${r?`<b>${esc(r.v?t('rIn'):t('rOut'))}</b>`:''}</li>`;}).join('')}</ul></div>
+      <div><p class="lbl2" style="margin:0 0 6px">${esc(t('whoIn'))}</p><ul class="rsvp">${plist().map(p=>{const r=LG.rsvp[p.id];return `<li data-who="${esc(p.id)}" class="${r?(r.v?'in':'out'):''}">${av(p.id,'sm')}${esc(p.name)}${r?`<b>${esc(r.v?t('rIn'):t('rOut'))}</b>`:''}</li>`;}).join('')}</ul></div>
       ${ro?'':`<div class="actions"><button type="button" class="${mine&&mine.v?'primary':'ghost'}" data-act="rsvp" data-v="1" aria-pressed="${!!(mine&&mine.v)}">${esc(t('imIn'))}</button><button type="button" class="${mine&&!mine.v?'primary':'ghost'}" data-act="rsvp" data-v="0" aria-pressed="${!!(mine&&!mine.v)}">${esc(t('imOut'))}</button></div>`}
       ${g?`<p class="nb-line"><span class="stamp">${esc(t('grudge'))}</span>${esc(t('grudgeFirst',nm(g.from),nm(g.to)))}${g.stake?' '+esc(t('cStake',g.stake)):''}</p>`:''}
       ${myP?`<p class="nb-line">${esc(t('predMine',nm(myP.champ),predName(myP.perf)))}</p>`:''}${cnt?`<p class="nb-line muted">${esc(t('predCount',cnt))}</p>`:''}
@@ -2471,7 +2601,7 @@ function render(){
   renderHeader();renderInstall();
   if(gated){$('#nightLabel').textContent=t('gateH');return;}
   if(!ready){$('#nightLabel').textContent=t('connecting');return;}
-  const D=derive(),LG=D.LG,AT=D.AT,n=current(),s=n?D.F.get(n.id):null,B=badges(s,AT);
+  const D=derive(),LG=D.LG,AT=D.AT,n=current(),s=n?D.F.get(n.id):null;
   if(arenaWant&&Object.keys(FIGHTERS).length){arenaWant=false;arenaOn=true;document.body.classList.add('arena-on');$('#arena').hidden=false;}
   if(!tab){let sv=null;try{sv=sessionStorage.getItem('fnr.tab');}catch(e){}tab=['fight','crew','table','ring'].includes(sv)?sv:(n||!nights.length?'fight':'ring');if(tab==='ring')markSeen();}
   document.querySelectorAll('.tab').forEach(el=>{el.hidden=el.dataset.tab!==tab;});
@@ -2482,7 +2612,7 @@ function render(){
   $('#setup').hidden=!!n;$('#lineupBtn').hidden=!n;const card=$('#card');
   if(n){
     tidyDrafts(n,s);
-    const R=ringOf(n,s),st=stageOf(s),nx=nextUp(s),pick=st==='fight'&&!readOnly;
+    const R=ringOf(n,s),st=stageNow(n,s),nx=nextUp(s,n),pick=st==='fight'&&!readOnly;
     paintCorner($('#c1'),R.a,s,t('waitingPlayer'),'1P',LG,pick);
     paintCorner($('#c2'),R.b,s,t('waitingPlayer'),'2P',LG,pick);
     card.dataset.st=st;card.dataset.win=R.win||'';
@@ -2503,8 +2633,8 @@ function render(){
     paintQueue(ord.slice(2),t('then'),false,LG,null);
     renderSetup(ord,LG);
   }
-  renderTags(n,s,LG);renderCall(n,s,LG);paintPlay(n,s,LG);if(playOn)callPlay(n,s);paintDuels();renderMine(n);renderCrew(s,B,LG);renderStats(n,s,AT,LG);renderRing(n,s,D);
-  $('#ringDot').hidden=tab==='ring'||!hasUnread(D);$('#fightDot').hidden=tab==='fight'||callK!=='me';
+  renderTags(n,s,LG);renderCall(n,s,LG);paintPlay(n,s,LG);if(playOn)callPlay(n,s);paintDuels();renderMine(n);renderCrew(s,D);renderStats(n,s,AT,LG);renderRing(n,s,D);
+  $('#ringDot').hidden=tab==='ring'||!hasUnread(D);$('#fightDot').hidden=tab==='fight'||(callK!=='me'&&!(n&&verified()&&openAsks(s).some(a=>a.hurt===myPid()&&!(a.hurt in a.votes))));
   if(sheetCtx&&sheetCtx.type==='signoff'&&!$('#sheet').hidden)refreshSignoff();
   sync3d(n,s,LG);
   if(arenaOn){if(arDemo&&n)stopDemo(true);const dn=arDemo?arDemo.n:n;renderArena(dn,arDemo?fold(dn):s,D);}
@@ -2521,8 +2651,8 @@ function openSheet(ctx,html){
   lastType=ctx.type;
   const f=$('#panel').querySelector('input,button:not(.x)');if(f&&['pin','claim','contest'].includes(ctx.type))f.focus();
 }
-function closeSheet(){dropSheet();$('#sheet').hidden=true;sheetCtx=null;lastType='';setTimeout(maybeSignoff,300);}
-function refreshSheet(){if(!sheetCtx||$('#sheet').hidden)return;const k=sheetCtx.type;if(k==='card')openCard(sheetCtx.pid);else if(k==='invite')openInvite();else if(k==='menu')openMenu();else if(k==='lineup')openLineup();else if(k==='signoff')refreshSignoff();}
+function closeSheet(){const b=sheetCtx&&sheetCtx.type==='card'&&sheetCtx.back;dropSheet();$('#sheet').hidden=true;sheetCtx=null;lastType='';if(b)b();setTimeout(maybeSignoff,300);}
+function refreshSheet(){if(!sheetCtx||$('#sheet').hidden)return;const k=sheetCtx.type;if(k==='card')openCard(sheetCtx.pid,sheetCtx.back);else if(k==='invite')openInvite();else if(k==='menu')openMenu();else if(k==='lineup')openLineup();else if(k==='signoff')refreshSignoff();}
 function openClaim(){
   const mp=myPid();
   openSheet({type:'claim'},`<h3>${esc(t('claimH'))}</h3>
@@ -2547,18 +2677,18 @@ async function submitPin(){
   saveProfile(ctx.pid,{pinHash:h},t('tPinSaved'));
   if(ctx.kind==='set')setMe(ctx.pid);else closeSheet();
 }
-function openCard(pid){
+function openCard(pid,back){
   const p=players[pid];if(!p)return;
-  const D=derive(),LG=D.LG,AT=D.AT,n=current(),s=n?D.F.get(n.id):null,a=AT.A[pid]||{w:0,l:0,best:0,lbest:0,pd:0,pt:0,ts:0,tr:0,nights:0,top:0},r=s&&s.rec[pid],B=badges(s,AT)[pid]||[],mp=myPid();
+  const D=derive(),LG=D.LG,AT=D.AT,n=current(),s=n?D.F.get(n.id):null,a=AT.A[pid]||{w:0,l:0,best:0,lbest:0,pd:0,pt:0,ts:0,tr:0,nights:0,top:0},r=s&&s.rec[pid],B=tagsOf(pid,D),mp=myPid();
   const opps=plist().filter(o=>o.id!==pid).map(o=>({id:o.id,w:(AT.H[pid]||{})[o.id]||0,l:(AT.H[o.id]||{})[pid]||0})).filter(x=>x.w+x.l>=3);
   const ratio=x=>x.w/(x.w+x.l),nem=opps.filter(x=>x.l>x.w).sort((x,y)=>ratio(x)-ratio(y))[0],vic=opps.filter(x=>x.w>x.l).sort((x,y)=>ratio(y)-ratio(x))[0];
   const stat=(k,v)=>`<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`;
   const R=LG.R[pid]||{r:1000,peak:1000,n:0},cs=LG.cs[pid]||{w:0,l:0},pu=LG.pund[pid],reigns=LG.belt.reigns.filter(x=>x.p===pid).length,g=wears(pid,LG),hero=use3d&&has3d(pid);
-  openSheet({type:'card',pid},`${hero?`<canvas class="hero3d" id="hero" style="--c:${okColor(p.color)}"></canvas>`:''}<div class="pc-top">${hero?'':`<span class="avw">${av(pid,'lg')}${g?`<span class="gr">${GEAR[g]}</span>`:''}</span>`}<div><h3>${esc(p.name)}${tags(pid,LG)}</h3>${p.tagline?`<p>${esc(p.tagline)}</p>`:''}${p.main?`<p class="muted">${esc(t('mainLbl'))}: ${esc(p.main)}</p>`:''}${p.id===mp?`<p class="muted">${esc(t('cardThis'))}</p>`:''}</div></div>
-  ${B.length?`<div class="notes" style="gap:6px">${B.map(b=>`<span class="badge">${esc(b)}</span>`).join('')}</div>`:''}
+  openSheet({type:'card',pid,back},`${hero?`<canvas class="hero3d" id="hero" style="--c:${okColor(p.color)}"></canvas>`:''}<div class="pc-top">${hero?'':`<span class="avw">${av(pid,'lg')}${g?`<span class="gr">${GEAR[g]}</span>`:''}</span>`}<div><h3>${esc(p.name)}${tags(pid,LG)}</h3>${p.tagline?`<p>${esc(p.tagline)}</p>`:''}${p.main?`<p class="muted">${esc(t('mainLbl'))}: ${esc(p.main)}</p>`:''}${p.id===mp?`<p class="muted">${esc(t('cardThis'))}</p>`:''}</div></div>
+  ${B.length?`<div class="tgs">${B.map(x=>`<button type="button" class="tb ${x.T.bad?'bad':'good'}" data-tag="${x.k}">${tagIcon(x.T)}${esc(tagName(x.k))}</button>`).join('')}</div>`:''}
   ${g?`<p class="note" style="margin:10px 0 0">${esc(t('gearLine',nm(pid),t('gear')[g],nm(LG.gear.by||LG.gear.champ)))}</p>`:''}
-  <div class="pstats">${stat('cTonight',r&&(r.w+r.l)?sc(r.w,r.l):'–')}${stat('cAll',sc(a.w,a.l))}${stat('cWin',pct(a))}${R.n?stat('cRating',Math.round(R.r))+stat('cPeak',Math.round(R.peak)):''}${stat('cBest',a.best)}${stat('cPd',a.pd)}${stat('cPt',a.pt)}${stat('cNights',a.top)}${stat('cReigns',reigns)}${stat('cCalls',`${cs.w} / ${cs.l}`)}${pu?stat('cPundit',pu.pts):''}${stat('cTaunts',`${a.ts} / ${a.tr}`)}</div>
-  <p>${nem?`${esc(t('nemesis'))}: <b>${esc(nm(nem.id))}</b> (${sc(nem.w,nem.l)})`:esc(t('noNemesis'))}${vic?` · ${esc(t('victim'))}: <b>${esc(nm(vic.id))}</b> (${sc(vic.w,vic.l)})`:''}</p>
+  <div class="pstats">${stat('cTonight',r&&(r.w+r.l)?sc(r.w,r.l):'–')}${stat('cAll',sc(a.w,a.l))}${stat('cWin',pct(a))}${R.n?stat('cRating',Math.round(R.r))+stat('cPeak',Math.round(R.peak)):''}${stat('cBest',a.best)}${stat('cSweep',a.sw||0)}${stat('cPd',a.pd)}${stat('cPt',a.pt)}${stat('cNights',a.top)}${stat('cReigns',reigns)}${stat('cCalls',`${cs.w} / ${cs.l}`)}${pu?stat('cPundit',pu.pts):''}${stat('cTaunts',`${a.ts} / ${a.tr}`)}</div>
+  <p>${nem?`${esc(t('nemesis'))}: <b data-who="${esc(nem.id)}">${esc(nm(nem.id))}</b> (${sc(nem.w,nem.l)})`:esc(t('noNemesis'))}${vic?` · ${esc(t('victim'))}: <b data-who="${esc(vic.id)}">${esc(nm(vic.id))}</b> (${sc(vic.w,vic.l)})`:''}</p>
   ${p.pinResetAt?`<p class="note">${esc(t('pinResetNote',nm(p.pinResetBy),day(new Date(p.pinResetAt).toISOString())+' '+hhmm(p.pinResetAt)))}</p>`:''}
   <div class="actions">${!readOnly&&pid!==mp?`<button type="button" class="primary" data-act="trash" data-to="${esc(pid)}">${esc(t('tauntX',p.name))}</button><button type="button" class="ghost" data-act="callout" data-to="${esc(pid)}">${esc(t('calloutX',p.name))}</button>`:''}${canEditProfile(p)?`<button type="button" class="ghost" data-act="edit" data-p="${esc(pid)}">${esc(t('editProfile'))}</button>`:''}</div>`);
   if(hero)mountHero(pid,LG,s);
@@ -2663,7 +2793,7 @@ function signoffBody(i,LG){
   }
   return `<div class="pc-top">${av(i.champ,'md')}<div><p class="so-kick">${esc(t('soChamp'))}</p><h3>${N(i.champ)}${tags(i.champ,LG)}</h3><p>${esc(t('recTonight',sc(r0.w,r0.l)))}</p></div></div>
   ${notes.length?`<ul class="notes so-notes">${notes.map(([ic,x,gold])=>`<li${gold?' class="gold"':''}>${ic}<span>${esc(x)}</span></li>`).join('')}</ul>`:''}
-  <div class="scroll"><table class="st"><tr>${t('thT').slice(0,6).map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${i.rows.map((r,k)=>`<tr${k===0?' class="lead"':''}><td>${k+1}</td><td class="pl">${av(r.id,'sm')}${N(r.id)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td></tr>`).join('')}</table></div>
+  <div class="scroll"><table class="st">${thRow(t('thT').slice(0,7),5)}${i.rows.map((r,k)=>`<tr${k===0?' class="lead"':''}><td>${k+1}</td><td class="pl">${whoBtn(r.id)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${r.sw||''}</td></tr>`).join('')}</table></div>
   ${lr?`<p class="so-last">${esc(t('soLast',nm(lr.id),sc(lr.w,lr.l)))}</p>`:''}${gear}
   <div class="actions" style="margin-top:16px"><button type="button" class="primary" data-act="close">${esc(t('soDone'))}</button><button type="button" class="ghost" data-recap="${esc(i.id)}">${esc(t('recapBtn'))}</button><button type="button" class="ghost" data-nlog="${esc(i.id)}">${esc(t('logBtn'))}</button></div>`;
 }
@@ -2767,8 +2897,9 @@ function recapData(id){
   const rows=i.rows,N=nm,aw=[],by=k=>rows.slice().sort((a,b)=>b[k]-a[k])[0];
   if(i.ended&&i.belt1)aw.push([t('rcBelt'),i.belt1!==i.belt0?t('rcBeltNew',N(i.belt1)):t('rcBeltKeep',N(i.belt1))]);
   if(i.cup1&&i.cup1!==i.cup0)aw.push([t('rcCup'),t('rcCupL',N(i.cup1))]);
-  const fire=by('best');if(fire.best>=3)aw.push([t('rcFire'),t('rcFireL',N(fire.id),fire.best)]);
+  const fire=by('best'),sw=by('sw'),one=sw.sw>0&&fire.sw===sw.sw&&fire.best>=3;if(fire.best>=3)aw.push([t('rcFire'),t('rcFireL',N(fire.id),fire.best)+(one?t('rcSweepL','',sw.sw):'')]);
   const pf=by('pd');if(pf.pd>0)aw.push([t('rcPerf'),t('rcPerfL',N(pf.id),pf.pd)]);
+  if(sw.sw>0&&!one)aw.push([t('rcSweep'),t('rcSweepL',N(sw.id),sw.sw)]);
   LG.calls.filter(c=>c.status==='settled'&&c.night===id).forEach(c=>aw.push([t('rcGrudge'),t('rcUpsetL',N(c.win),N(c.lose))+(c.stake?' · '+c.stake:'')]));
   if(i.up)aw.push([t('rcUpset'),t('rcUpsetL',N(i.up.w),N(i.up.l))]);
   const wp=by('pt'),wl=by('lbest');
@@ -2819,7 +2950,7 @@ function lost3d(){drop3d();if(lostOften())use3d=false;render();}
 function lostHero(){
   const c=sheetCtx;if(!c||$('#sheet').hidden)return;
   if(lostOften()){const cv=$('#hero');if(cv)cv.remove();return;}
-  if(c.type==='card')openCard(c.pid);else if(c.type==='signoff')openSignoff(c.id);
+  if(c.type==='card')openCard(c.pid,c.back);else if(c.type==='signoff')openSignoff(c.id);
 }
 function heal3d(){
   if(st3d){if(st3d.lost())lost3d();else st3d.refresh();}
@@ -2987,8 +3118,8 @@ const arSize=n=>Math.min(1,39.2/(3.2+9.25*Math.max(n,1))).toFixed(3);
 const tilesHtml=(h,items)=>`<h4>${esc(h)}</h4><ul class="ar-tiles">${items.slice(0,6).map(([x,y])=>`<li><span>${esc(x)}</span><b>${esc(y)}</b></li>`).join('')}</ul>`;
 function arTableHtml(rows,title,tie,note,LG){
   const up=(p,k)=>arUp.until>Date.now()&&arUp[p+k]?' bump':'',n=rows.length;
-  return `<h4>${esc(title)}<small>${esc(note)}</small></h4><table class="ar-t" style="font-size:${arSize(n)}em"><tr><th></th><th class="who"></th>${t('thT').slice(2,6).map(x=>`<th>${esc(x)}</th>`).join('')}</tr>`
-    +rows.map((r,k)=>`<tr${k===0&&r.w?' class="ld"':''}><td class="pos">${tie[k]?'=':k+1}</td><td class="who"><div>${av(r.id)}<span>${esc(nm(r.id))}</span>${tags(r.id,LG)}</div></td><td class="num${up(r.id,'w')}">${r.w}</td><td class="num${up(r.id,'l')}">${r.l}</td><td class="sm">${pct(r)}</td><td class="sm${r.pd?'':' zero'}${up(r.id,'p')}">${r.pd||0}</td></tr>`).join('')+'</table>';
+  return `<h4>${esc(title)}<small>${esc(note)}</small></h4><table class="ar-t" style="font-size:${arSize(n)}em">${thRow(t('thT').slice(0,7).map((x,i)=>i<2?'':x),5,true)}`
+    +rows.map((r,k)=>`<tr${k===0&&r.w?' class="ld"':''}><td class="pos">${tie[k]?'=':k+1}</td><td class="who"><div>${av(r.id)}<span>${esc(nm(r.id))}</span>${tags(r.id,LG)}</div></td><td class="num${up(r.id,'w')}">${r.w}</td><td class="num${up(r.id,'l')}">${r.l}</td><td class="sm">${pct(r)}</td><td class="sm${r.pd?'':' zero'}${up(r.id,'p')}">${r.pd||0}</td><td class="sm${r.sw?'':' zero'}${up(r.id,'s')}">${r.sw||0}</td></tr>`).join('')+'</table>';
 }
 // Who beat whom, as on the phones' Table: the row's fighter against the column's. All time large, tonight under it.
 function arH2hHtml(ids,H,h,now,live){
@@ -3044,7 +3175,7 @@ function renderArena(n,s,D){
   if(!hold.rest){
     const tb=$('#arTable'),hh=$('#arH2h'),ft=$('#arFoot'),live=state!=='idle';
     // a number that just changed lights up for a moment
-    const is={};rows.forEach(r=>{is[r.id+'w']=r.w;is[r.id+'l']=r.l;is[r.id+'p']=r.pd;});
+    const is={};rows.forEach(r=>{is[r.id+'w']=r.w;is[r.id+'l']=r.l;is[r.id+'p']=r.pd;is[r.id+'s']=r.sw;});
     const key=state+(n?n.id:'');if(arWas&&arWas.key===key){const ch=Object.keys(is).filter(k=>arWas.is[k]!==is[k]);if(ch.length){arUp={until:Date.now()+2600};ch.forEach(k=>{arUp[k]=1;});}}arWas={key,is};
     // level on wins and losses (tonight's table): marked, with what parts them
     const lvl=(x,y)=>!!x&&!!y&&x.w+x.l>0&&x.w===y.w&&x.l===y.l,tie=rows.map((r,k)=>live&&(lvl(r,rows[k-1])||lvl(r,rows[k+1])));
@@ -3133,7 +3264,20 @@ addEventListener('appinstalled',()=>{installEvt=null;renderInstall();});
 addEventListener('online',()=>render());addEventListener('offline',()=>{if(mode==='fb'){syncState='offline';render();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nLoaded&&pLoaded){autoEnd();heal3d();render();maybeSignoff();}});
 $('#log').addEventListener('click',e=>{const p=e.target.closest('[data-pf]');if(p){openPerf(p.dataset.night,p.dataset.pf,false);return;}const b=e.target.closest('[data-undo]');if(b)undo(b.dataset.undo);});
-$('#crew').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)openCard(b.dataset.card);});
+$('#crew').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b&&!e.target.closest('[data-tag]'))openCard(b.dataset.card);});
+$('#pop').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-act=close]'))closeTag();});
+// A tap on a tag explains it. A tap on a round icon opens that fighter's profile, unless the icon is part of a button that does something else,
+// or stands in a sheet that would lose what was typed or chosen in it. From the other sheets the profile closes back to where it was opened.
+const BACK={signoff:c=>()=>openSignoff(c.id),nlog:c=>()=>openNightLog(c.id),reigns:()=>openReigns,lineup:()=>openLineup,perf:c=>()=>openPerf(c.night,c.of,c.back)};
+document.addEventListener('click',e=>{
+  const on=x=>e.target.closest&&e.target.closest(x),g=on('[data-tag]');
+  if(g){openTag(g.dataset.tag);return;}
+  const w=on('[data-who]')||on('.av[data-av]');if(!w||on('.arena,.playhost,.filmhost'))return;
+  const b=on('button,label,a'),pid=w.dataset.who||w.dataset.av,c=sheetCtx&&!$('#sheet').hidden?sheetCtx:null,pop=on('#pop');
+  if((b&&b!==w)||!players[pid]||(c&&!pop&&c.type!=='card'&&!BACK[c.type]))return;
+  closeTag();if(c&&c.type==='card'&&c.pid===pid)return;
+  openCard(pid,!c?null:c.type==='card'?c.back:BACK[c.type]?BACK[c.type](c):null);
+});
 $('#period').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;view=b.dataset.v;if(view==='night'&&nightSel===(current()||{}).id)nightSel=null;trendAt=0;trendWho=null;render();});
 $('#npSel').addEventListener('change',e=>{nightSel=e.target.value;render();});
 ['#npOlder','#npNewer'].forEach((q,k)=>$(q).addEventListener('click',()=>{const l=pastNights(derive().LG),i=l.findIndex(x=>x.id===nightSel)+(k?-1:1);if(l[i]){nightSel=l[i].id;render();}}));
@@ -3158,7 +3302,8 @@ function callAct(e){
   if(a==='trash'){openTrash();return;}
   if(!n)return;const s=fold(n),mp=myPid(),V=verified(),P=s.pend,L=s.last,redo=()=>{zoneMine=true;render();};
   if(b.dataset.star){
-    if(s.brk){if(!fix)fix={of:L.id,pf:L.pf,lf:L.lf};tapStar(fix,b);}
+    if(P&&s.v7){if(!fix||fix.of!==P.id)fix={of:P.id,pf:P.pf,lf:P.lf};tapStar(fix,b);}
+    else if(s.brk){if(!fix)fix={of:L.id,pf:L.pf,lf:L.lf};tapStar(fix,b);}
     redo();return;
   }
   if(a==='vote'&&s.open){const v=b.dataset.v;if(V&&v!==mp){toast(t('tOwnVote'));return;}vote(s.open.id,v,b.dataset.vote==='1');}
@@ -3166,11 +3311,13 @@ function callAct(e){
   else if(a==='won')pickWinner(+b.dataset.side);
   else if(a==='nofix'){fix=null;redo();}
   else if(a==='askfix'&&fix&&L){const f=fix;fix=null;zoneMine=true;if(!needIdentity())askStars(n.id,f.of,f.pf,f.lf);render();}
-  else if(a==='okloss'&&P){if(V&&mp!==P.need){toast(t('tOnlyLoser',nm(P.need)));return;}confirmLoss(P.id);}
+  else if(a==='okloss'&&P){if(V&&mp!==P.need){toast(t('tOnlyLoser',nm(P.need)));return;}
+    const f=s.v7&&fix&&fix.of===P.id?fix:null,k=P.need===P.l?'pf':'lf';   // k: the stars that were claimed against the one who answers. Fewer of them: agreed without them
+    if(f)f.go=1;confirmLoss(P.id,!!f&&f[k]<P[k]);}
   else if(a==='witness'&&P){if(!needIdentity())confirmLoss(P.id);}
   else if(a==='dispute')openContestSheet();
   else if(a==='stay'&&s.brk)nextFight(s.matchNo);
-  else if(a==='rest'&&s.brk)bench(s.brk.w,true);
+  else if(a==='rest'){const w=s.brk?s.brk.w:canRest(s);if(w&&(!V||w===mp))bench(w,true);}
   else if(a==='undo')undo();
   else if(a==='in'){if(V&&needIdentity())return;checkIn(V?mp:(b.dataset.p||mp));}
   else if(a==='out')leaveLine(mp);
@@ -3211,7 +3358,7 @@ $('#panel').addEventListener('submit',e=>{
   push(x=>x.active.includes(id)?t('tInAlready',nm(id)):'',{k:'join',p:id},t('tJoined',nm(id)),true);
 });
 $('#sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSheet();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){e.preventDefault();closeSheet();}if(e.key==='Enter'&&sheetCtx&&sheetCtx.type==='pin'&&e.target.id==='pinIn'){e.preventDefault();submitPin();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pop').hidden){e.preventDefault();closeTag();return;}if(e.key==='Escape'&&!$('#sheet').hidden){e.preventDefault();closeSheet();}if(e.key==='Enter'&&sheetCtx&&sheetCtx.type==='pin'&&e.target.id==='pinIn'){e.preventDefault();submitPin();}});
 $('#panel').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!sheetCtx)return;const a=b.dataset.act,ctx=sheetCtx;
   if(b.dataset.leave){leaveLine(b.dataset.leave);return;}

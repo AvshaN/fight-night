@@ -159,12 +159,53 @@ export function createStage(canvas, opt = {}) {
   }
   if (big) big.init({ R, scene, cam, slots, hemi, sun, kick, now: () => T });
 
+  // The fighter's own sheet: the picture is filled by the fighter, whatever the stance. outline: for every 5 cm of height, how far the body
+  // reaches from its axis as it stands idle (it turns, so any part can come closest to the camera).
+  let outline = null, floats = false;   // floats: a picture of the shame gear hangs over the head
+  function fitSolo(aspect) {
+    const s = slots.c; let view = 2.25, mid = .93;
+    floats = !!(s && s.gear);
+    if (!outline || !s || !s.model) return { view, mid };
+    const pts = outline.map((r, i) => r < 0 ? null : [i * .05, r]).filter(Boolean), top = pts[pts.length - 1][0] + .05;
+    pts.push([top, 0]); if (s.gear) pts.push([top + .36, .2]);      // the gear that floats over the head
+    const wide = Math.max(...pts.map(p => p[1])), tan = Math.tan(cam.fov * Math.PI / 360);
+    for (let n = 0; n < 8; n++) {
+      const d = view / 2 / tan; let hi = -9, lo = 9;
+      for (const [y, r] of pts) for (const z of [r, -r]) { const q = mid + (y - mid) * d / (d - z); if (q > hi) hi = q; if (q < lo) lo = q; }
+      mid = (hi + lo) / 2; view = Math.max((hi - lo) * 1.06, 2 * wide * .92 / aspect);   // the toe of a wide stance may leave the picture for a moment
+    }
+    return { view, mid };
+  }
+  function measure(s) {
+    const clip = s.acts.idle && s.acts.idle.getClip(), mix = clip ? new THREE.AnimationMixer(s.model) : null, p = new THREE.Vector3(), out = new Array(60).fill(-1);
+    if (mix) mix.clipAction(clip).play();
+    for (let k = 0; k < (mix ? 6 : 1); k++) {
+      if (mix) mix.setTime(clip.duration * k / 6);
+      s.g.updateMatrixWorld(true); centre(s);
+      s.model.traverse(o => {
+        const pos = o.isMesh && o.geometry.attributes.position; if (!pos) return;
+        for (let i = 0; i < pos.count; i += 5) {
+          o.getVertexPosition(i, p).applyMatrix4(o.matrixWorld); s.pose.worldToLocal(p);
+          const b = Math.max(0, Math.min(59, Math.floor(p.y / .05))), r = Math.hypot(p.x, p.z); if (r > out[b]) out[b] = r;
+        }
+      });
+    }
+    if (mix) { mix.stopAllAction(); mix.uncacheRoot(s.model); }
+    outline = out; layout();
+  }
+  // On the sheet a fighter turns around their own hips, also when the stance wanders from side to side.
+  function centre(s) {
+    if (!s.hips) return;
+    s.hips.getWorldPosition(v3); s.pose.worldToLocal(v3); s.body.position.x -= v3.x; s.body.position.z -= v3.z; s.g.updateMatrixWorld(true);
+  }
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     R.setSize(w, h, false); cam.aspect = w / h;
     if (big) { cam.updateProjectionMatrix(); W = big.apart * 4; }   // a fighter stands big.apart from the middle
     else {
-      const view = solo ? 2.25 : 2.35, mid = solo ? .93 : 1.0, d = view / 2 / Math.tan(cam.fov * Math.PI / 360);
+      let view = 2.35, mid = 1;
+      if (solo) ({ view, mid } = fitSolo(cam.aspect));
+      const d = view / 2 / Math.tan(cam.fov * Math.PI / 360);
       camY = mid; camZ = d;
       cam.position.set(0, mid, d); cam.lookAt(0, mid, 0); cam.updateProjectionMatrix();
       W = view * cam.aspect;
@@ -224,12 +265,12 @@ export function createStage(canvas, opt = {}) {
     const clips = gltf.animations || [], want = spec.clips || {}, my = s.ticket;
     for (const key of ['idle', 'win', 'lose', 'strike']) {
       const w = want[key];
-      if (isFile(w)) { load(w).then(x => { if (s.ticket === my && !dead && x.animations[0]) { act(s, key, x.animations[0]); if (key === 'idle' && !s.react) play(s, 'idle'); kick(); } }).catch(() => {}); continue; }
+      if (isFile(w)) { load(w).then(x => { if (s.ticket === my && !dead && x.animations[0]) { act(s, key, x.animations[0]); if (key === 'idle' && !s.react) play(s, 'idle'); if (key === 'idle' && solo) measure(s); kick(); } }).catch(() => {}); continue; }
       const clip = (w && clips.find(a => a.name === w)) || clips.find(a => CLIP[key].test(a.name)) || (key === 'idle' && clips.length === 1 && !isFile(want.idle) ? clips[0] : null);
       if (clip) act(s, key, clip);
     }
     play(s, 'idle', 0);
-    s.born = clock; decorate(s); kick(30);
+    s.born = clock; decorate(s); if (solo) measure(s); kick(30);
     if (big && big.mount) big.mount(s, gltf);   // the arena: the fighting game moves them from here on (driven)
   }
   // The body's outline around the hips, taken once while it stands at rest: what a belt or a skirt has to go
@@ -310,6 +351,7 @@ export function createStage(canvas, opt = {}) {
       load(CUP.glb).then(g => { if (dead || s.cup !== o) return; o.clear(); o.add(lit(g.scene.clone(true))); kick(); }).catch(() => {});
     }
     if (!sp.cup && s.cup) { scene.remove(s.cup); s.cup = null; }
+    if (solo && outline && floats !== !!s.gear) layout();
     kick();
   }
 
@@ -365,7 +407,7 @@ export function createStage(canvas, opt = {}) {
     if (s.cup) {
       // on the floor, on the side of the fighter that faces the middle of the picture; under the round photo when there is no model
       const side = s.name === 'l' ? 1 : s.name === 'r' ? -1 : 0, o = s.cup;
-      if (solo) { o.position.set(Math.min(.7, W / 2 - .26), 0, .15); o.rotation.y = -.3; o.scale.setScalar(CUP.h); }
+      if (solo) { o.position.set(Math.min(.8, W / 2 - .34), 0, -.2); o.rotation.y = -.3; o.scale.setScalar(CUP.h); }
       else if (big) { o.position.set(-side * 2.2, 0, -1.7); o.rotation.y = side * .45; o.scale.setScalar(CUP.h); }   // at the back of the ring on its holder's side, clear of the fight
       else if (s.model) { o.position.set(home(s) + side * .47, 0, .34); o.rotation.y = -side * .22; o.scale.setScalar(CUP.h); }
       else { o.position.set(home(s), 0, .1); o.rotation.y = 0; o.scale.setScalar(CUP.h * .86); }
@@ -395,6 +437,7 @@ export function createStage(canvas, opt = {}) {
         else if (!play(s, 'idle')) kick();
       }
       if (s.mixer && !s.driven) s.mixer.update(dt);
+      if (solo && s.model) centre(s);
       pose(s, now);
     }
     if (solo && slots.c) { if (auto && !calm) yaw += dt * .45; if (slots.c.model) slots.c.g.rotation.y = yaw; }

@@ -27,6 +27,8 @@ relies on. `SETUP.md` has the details (Firebase, night rules, how the 3D fighter
 - Night rules only change for new nights. A night carries `v`, and older nights must replay as they were played.
 - No text where a visual cue does it as well or better (the owner's rule): position, colour, an icon or the control itself come first. Every
   icon without a label gets an `aria-label`.
+- No brown, in any shade, unless it cannot be avoided (the owner's rule). See-through yellow or orange over a dark background turns brown too: use
+  grey, green or solid yellow instead. Scenery in the stage pictures is the exception.
 - 1P (left) is blue and 2P (right) is red everywhere.
 - Every paid Meshy run needs the owner's explicit yes in chat for that run, after telling them the price. Do not retry
   a submission that was refused. Pipe Meshy JSON through `python tools/scrub-json.py` so signed URLs and tokens

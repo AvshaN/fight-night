@@ -56,8 +56,8 @@ export async function drawRecap(d) {
   const big = rtl ? 1.25 : 1;                       // the Hebrew display face runs small
   const lbl = fit(x, d.topLbl, 400, 40 * big, DISP, 620, 26), lw = x.measureText(lbl).width + 56;
   x.save(); x.translate(540, 376); x.rotate(-.045);
-  x.fillStyle = SUN; x.fillRect(-lw / 2, -34, lw, 68); x.lineWidth = 5; x.strokeStyle = '#221a00'; x.strokeRect(-lw / 2, -34, lw, 68);
-  x.fillStyle = '#221a00'; x.direction = dir; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(lbl, 0, 4);
+  x.fillStyle = SUN; x.fillRect(-lw / 2, -34, lw, 68); x.lineWidth = 5; x.strokeStyle = '#17181b'; x.strokeRect(-lw / 2, -34, lw, 68);
+  x.fillStyle = '#17181b'; x.direction = dir; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(lbl, 0, 4);
   x.restore();
   x.fillStyle = '#fff'; mid(540, 532, fit(x, d.champ.name, 400, 124, DISP, 960, 60));
   x.fillStyle = SUN; mid(540, 592, fit(x, `${d.champ.rec}  ·  ${d.sub}`, 700, 40, TEXT, 900, 26));

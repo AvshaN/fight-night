@@ -65,6 +65,16 @@ The app files:
 
 ## Current state
 
+Version 5.7 (`fnr-v22`, `APP_V='5.7'`, new nights `v:7`) is built and **not released yet**: it waits for the owner's yes. It is what the owner asked for on
+2026-12-16 after the first look at 5.6 (see `SETUP.md`, "A fight, stage by stage" and "Sweeps, tags and profiles"):
+
+- no tap between two fights: the knockout shows for three seconds and the next fight comes up by itself. **Sit out** stays on the winner's phone until that
+  fight is reported;
+- sweeps in every table;
+- a popup behind every tag, with new good ones and bad ones that can be got rid of;
+- the round icons lead to the profiles, and the 3D model fills the top of the profile;
+- no brown anywhere in the app or the arena screen. Left as they are: the stage pictures and the light in them (the fighting game's rooftop and basement).
+
 Version 5.6.1 (`fnr-v21`, `APP_V='5.6.1'`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It only adds the owner's correction of a
 perfect on a finished night (see `SETUP.md`, "The owner's correction"). The owner asked for three perfects of the second night that had gone to
 the wrong match to be put right "without waiting for their approval". The script that writes them is in the private folder.
@@ -204,6 +214,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.7 | not released | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
 | 5.6.1 | 2026-12-16 | The owner can have a perfect on a finished night corrected; the log and the news say so. |
 | 5.6 | 2026-12-16 | One report for a win and its perfects, agreed to by both fighters. Nothing moves on before a match is settled. The winner can sit out. The fighters are buttons again. Much less text. |
 | 5.5 | 2026-12-16 | The crew's films (trailers and recaps) in the app, locked. The news cards on Ringside can be read on dark phones again. |
@@ -226,6 +237,8 @@ never pushed.
 
 ## Not confirmed yet
 
+- 5.7 on real phones, and a real night through it. Checked the same way as 5.6 below: a whole night on four separate phones in both languages, a 5.6 night that is still
+  on, the practice night, every round icon, five screen sizes, the arena. The two real nights replay exactly as before, and the owner's 11 wins in a row are 3 sweeps.
 - 5.6 on real phones, and a real night through it. Checked with four separate phones in headless Chrome against a stand-in for Firebase on
   the PC (with delays of 40 to 160 ms), at 320 × 568 to 812 × 375, in English and Hebrew, light and dark: both faults of night two, both fighters reporting at once,
   votes, sitting out, coming back, ending the night, a perfect afterwards. The two real nights replay exactly as before.
@@ -334,7 +347,14 @@ Do not change these without asking the owner:
   winner's approval as well". So both fighters agree on every result. If they do not, the others vote.
 - **The popup** (2026-12-16): "what about a popup when clicking on I won/lost asking if perfect and how many".
 - **Sitting out during a streak** (2026-12-16): "I understand it will break the streak but the option should be presented and left for the
-  consideration of the winner".
+  consideration of the winner". After seeing it: "the sit out option shouldn't be an additional click, sitting out might happen once a night"; it is there
+  "as soon as his win is settled until the next i win/lost is clicked", and "the next in line is replacing him against his would be opponent".
+- **Sweeps** (2026-12-16): "the number of times a player managed to win against all other players playing that night in a row. for example, my 11 win streak is 3 full
+  swipes". In every table, by night and all time.
+- **Tags** (2026-12-16): a popup "with a very short description if needed and the score to beat", and "negative ones as well so you're encouraged to set personal
+  goals in order to get rid of them".
+- **Colour** (2026-12-16): "refrain from using any shade of brown in our projects unless necessary".
+- **Round icons** (2026-12-16) lead to the profile "wherever possible".
 - **Text** (2026-12-16, "a rule in all my projects"): "don't use text where visual ques can do it just as well or better". Before adding a
   line of text, see whether position, colour, an icon or the control itself already says it.
 - **The films** (2026-12-16): "always use video gen, never the game's 3d models", for every trailer and recap after the second night's.
