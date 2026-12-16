@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-16, version 5.6.1 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-16, version 5.7 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -65,7 +65,7 @@ The app files:
 
 ## Current state
 
-Version 5.7 (`fnr-v22`, `APP_V='5.7'`, new nights `v:7`) is built and **not released yet**: it waits for the owner's yes. It is what the owner asked for on
+Version 5.7 (`fnr-v22`, `APP_V='5.7'`, new nights `v:7`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It is what the owner asked for on
 2026-12-16 after the first look at 5.6 (see `SETUP.md`, "A fight, stage by stage" and "Sweeps, tags and profiles"):
 
 - no tap between two fights: the knockout shows for three seconds and the next fight comes up by itself. **Sit out** stays on the winner's phone until that
@@ -75,7 +75,7 @@ Version 5.7 (`fnr-v22`, `APP_V='5.7'`, new nights `v:7`) is built and **not rele
 - the round icons lead to the profiles, and the 3D model fills the top of the profile;
 - no brown anywhere in the app or the arena screen. Left as they are: the stage pictures and the light in them (the fighting game's rooftop and basement).
 
-Version 5.6.1 (`fnr-v21`, `APP_V='5.6.1'`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It only adds the owner's correction of a
+Version 5.6.1 (`fnr-v21`) was pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It only adds the owner's correction of a
 perfect on a finished night (see `SETUP.md`, "The owner's correction"). The owner asked for three perfects of the second night that had gone to
 the wrong match to be put right "without waiting for their approval". The script that writes them is in the private folder.
 
@@ -88,7 +88,7 @@ Version 5.6 (`fnr-v20`, new nights `v:6`) was pushed to `main` on 2026-12-16 aft
 - the fighters on the card are buttons again, the card takes less room, and the buttons stay in one place;
 - much less text in the whole app.
 
-Before the first night with it everybody has to open the app and tap **Refresh**: a phone on 5.5 would show a 5.6 night wrongly.
+Before the first night with it everybody has to open the app and tap **Refresh**: a phone on 5.5 would show a 5.6 or 5.7 night wrongly. A phone on 5.6 shows only the button to refresh on a 5.7 night.
 
 Version 5.5 (`fnr-v19`) was pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It brings
 (see `SETUP.md`, "The crew's films"):
@@ -214,7 +214,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
-| 5.7 | not released | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
+| 5.7 | 2026-12-16 | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
 | 5.6.1 | 2026-12-16 | The owner can have a perfect on a finished night corrected; the log and the news say so. |
 | 5.6 | 2026-12-16 | One report for a win and its perfects, agreed to by both fighters. Nothing moves on before a match is settled. The winner can sit out. The fighters are buttons again. Much less text. |
 | 5.5 | 2026-12-16 | The crew's films (trailers and recaps) in the app, locked. The news cards on Ringside can be read on dark phones again. |
