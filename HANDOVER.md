@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-16, version 5.4 live, 5.5 built and **not released yet** (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-16, version 5.5 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -65,8 +65,8 @@ The app files:
 
 ## Current state
 
-**Not released yet: version 5.5** (`fnr-v19`, `APP_V='5.5'`), on the branch `v5.5-films`. The owner has to say yes first. At the release, set
-`out` in `films/films.js` to that moment (it is the films' place in the feed). It brings (see `SETUP.md`, "The crew's films"):
+Version 5.5 (`fnr-v19`, `APP_V='5.5'`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It brings
+(see `SETUP.md`, "The crew's films"):
 
 - **Films** on Ringside: the trailer before a fight night and the recap after it, locked like the fighters, so only phones with the crew's key
   see them; a new one is also news in the feed and on the Ringside dot;
@@ -74,7 +74,7 @@ The app files:
 - a fix: the news cards of the feed (fight nights, and now films) had taken on the look of the app's big buttons since the league came,
   because both were called `big`. On a dark phone that was dark text on a dark card. They are called `hl` now.
 
-Version 5.4 (`fnr-v18`, `APP_V='5.4'`) is live: pushed to `main` on 2026-12-16 after the owner said "yes, release it".
+Version 5.4 (`fnr-v18`) was pushed to `main` on 2026-12-16 after the owner said "yes, release it".
 It changes the **Table** tab only (see `SETUP.md`, "Past nights and the graph"):
 
 - **Past nights**, beside Tonight and All time: pick any finished night and see its final table, its head to head and its wall of shame;
@@ -189,7 +189,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
-| 5.5 | not released | The crew's films (trailers and recaps) in the app, locked. The news cards on Ringside can be read on dark phones again. |
+| 5.5 | 2026-12-16 | The crew's films (trailers and recaps) in the app, locked. The news cards on Ringside can be read on dark phones again. |
 | 5.4 | 2026-12-16 | The Table tab: the final table and head to head of any past night, and a graph of wins minus losses over time. |
 | 5.3 | 2026-12-16 | The arena screen is about the numbers: large tables, head to head, and the two who fight compared. Perfects for the one who lost the match. "Yes, I lost" stands where "I lost" stood. Whoever opens a finished night again by mistake can close it alone. |
 | 5.2.1 | 2026-12-15 | The game no longer zooms in on iPhones. |
