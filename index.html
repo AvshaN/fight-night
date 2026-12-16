@@ -365,7 +365,7 @@ body.loading main,body.loading .tabbar,body.gated main,body.gated .tabbar{displa
 .feed small{display:block;color:var(--mute);font-size:13px}
 .feed q{font-weight:700}
 .feed .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--panel);font-size:17px}
-.feed li.big{background:var(--panel);border-radius:12px;padding:12px;border:0;margin:6px 0}
+.feed li.hl{background:var(--panel);border-radius:12px;padding:12px;border:0;margin:6px 0}
 .gearg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:14px 0}
 .gearg button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:12px 6px;cursor:pointer;font-weight:600;font-size:14px}
 .gearg button i{font-style:normal;font-size:34px;line-height:1.1}
@@ -590,7 +590,34 @@ body.arena-on .toast{display:none}
 .mini.pad svg{width:22px;height:22px}
 .playhost{position:fixed;inset:0;z-index:60;background:#07080b}
 .playhost p{margin:0;height:100%;display:grid;place-items:center;color:var(--sun);font:400 22px/1 var(--disp)}
-body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
+body.play-on .app,body.play-on .toast,body.play-on .bubble,body.film-on .app,body.film-on .toast,body.film-on .bubble{visibility:hidden}
+/* the crew's films: a shelf of stills, and a dark room to watch one in */
+.films{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:18px 12px;max-width:760px;list-style:none;margin:12px 0 0;padding:0}
+.film{display:block;width:100%;padding:0;border:0;background:none;text-align:start;cursor:pointer}
+.film .fp{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#14161c center/cover}
+.film .fp svg{width:44px;height:44px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.film .fp i{position:absolute;bottom:6px;inset-inline-end:6px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;font:600 13px/1.3 Barlow,Heebo,sans-serif;direction:ltr}
+.film .fp em{position:absolute;top:6px;inset-inline-start:6px;padding:2px 8px;border-radius:4px;background:var(--sun);color:#221a00;font:700 13px/1.4 Barlow,Heebo,sans-serif}
+.film b{display:block;margin-top:8px;font-size:17px;line-height:1.25}
+.film small{display:block;color:var(--mute);font-size:14px}
+.film:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:8px}
+.npfilm{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.npfilm button{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.npfilm svg{width:15px;height:15px}
+.filmhost{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr);background:#000;color:#f1f0ec;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.filmhost header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}
+.filmhost h2{margin:0;font-size:20px;line-height:1.2}
+.filmhost h2 small{display:block;color:#a2a5ac;font-size:14px;font-weight:500}
+.filmhost header button{flex:none;min-height:44px;padding:6px 18px;border:1.5px solid #4a4d55;border-radius:6px;background:transparent;color:inherit;font-weight:600;cursor:pointer}
+.filmhost .room{position:relative;min-height:0;display:grid;place-items:center}
+.filmhost video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.filmhost .wait{display:grid;justify-items:center;gap:14px;width:min(100% - 32px,420px);text-align:center}
+.filmhost .wait p{margin:0}
+.filmhost .wait .fp{width:100%;aspect-ratio:16/9;border-radius:8px;background:#14161c center/cover}
+.filmhost .wait div{width:100%;height:6px;border-radius:3px;background:#2a2c31;overflow:hidden}
+.filmhost .wait div u{display:block;width:0;height:100%;background:var(--sun)}
+.filmhost .wait button{min-height:48px;padding:8px 24px;border:0;border-radius:6px;background:#f1f0ec;color:#111214;font-weight:700;cursor:pointer}
+.filmhost :focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 </style>
 </head>
 <body class="loading">
@@ -671,7 +698,8 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
     <div class="tabs" id="period" role="group" data-ta="periodAria"><button type="button" data-v="tonight" data-t="tonight"></button><button type="button" data-v="night" data-t="pastNights"></button><button type="button" data-v="all" data-t="alltime"></button></div>
     <div id="nightBox" hidden>
       <div class="nightpick"><button type="button" id="npOlder" data-ta="npOlder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><label><select id="npSel" data-ta="npPick"></select></label><button type="button" id="npNewer" data-ta="npNewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-      <p class="note" id="npNote" style="margin-bottom:20px"></p>
+      <p class="note" id="npNote"></p>
+      <div class="npfilm" id="npFilm"></div>
     </div>
     <div class="grid">
       <div>
@@ -713,6 +741,12 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
       <h2 class="mt" data-t="logH"></h2>
       <p class="note" data-t="logHelp"></p>
       <ol class="log" id="log"></ol>
+    </div>
+    <div id="films" hidden>
+      <h2 class="mt" data-t="flH"></h2>
+      <p class="note" data-t="flHelp"></p>
+      <ul class="films" id="filmList"></ul>
+      <button type="button" class="ghost" id="filmMore" data-t="flAll" style="margin-top:16px" hidden></button>
     </div>
     <h2 class="mt" data-t="feedH"></h2>
     <p class="note" data-t="feedHelp"></p>
@@ -761,9 +795,10 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 
 <script src="config.js"></script>
 <script src="fighters/fighters.js"></script>
+<script src="films/films.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.4',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.5',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -860,6 +895,8 @@ en:{
   nNewChamp:(w,l)=>`NEW CHAMPION. ${w} takes the belt from ${l}.`,nFirstChamp:w=>`${w} wins the vacant belt.`,nDefend:(w,k)=>`Belt defended. ${k===1?'First defence':k+' defences'} for ${w}.`,sayNewChamp:w=>`And new champion: ${w}!`,grudge:'Grudge match',
   ratingHelp:'Rating: everyone starts at 1000. Beating someone rated above you moves you more.',cRating:'Rating',cPeak:'Peak rating',cReigns:'Title reigns',cCalls:'Grudges won / lost',cPundit:'Pundit points',
   recordsH:'Records',recStreak:'Longest win streak',recLose:'Longest losing streak',recPerf:'Most perfects in a night',recLong:'Longest night',recReign:'Longest title reign',recUpset:'Biggest upset',recPeak:'Highest rating',recDef:k=>k===1?'1 defence':k+' defences',recUpsetLine:(w,l,p)=>`${w} over ${l} (${p}% chance)`,recNone:'Fills in as you play.',
+  flH:'Films',flHelp:'The trailer before a fight night and the recap after it. Only the crew can open them.',flTrailer:'Trailer',flRecap:'Recap film',flNew:'New',flAll:'Show all films',flLoad:(a,b)=>`Loading: ${a} of ${b} MB`,flFail:'The film did not load. Check the connection and try again.',flAgain:'Try again',flWatch:'Watch',flSee:k=>`Watch the ${k==='recap'?'recap film':'trailer'}`,
+  fFilm:(k,d)=>`<b>New film.</b> The ${k==='recap'?'recap':'trailer'} of ${d}.`,
   feedH:'Ringside',feedHelp:'Callouts, taunts, predictions and results. Open all week.',feedEmpty:'Quiet out here. Call someone out.',showMore:'Show more',
   nextH:'Next fight night',nextNone:'No date yet',setDate:'Set the date',changeDate:'Change',inDays:n=>n<=0?'Today':n===1?'Tomorrow':`In ${n} days`,whoIn:"Who's in?",imIn:"I'm in",imOut:"Can't make it",rIn:'in',rOut:'out',
   dateH:'When is the next fight night?',dateNote:'Everyone sees it and can say if they are in.',dateLbl:'Date and time',clearDate:'Clear the date',tDateSaved:'Date saved.',tDateCleared:'Date cleared.',tBadDate:'Pick a date and time first.',
@@ -978,6 +1015,8 @@ he:{
   nNewChamp:(w,l)=>`אלוף חדש! החגורה של ${l} עוברת אל ${w}.`,nFirstChamp:w=>`החגורה הפנויה הולכת אל ${w}.`,nDefend:(w,k)=>`החגורה נשארת אצל ${w}. ${k===1?'הגנה ראשונה':k+' הגנות'}.`,sayNewChamp:w=>`ויש אלוף חדש: ${w}!`,grudge:'קרב כבוד',
   ratingHelp:'דירוג: כולם מתחילים מ-1000. ניצחון על מי שמדורג מעליך שווה יותר.',cRating:'דירוג',cPeak:'שיא הדירוג',cReigns:'תקופות אליפות',cCalls:'קרבות כבוד: נ׳ / ה׳',cPundit:'נקודות ניחוש',
   recordsH:'שיאים',recStreak:'רצף הניצחונות הארוך',recLose:'רצף ההפסדים הארוך',recPerf:'הכי הרבה פרפקטים בערב',recLong:'הערב הארוך ביותר',recReign:'האליפות הארוכה ביותר',recUpset:'ההפתעה הגדולה',recPeak:'הדירוג הגבוה ביותר',recDef:k=>k===1?'הגנה אחת':k+' הגנות',recUpsetLine:(w,l,p)=>`${w} על ${l} (סיכוי של ${p}%)`,recNone:'יתמלא ככל שמשחקים.',
+  flH:'סרטים',flHelp:'הטריילר לפני ערב הקרבות והסיכום אחריו. רק החבר׳ה יכולים לפתוח אותם.',flTrailer:'טריילר',flRecap:'סרט סיכום',flNew:'חדש',flAll:'כל הסרטים',flLoad:(a,b)=>`בטעינה: ${a} מתוך ${b} מ״ב`,flFail:'הסרט לא נטען. בדקו את החיבור ונסו שוב.',flAgain:'ניסיון נוסף',flWatch:'לצפייה',flSee:k=>k==='recap'?'לסרט הסיכום':'לטריילר',
+  fFilm:(k,d)=>`<b>סרט חדש.</b> ${k==='recap'?'הסיכום':'הטריילר'} של ${d}.`,
   feedH:'מהיציע',feedHelp:'אתגרים, עקיצות, ניחושים ותוצאות. פתוח כל השבוע.',feedEmpty:'שקט פה. אולי לאתגר מישהו?',showMore:'עוד',
   nextH:'הערב הבא',nextNone:'עוד אין תאריך',setDate:'קביעת תאריך',changeDate:'שינוי',inDays:n=>n<=0?'היום':n===1?'מחר':n===2?'בעוד יומיים':`בעוד ${n} ימים`,whoIn:'מי בא?',imIn:'אני בפנים',imOut:'לא הפעם',rIn:'בפנים',rOut:'בחוץ',
   dateH:'מתי הערב הבא?',dateNote:'כולם רואים את התאריך ומסמנים אם הם בפנים.',dateLbl:'תאריך ושעה',clearDate:'מחיקת התאריך',tDateSaved:'התאריך נשמר.',tDateCleared:'התאריך נמחק.',tBadDate:'קודם בוחרים תאריך ושעה.',
@@ -1364,7 +1403,7 @@ async function fbStore(cfg){
         F.onSnapshot(F.query(F.collection(db,'groups',G,'duels'),F.limit(20)),snap=>onDuels(snap.docs.map(d=>Object.assign({id:d.id},d.data()))),()=>{});
         // the key to the fighters: taken from the crew, or given to it by the phone that has it
         const give=()=>{lookNew=false;F.setDoc(ref('keys','look'),{k:LS.get('fnr.look')}).catch(()=>{});};
-        F.onSnapshot(ref('keys','look'),d=>{const k=d.exists()&&String(d.data().k||''),mine=LS.get('fnr.look');if(mine&&(lookNew||(!k&&!d.metadata.fromCache)))give();else if(/^[\w-]{43}$/.test(k)&&k!==mine){LS.set('fnr.look',k);use3d=LS.get('fnr.3d')!=='0';drop3d();render();}},()=>{});
+        F.onSnapshot(ref('keys','look'),d=>{const k=d.exists()&&String(d.data().k||''),mine=LS.get('fnr.look');if(mine&&(lookNew||(!k&&!d.metadata.fromCache)))give();else if(/^[\w-]{43}$/.test(k)&&k!==mine){LS.set('fnr.look',k);use3d=LS.get('fnr.3d')!=='0';DER=null;drop3d();render();}},()=>{});
       });
       if(!auth.currentUser)AU.signInAnonymously(auth).catch(()=>{});
     },
@@ -1908,6 +1947,7 @@ function renderPick(io,ended,AT){
   fill($('#npSel'),ended.map((i,j)=>`<option value="${esc(i.id)}">${esc(d[j]+(d.indexOf(d[j])!==d.lastIndexOf(d[j])?' · '+hhmm(i.n.created):''))}</option>`).join(''));
   $('#npSel').value=io.id;$('#npOlder').disabled=k===ended.length-1;$('#npNewer').disabled=k===0;
   $('#npNote').textContent=t('nightLine',t('matches',io.s.matches.length),p?p.perfects:0);
+  fill($('#npFilm'),!filmsOn()?'':FILMS.filter(f=>f.night===nightDate(io.n)).map(f=>`<button type="button" class="mini" data-film="${esc(f.id)}">${PLAY_ICON}${esc(t('flSee',f.kind))}</button>`).join(''));
 }
 // ---- the graph under the all-time table: each fighter's wins minus losses, added up night after night ----
 // Not the wins alone: those only go up, so after a few months they are four slopes. Not the rating: it is pulled back towards 1000 all the
@@ -2068,6 +2108,7 @@ function feedItems(D){
     if(c.status==='declined')it.push({t:c.at,p:c.to,h:t('fDuck',N(c.to),N(c.from))});
     if(c.status==='settled')it.push({t:c.st+1,p:c.win,h:t('fSettled','<b>'+N(c.win)+'</b>',N(c.lose))+st});
   }
+  if(filmsOn())for(const f of FILMS)it.push({t:ms(f.out),big:1,ic:'🎬',h:t('fFilm',f.kind,esc(filmDay(f))),btn:`<button type="button" class="mini" data-film="${esc(f.id)}">${esc(t('flWatch'))}</button>`});
   return D.items=it.sort((a,b)=>b.t-a.t);
 }
 function hasUnread(D){const s=+LS.get(seenKey())||0,mp=myPid();return feedItems(D).some(x=>!x.live&&x.t>s&&x.p!==mp);}
@@ -2106,8 +2147,9 @@ function renderRing(n,s,D){
   $('#calls').innerHTML=LG.calls.filter(c=>c.status==='open'||c.status==='accepted').map(c=>{
     const open=c.status==='open',canA=!ro&&open&&(!verified()||mp===c.to),canW=!ro&&open&&(!verified()||mp===c.from),id=esc(c.id);
     return `<li class="${open?'':'set'}"><div>${av(c.from,'sm')} ${t('cOpenLine',N(c.from),N(c.to))} ${av(c.to,'sm')}</div>${c.stake?`<q>${esc(t('cStake',c.stake))}</q>`:''}<span class="muted">${esc(open?t('cWait',nm(c.to)):t('cOn'))}</span>${canA||canW?`<div class="actions">${canA?`<button type="button" class="primary" data-call="${id}" data-yes="1">${esc(t('accept'))}</button><button type="button" class="ghost" data-call="${id}" data-yes="0">${esc(t('duck'))}</button>`:''}${canW?`<button type="button" class="ghost" data-call="${id}" data-yes="w">${esc(t('cWithdraw'))}</button>`:''}</div>`:''}</li>`;}).join('');
+  renderFilms();
   const items=feedItems(D);
-  $('#feed').innerHTML=items.length?items.slice(0,feedMax).map(x=>`<li class="${x.big?'big':''}">${x.p?av(x.p,''):`<span class="ic">${x.ic||'•'}</span>`}<div><span class="t">${x.h}</span>${x.live?'':`<small>${esc(day(x.t))} · ${hhmm(x.t)}</small>`}</div>${x.btn?`<span class="fb">${x.btn}</span>`:'<span></span>'}</li>`).join(''):`<li><span class="ic">•</span><div class="muted">${esc(t('feedEmpty'))}</div><span></span></li>`;
+  $('#feed').innerHTML=items.length?items.slice(0,feedMax).map(x=>`<li class="${x.big?'hl':''}">${x.p?av(x.p,''):`<span class="ic">${x.ic||'•'}</span>`}<div><span class="t">${x.h}</span>${x.live?'':`<small>${esc(day(x.t))} · ${hhmm(x.t)}</small>`}</div>${x.btn?`<span class="fb">${x.btn}</span>`:'<span></span>'}</li>`).join(''):`<li><span class="ic">•</span><div class="muted">${esc(t('feedEmpty'))}</div><span></span></li>`;
   $('#feedMore').hidden=items.length<=feedMax;
 }
 // ---- the fighting game ----
@@ -2141,7 +2183,7 @@ function onDuels(l){
   paintDuels();const o=openDuels();duelEyes.forEach(f=>f(o));
 }
 function paintDuels(){
-  const d=openDuels().find(x=>!duelNo.has(x.id)),bar=$('#duelBar'),on=!!d&&!!myPid()&&!playOn&&!arenaOn&&gameFit()&&callK!=='me';bar.hidden=!on;if(!on)return;
+  const d=openDuels().find(x=>!duelNo.has(x.id)),bar=$('#duelBar'),on=!!d&&!!myPid()&&!playOn&&!arenaOn&&!filmHost&&gameFit()&&callK!=='me';bar.hidden=!on;if(!on)return;
   bar.dataset.id=d.id;bar.querySelector('b').textContent=t('gmWants',nm(d.by));
   if(!duelSeen.has(d.id)){duelSeen.add(d.id);if(navigator.vibrate&&Date.now()-d.t<60e3)try{navigator.vibrate([90,60,90]);}catch(e){}}
 }
@@ -2155,7 +2197,7 @@ function goWide(){   // a phone: the whole screen, and sideways where it lets a 
 }
 const vpTag=document.querySelector('meta[name=viewport]'),vpWas=vpTag.content;   // no zoom while the game is open, and an earlier one is undone (an iPhone zooms in when two thumbs tap fast)
 function openPlay(join){
-  if(playOn||arenaOn||!gameFit())return;
+  if(playOn||arenaOn||filmHost||!gameFit())return;
   playOn=true;playWant=false;vpTag.content=vpWas+',maximum-scale=1,user-scalable=no';if(sheetCtx)closeSheet();goWide();
   document.body.classList.add('play-on');playHost=document.createElement('div');playHost.className='playhost';playHost.innerHTML=`<p>${esc(t('gmName'))}</p>`;document.body.appendChild(playHost);
   drop3d();
@@ -2179,6 +2221,59 @@ window.addEventListener('popstate',()=>{
   if(PLAY&&PLAY.back()){history.pushState({play:1},'');return;}
   playPushed=false;closePlay();
 });
+// ---- the crew's films (films/films.js): the trailer before a night and the recap after it ----
+// They show the crew's faces, so they are locked like the fighters, and only a phone that has the crew's key sees that there are any. A film is
+// fetched whole, opened in memory and let go of when it is closed; the service worker does not keep it either.
+const FILMS=(window.FNR_FILMS||[]).slice().sort((a,b)=>ms(b.out)-ms(a.out)),filmsOn=()=>FILMS.length>0&&!!LS.get('fnr.look');
+const PLAY_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z" fill="currentColor"/></svg>';
+const filmDay=f=>day(f.night+'T12:00:00'),filmName=f=>t(f.kind==='recap'?'flRecap':'flTrailer'),FILM_FIRST=4;
+const nightDate=n=>{const d=new Date(ms(n.created)-6*36e5);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');};   // a night that starts after midnight is still the evening before
+let filmAll=false,filmHost=null,filmPushed=false,filmStop=null;const stills={};
+const filmSeen=()=>{try{return JSON.parse(LS.get('fnr.films')||'[]');}catch(e){return[];}};
+function renderFilms(){
+  const on=filmsOn(),seen=filmSeen();$('#films').hidden=!on;if(!on)return;
+  fill($('#filmList'),FILMS.slice(0,filmAll?FILMS.length:FILM_FIRST).map(f=>`<li><button type="button" class="film" data-film="${esc(f.id)}"><span class="fp" data-still="${esc(f.id)}" style="color:#fff">${PLAY_ICON}<i>${Math.floor(f.secs/60)}:${String(f.secs%60).padStart(2,'0')}</i>${seen.includes(f.id)?'':`<em>${esc(t('flNew'))}</em>`}</span><b>${esc(filmName(f))}</b><small>${esc(filmDay(f))}</small></button></li>`).join(''));
+  $('#filmMore').hidden=filmAll||FILMS.length<=FILM_FIRST;
+  if(tab==='ring')hangStills($('#filmList'));
+}
+function hangStills(box){
+  box.querySelectorAll('[data-still]').forEach(el=>{const id=el.dataset.still;if(el.style.backgroundImage)return;
+    (stills[id]=stills[id]||import('./vault.js').then(v=>v.open('./films/'+id+'.webp','image/webp')).catch(()=>{delete stills[id];return'';})).then(u=>{if(u)el.style.backgroundImage=`url("${u}")`;});});
+}
+function openFilm(id){
+  const f=FILMS.find(x=>x.id===id);if(!f||filmHost||playOn||arenaOn)return;
+  if(sheetCtx)closeSheet();
+  const host=filmHost=document.createElement('div'),back=document.activeElement,name=filmName(f),key=e=>{if(e.key==='Escape'&&!document.fullscreenElement)closeFilm();};
+  host.className='filmhost';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label',name);
+  host.innerHTML=`<header><h2>${esc(name)}<small>${esc(filmDay(f))}</small></h2><button type="button" data-x="close">${esc(t('close'))}</button></header><div class="room"></div>`;
+  document.body.appendChild(host);document.body.classList.add('film-on');document.addEventListener('keydown',key);
+  if(!apple){history.pushState({film:1},'');filmPushed=true;}   // the phone's back button closes the film, not the app
+  const room=host.querySelector('.room'),url='./films/'+f.id+'.mp4',mb=b=>(b/1e6).toFixed(0);let ctl=null;
+  const load=()=>{
+    ctl=new AbortController();const mine=ctl;
+    room.innerHTML=`<div class="wait"><span class="fp" data-still="${esc(f.id)}"></span><div><u></u></div><p role="status">${esc(t('flLoad',0,mb(f.size)))}</p></div>`;hangStills(room);
+    const bar=room.querySelector('u'),say=room.querySelector('p');let last='';
+    import('./vault.js').then(v=>v.open(url,'video/mp4',{signal:mine.signal,onBytes:n=>{bar.style.width=Math.min(100,n/f.size*100)+'%';const x=t('flLoad',mb(Math.min(n,f.size)),mb(f.size));if(x!==last){last=x;say.textContent=x;}}})).then(u=>{
+      if(host!==filmHost)return;
+      const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('controlslist','nodownload');v.src=u;
+      v.onerror=()=>fail();v.onplaying=()=>{const s=filmSeen();if(!s.includes(f.id))LS.set('fnr.films',JSON.stringify([...s,f.id].slice(-200)));};
+      room.replaceChildren(v);v.play().catch(()=>{});   // a browser that wants another tap first shows its own play button
+    }).catch(()=>{if(host===filmHost)fail();});
+  };
+  const fail=()=>{import('./vault.js').then(v=>v.close(url));room.innerHTML=`<div class="wait"><p role="alert">${esc(t('flFail'))}</p><button type="button" data-x="again">${esc(t('flAgain'))}</button></div>`;room.querySelector('button').focus();};
+  host.addEventListener('click',e=>{const x=(e.target.closest('[data-x]')||{dataset:{}}).dataset.x;if(x==='close')closeFilm();else if(x==='again')load();});
+  filmStop=()=>{if(ctl)ctl.abort();document.removeEventListener('keydown',key);const v=room.querySelector('video');if(v){v.onerror=null;v.pause();v.removeAttribute('src');v.load();}import('./vault.js').then(m=>m.close(url));if(back&&back.isConnected)back.focus();};
+  host.querySelector('button').focus();load();
+}
+function closeFilm(){
+  if(!filmHost)return;const host=filmHost;filmHost=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  document.body.classList.remove('film-on');host.remove();filmStop();filmStop=null;
+  if(filmPushed){filmPushed=false;history.back();}
+  render();setTimeout(maybeSignoff,300);
+}
+window.addEventListener('popstate',()=>{if(filmHost&&filmPushed){filmPushed=false;closeFilm();}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b)openFilm(b.dataset.film);});
+$('#filmMore').addEventListener('click',()=>{filmAll=true;render();});
 document.querySelectorAll('.playbox').forEach(b=>b.addEventListener('click',()=>openPlay()));$('#waitPlay').addEventListener('click',()=>openPlay());
 function setTab(x){
   if(!x||tab===x)return;
@@ -2428,7 +2523,7 @@ function refreshSignoff(){
 }
 // Each phone remembers which night's final score it has shown, and whether that was before or after the shame gear was picked.
 function maybeSignoff(){
-  if(!(nLoaded&&pLoaded)||current()||arenaOn||playOn)return;
+  if(!(nLoaded&&pLoaded)||current()||arenaOn||playOn||filmHost)return;
   const LG=derive().LG,i=LG.lastEnded;if(!i||Date.now()-i.ended>12*3600e3)return;
   const g=LG.gear&&LG.gear.night===i.id?LG.gear:null,stage=g&&g.item?2:1,key=i.id+':'+i.ended;
   const was=(LS.get(soKey())||'').split('|'),had=was[0]===key?+was[1]||0:0;

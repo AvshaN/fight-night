@@ -65,7 +65,7 @@ Four tabs at the bottom:
 - **Crew**: everyone's fighter card, rating and rivalries.
 - **Table**: the title belt, the all-time trophy, standings with ratings, head to head, records and past nights (with their recap picture).
   **Past nights** shows the final table and head to head of any finished night; **All time** has a graph.
-- **Ringside**: open all week. Set the next date and say who's in, talk trash, call someone out for a grudge
+- **Ringside**: open all week, and the place of the crew's films (trailers and recaps). Set the next date and say who's in, talk trash, call someone out for a grudge
   match (if accepted, it is the first fight of the next night), and predict the next night.
 
 Everything on Table and Ringside is worked out from the match log, so nothing can be edited by hand:
@@ -262,6 +262,21 @@ the match card is dropped meanwhile, so a phone never draws both.
 - **Testing.** `?play` opens it at once. On localhost `window.__play` is the running game: `__play.game.hold = true` stops the
   clock, `__play.engine.sim(n)` runs n sixtieths of a second, `__play.shot()` draws, `__play.game.dummy = 'stand'` gives an
   opponent who does nothing.
+
+### The crew's films (from version 5.5)
+
+The trailer before a fight night and the recap after it. They stand on Ringside (**Films**), each is news in the feed when it comes out,
+and a past night's page in the Table tab has buttons for its own. `films/films.js` is the list, with a note on every field.
+
+- **Adding one.** Put `<night>-recap.mp4` and its still `<night>-recap.webp` (640 × 360) into `films/` in the private folder, run
+  `node tools/lock.mjs`, add the entry to `films/films.js` with the size the tool prints, raise the versions and release. The private
+  folder has a script that makes both files from a finished film (`recap/README.md`).
+- **Only for the crew.** Both files are locked (`vault.js`, "The locked files" above). A phone without the crew's key does not show the
+  shelf at all. The list itself is readable: dates and lengths, no names.
+- **Watching.** A film is fetched whole, opened in memory and let go of when it is closed. `sw.js` keeps the stills for offline use, but
+  never a film.
+- **Room.** Keep a film at 720 high and around 15 MB. GitHub Pages allows about 1 GB for the whole site: at about 25 MB a night that
+  is some 40 nights, and then the oldest films have to go from `films/`.
 
 ### How a night runs (from version 4.2)
 

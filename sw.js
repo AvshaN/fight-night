@@ -1,6 +1,6 @@
 // Offline cache for Fight Night Referee. Bump VERSION whenever the app files change.
-const VERSION = 'fnr-v18';
-const SHELL = ['./', './index.html', './config.js', './fighters/fighters.js', './recap.js', './fighter3d.js', './fx.js', './vault.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'fnr-v19';
+const SHELL = ['./', './index.html', './config.js', './fighters/fighters.js', './films/films.js', './recap.js', './fighter3d.js', './fx.js', './vault.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -17,6 +17,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   const same = u.origin === self.location.origin;
+  if (same && /\/films\/[\w-]+\.mp4\.bin$/.test(u.pathname)) return;   // a film is watched once or twice: it does not stay on the phone
   const sdk = u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/');
   const font = u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
   const lib = u.hostname === 'cdn.jsdelivr.net' && u.pathname.startsWith('/npm/three@');

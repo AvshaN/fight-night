@@ -9,5 +9,7 @@ fighters/hq/*.glb
 game/cine/*.mp4
 game/cine/*.m4a
 game/faces/*.webp
+films/*.mp4
+films/*.webp
 *.zip
 .claude/settings.local.json

@@ -11,7 +11,7 @@ relies on. `SETUP.md` has the details (Firebase, night rules, how the 3D fighter
   - Meshy or Mixamo source files.
 
   Those live in the owner's private folder outside the repository. `.gitignore` blocks `private/` and zip files.
-- The fighters and the films of the supers show the crew's faces. They are committed only locked: run
+- The fighters, the films of the supers and the crew's own films (`films/`) show the crew's faces. They are committed only locked: run
   `node tools/lock.mjs` after changing one and commit the `.bin` files, never the plain `.glb`, `.mp4` or `.m4a` (see
   `SETUP.md`, "The locked files"). Never print, commit or paste the key. `git checkout` of a version before 5.0 writes
   its old fighters over the plain files on this PC.
