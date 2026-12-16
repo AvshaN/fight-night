@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-16, version 5.5 live, **5.6 built and not released** (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-16, version 5.6 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -65,8 +65,7 @@ The app files:
 
 ## Current state
 
-**Version 5.6 (`fnr-v20`, `APP_V='5.6'`, new nights `v:6`) is built on the local branch `v5.6-clear-results` and is not released.** The owner has to
-say yes first. On the second night a perfect that was entered while a win was still waiting went to the match before it. It brings (see `SETUP.md`, "A fight, stage by stage"):
+Version 5.6 (`fnr-v20`, `APP_V='5.6'`, new nights `v:6`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes release it". On the second night a perfect that was entered while a win was still waiting went to the match before it. It brings (see `SETUP.md`, "A fight, stage by stage"):
 
 - one report for the win and its perfects, with a popup that asks for them, and both fighters have to agree to it;
 - nothing moves on before a match is settled, and the next two come up only once the winner has chosen to stay on;
@@ -77,7 +76,7 @@ say yes first. On the second night a perfect that was entered while a win was st
 
 Before the first night with it everybody has to open the app and tap **Refresh**: a phone on 5.5 would show a 5.6 night wrongly.
 
-Version 5.5 (`fnr-v19`, `APP_V='5.5'`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It brings
+Version 5.5 (`fnr-v19`) was pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It brings
 (see `SETUP.md`, "The crew's films"):
 
 - **Films** on Ringside: the trailer before a fight night and the recap after it, locked like the fighters, so only phones with the crew's key
@@ -201,7 +200,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
-| 5.6 | not released | One report for a win and its perfects, agreed to by both fighters. Nothing moves on before a match is settled. The winner can sit out. The fighters are buttons again. Much less text. |
+| 5.6 | 2026-12-16 | One report for a win and its perfects, agreed to by both fighters. Nothing moves on before a match is settled. The winner can sit out. The fighters are buttons again. Much less text. |
 | 5.5 | 2026-12-16 | The crew's films (trailers and recaps) in the app, locked. The news cards on Ringside can be read on dark phones again. |
 | 5.4 | 2026-12-16 | The Table tab: the final table and head to head of any past night, and a graph of wins minus losses over time. |
 | 5.3 | 2026-12-16 | The arena screen is about the numbers: large tables, head to head, and the two who fight compared. Perfects for the one who lost the match. "Yes, I lost" stands where "I lost" stood. Whoever opens a finished night again by mistake can close it alone. |
