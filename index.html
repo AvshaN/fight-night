@@ -209,6 +209,51 @@ h2.mt{margin-top:28px}
 .tabs button{border:0;background:transparent;padding:6px 16px;border-radius:6px;font-weight:600;cursor:pointer;min-height:40px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tabs button:disabled{opacity:.4;cursor:default}
+.nightpick{display:flex;gap:8px;max-width:440px;margin-bottom:8px}
+.nightpick button{flex:none;display:grid;place-items:center;width:48px;min-height:48px;border:1.5px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+.nightpick button:disabled{opacity:.3;cursor:default}
+.nightpick svg{width:22px;height:22px}
+:root[dir=rtl] .nightpick svg{transform:scaleX(-1)}
+.nightpick label{position:relative;flex:1 1 auto;display:block}
+.nightpick label::after{content:"";position:absolute;top:50%;inset-inline-end:16px;width:8px;height:8px;margin-top:-7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.nightpick select{-webkit-appearance:none;appearance:none;width:100%;min-height:48px;margin:0;padding:0 34px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center;text-align-last:center;text-overflow:ellipsis;cursor:pointer}
+.nightpick :focus-visible,.rg-p:focus-visible,.rg-n button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* the graph of wins minus losses. Time runs left to right in both languages, as graphs do in Hebrew too. Lines sit in an SVG stretched to the width it
+   gets; everything with text is HTML at a percentage of that width, so nothing has to be measured */
+.rg{display:grid;grid-template-columns:auto minmax(0,1fr) 16px minmax(0,max-content);direction:ltr;margin-top:14px;font-variant-numeric:tabular-nums}
+.rg-y,.rg-p,.rg-n{position:relative;height:var(--h)}
+.rg-y{width:34px;font-size:12px;color:var(--mute)}
+.rg-y span{position:absolute;right:8px;transform:translateY(-50%)}
+.rg-p{touch-action:pan-y;cursor:crosshair;margin-bottom:26px;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.rg-p *{pointer-events:none}
+.rg-p svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rg path{fill:none;stroke:var(--lc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rg [style*="--c"]{--lc:light-dark(var(--c),color-mix(in oklab,var(--c) 70%,#fff))}
+.rg .off{--lc:var(--line)!important}
+.rg-p hr{position:absolute;left:0;right:0;height:1px;margin:0;border:0;background:var(--line)}
+.rg-p hr.b{background:color-mix(in srgb,var(--mute) 55%,var(--bg))}
+.rg-p u{position:absolute;top:0;bottom:-4px;width:1px;margin-left:-.5px;background:var(--ink)}
+.rg-p i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--lc);box-shadow:0 0 0 2px var(--bg)}
+.rg-p span{position:absolute;top:calc(100% + 8px);transform:translateX(-50%);font-size:12px;line-height:16px;color:var(--mute);white-space:nowrap}
+.rg-k{width:16px;height:var(--h);overflow:visible}
+.rg .rg-k path{stroke-width:1.5}
+.rg-n{max-width:104px;min-width:60px}
+.rg-n::before{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;white-space:nowrap;padding-left:30px;font-size:13px;font-weight:700}   /* as wide as the longest name */
+.rg-n button{position:absolute;left:0;max-width:100%;display:flex;align-items:center;gap:6px;height:30px;margin-top:-15px;padding:0 2px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rg-n button.off{opacity:.45}
+.rg-n .av{width:20px;height:20px;font-size:11px;box-shadow:0 0 0 2px var(--c)}
+.rg-n b,.rg-n small{display:block;font-size:13px;line-height:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-n small{font-size:12px;color:var(--mute)}
+.rg-read{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--panel)}
+.rg-read>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rg-read p{margin:0;line-height:1.3}
+.rg-read small{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.rg-read .mini{flex:none;border-color:color-mix(in srgb,var(--mute) 45%,transparent)}
+.rg-read ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px 14px}
+.rg-read li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.3}
+.rg-read li div{display:flex;gap:6px}
+.rg-read li div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-read li b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{font-size:13px;font-weight:600;color:var(--mute);text-align:end;padding:8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
@@ -623,19 +668,30 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 <div class="tab" id="tabTable" data-tab="table" hidden>
   <section class="wrap sec"><div class="inner">
     <div id="beltBox"></div>
-    <div class="tabs" id="period" role="group" data-ta="periodAria"><button type="button" data-v="tonight" data-t="tonight"></button><button type="button" data-v="all" data-t="alltime"></button></div>
+    <div class="tabs" id="period" role="group" data-ta="periodAria"><button type="button" data-v="tonight" data-t="tonight"></button><button type="button" data-v="night" data-t="pastNights"></button><button type="button" data-v="all" data-t="alltime"></button></div>
+    <div id="nightBox" hidden>
+      <div class="nightpick"><button type="button" id="npOlder" data-ta="npOlder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><label><select id="npSel" data-ta="npPick"></select></label><button type="button" id="npNewer" data-ta="npNewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <p class="note" id="npNote" style="margin-bottom:20px"></p>
+    </div>
     <div class="grid">
       <div>
         <h2 id="standTitle"></h2>
         <div class="scroll"><table class="st" id="stand"></table></div>
         <p class="note" id="standEmpty" data-t="noMatches" hidden></p>
         <p class="note" id="ratingHelp" data-t="ratingHelp" style="margin-top:10px" hidden></p>
+        <div id="trend" hidden>
+          <h2 class="mt" data-t="trendH"></h2>
+          <p class="note" data-t="trendHelp"></p>
+          <div class="rg" id="trendG"><div class="rg-y" id="trendY" aria-hidden="true"></div><div class="rg-p" id="trendP" role="slider" tabindex="0" data-ta="trendH"></div><svg class="rg-k" id="trendK" aria-hidden="true"></svg><div class="rg-n" id="trendN"></div></div>
+          <div id="trendR" aria-live="polite"></div>
+        </div>
         <div id="shame"></div>
       </div>
       <div>
         <h2 data-t="h2hH"></h2>
         <p class="note" data-t="h2hHelp"></p>
         <div class="scroll"><table class="h2h" id="h2h"></table></div>
+        <div id="shame2"></div>
         <div id="pundits"></div>
       </div>
     </div>
@@ -707,7 +763,7 @@ body.play-on .app,body.play-on .toast,body.play-on .bubble{visibility:hidden}
 <script src="fighters/fighters.js"></script>
 <script>
 {
-const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.3',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const UNDO_MS=180000,STALE_MS=5*3600e3,ELO_K=24,WIT_MS=30000,APP_V='5.4',FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const GEAR={skirt:'👗',clown:'🤡',chicken:'🐔',bow:'🎀',baby:'🍼',poop:'💩',duck:'🦆'};
 const FIGHTERS=window.FNR_FIGHTERS||{};
 const BELT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8.5" width="22" height="7" rx="2" fill="#8a5a12"/><circle cx="12" cy="12" r="6" fill="#ffd24a" stroke="#8a5a12" stroke-width="1.5"/><path d="M12 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#8a5a12"/></svg>';
@@ -740,7 +796,7 @@ const STR={
 en:{
   h1:'Fight Night Referee',connecting:'Connecting…',annLabel:'Announcer',annTitle:'Announcer reads results and taunts out loud',matchAria:'Current match',langBtn:'עברית',inviteBtn:'Invite',
   setupH:"Who's playing tonight?",setupHelp:"Tap players in the order they'll play. The first two start; everyone else waits in line. Each fighter then checks in from their own phone.",newPh:'Add a new player',newAria:'New player name',add:'Add',shuffle:'Shuffle order',start:'Start the night',
-  crewH:'The crew',crewHelp:'Tap a fighter for their card, photo and rivalries.',tonight:'Tonight',alltime:'All time',periodAria:'Standings period',h2hH:'Head to head',h2hHelp:"Each row's wins–losses against each column.",noMatches:'No matches yet.',
+  crewH:'The crew',crewHelp:'Tap a fighter for their card, photo and rivalries.',tonight:'Tonight',pastNights:'Past nights',alltime:'All time',periodAria:'Standings period',npPick:'Which night',npOlder:'The night before',npNewer:'The night after',nightStand:'Final table',nightLine:(m,p)=>`${m}${p?` · ${p} perfect${p>1?'s':''}`:''}`,trendH:'Wins minus losses, night by night',trendHelp:'Above 0 is more wins than losses so far. Tap the graph for one night, or a name to follow one fighter.',trendStart:'Start',trendSum:v=>`${v} in total`,trendOpen:'See this night',h2hH:'Head to head',h2hHelp:"Each row's wins–losses against each column.",noMatches:'No matches yet.',
   logH:'Match log',logHelp:'Every result, perfect, vote, taunt and undo, with the time. Nothing gets erased.',lineupH:'Line-up',lineupHelp:'The arrows reorder the waiting line. Sit someone out for a few rounds and bring them back when they return. Late arrival? Add them to the back.',livePh:'Add a player to the line',playerAria:'Player name',
   swap:'Swap corners',end:'End the night',endArm:'Tap again to confirm',undo:'Undo',close:'Close',someone:'Someone',
   sync:{loading:'Connecting…',live:'Synced',syncing:'Syncing…',offline:'Offline · saved, will sync',slow:"Can't reach the crew yet",error:'Problem reaching the crew',local:'Saved on this device only',practice:'Practice · this phone only'},viewOnlySfx:' · view only',
@@ -858,7 +914,7 @@ en:{
 he:{
   h1:'שופט ערב הקרבות',connecting:'מתחברים…',annLabel:'כרוז',annTitle:'הכרוז מקריא תוצאות ועקיצות בקול',matchAria:'הקרב הנוכחי',langBtn:'English',inviteBtn:'הזמנה',
   setupH:'מי משחק הערב?',setupHelp:'לחצו על השחקנים לפי סדר המשחק. השניים הראשונים פותחים, כל השאר מחכים בתור. אחר כך כל אחד מאשר הגעה מהטלפון שלו.',newPh:'הוספת שחקן חדש',newAria:'שם השחקן החדש',add:'הוספה',shuffle:'ערבוב הסדר',start:'מתחילים את הערב',
-  crewH:'החבר׳ה',crewHelp:'לחצו על שחקן לכרטיס, תמונה ויריבויות.',tonight:'הערב',alltime:'כל הזמנים',periodAria:'תקופה',h2hH:'ראש בראש',h2hHelp:'ניצחונות–הפסדים של כל שורה מול כל עמודה.',noMatches:'אין עדיין קרבות.',
+  crewH:'החבר׳ה',crewHelp:'לחצו על שחקן לכרטיס, תמונה ויריבויות.',tonight:'הערב',pastNights:'ערבים קודמים',alltime:'כל הזמנים',periodAria:'תקופה',npPick:'איזה ערב',npOlder:'הערב שלפני',npNewer:'הערב שאחרי',nightStand:'הטבלה הסופית',nightLine:(m,p)=>`${m}${p?` · ${p===1?'פרפקט אחד':p+' פרפקטים'}`:''}`,trendH:'ניצחונות פחות הפסדים, ערב אחרי ערב',trendHelp:'מעל 0: יותר ניצחונות מהפסדים עד עכשיו. לחצו על הגרף כדי לראות ערב אחד, או על שם כדי לעקוב אחרי שחקן אחד.',trendStart:'התחלה',trendSum:v=>`${v} בסך הכול`,trendOpen:'לערב הזה',h2hH:'ראש בראש',h2hHelp:'ניצחונות–הפסדים של כל שורה מול כל עמודה.',noMatches:'אין עדיין קרבות.',
   logH:'יומן קרבות',logHelp:'כל תוצאה, פרפקט, הצבעה, עקיצה וביטול, עם השעה. שום דבר לא נמחק.',lineupH:'סדר התור',lineupHelp:'החצים משנים את סדר הממתינים. אפשר לשלוח מישהו להפסקה לכמה סיבובים ולהחזיר לתור כשחוזרים. מישהו הגיע מאוחר? מוסיפים לסוף.',livePh:'הוספת שחקן לתור',playerAria:'שם שחקן',
   swap:'החלפת פינות',end:'סיום הערב',endArm:'לחצו שוב לאישור',undo:'ביטול',close:'סגירה',someone:'מישהו',
   sync:{loading:'מתחברים…',live:'מסונכרן',syncing:'מסנכרן…',offline:'אופליין · נשמר ויסונכרן',slow:'אין עדיין חיבור',error:'בעיה בחיבור לקבוצה',local:'נשמר רק במכשיר הזה',practice:'אימון · רק בטלפון הזה'},viewOnlySfx:' · צפייה בלבד',
@@ -978,10 +1034,12 @@ function t(k,...a){const v=STR[lang][k]!==undefined?STR[lang][k]:STR.en[k];retur
 const loc=()=>lang==='he'?'he-IL':undefined;
 const hhmm=x=>x?new Date(x).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):'';
 const day=iso=>new Date(iso).toLocaleDateString(loc(),{weekday:'short',month:'short',day:'numeric'});
+// a night in the picker: the year shows once it is not this year any more
+const dayY=iso=>new Date(iso).getFullYear()===new Date().getFullYear()?day(iso):new Date(iso).toLocaleDateString(loc(),{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const pct=r=>r.w+r.l?Math.round(100*r.w/(r.w+r.l))+'%':'–';
 
 let nights=[],players={},feed=[],store=null,mode='',G=null,nLoaded=false,pLoaded=false,fLoaded=false,readOnly=false;
-let view='tonight',setupSel=null,setupTouched=false,armKey='',armUntil=0,syncState='loading',toastUndo=null,toastT=0,bubbleT=0,seen={id:null,n:0};
+let view='tonight',nightSel=null,trendAt=0,trendWho=null,setupSel=null,setupTouched=false,armKey='',armUntil=0,syncState='loading',toastUndo=null,toastT=0,bubbleT=0,seen={id:null,n:0};
 let tab='',DER=null,feedMax=30,fIds=null,hadNight=null,closing={},ending={},hubOpen=false,witT=0,healT=[],use3d=LS.get('fnr.3d')!=='0',swReg=null;
 let annOn=LS.get('fnr.ann')==='1',localMe=LS.get(ME_KEY)||null,sheetCtx=null,installEvt=null;
 const hasSpeech='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
@@ -1803,19 +1861,28 @@ function renderRecords(AT,LG){
   const pr=Object.values(LG.pund).sort((a,b)=>b.pts-a.pts||b.c-a.c||nm(a.id).localeCompare(nm(b.id)));
   $('#pundits').innerHTML=pr.length?`<h2 class="mt">${esc(t('punditH'))}</h2><p class="note">${esc(t('punditHelp'))}</p><div class="scroll"><table class="st"><tr>${t('thP').map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${pr.map((x,i)=>`<tr${i===0&&x.pts?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(x.id,'sm')}${esc(nm(x.id))}</td><td>${x.pts}</td><td>${x.c}</td><td>${x.pf}</td></tr>`).join('')}</table></div>`:'';
 }
+// Finished nights, newest first.
+const pastNights=LG=>Object.values(LG.info).filter(i=>i.ended).sort((a,b)=>ms(b.n.created)-ms(a.n.created));
 function renderStats(n,s,AT,LG){
-  const hasT=!!(n&&s);
-  if(!hasT)view='all';
-  document.querySelectorAll('#period button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===view));b.disabled=b.dataset.v==='tonight'&&!hasT;});
+  const hasT=!!(n&&s),ended=pastNights(LG);
+  if(view==='tonight'&&!hasT)view=ended.some(i=>i.id===nightSel)?'night':'all';   // the night this screen was showing has just ended: stay with it
+  if(view==='night'&&(hasT?nightSel===n.id||!ended.length:!ended.length))view=hasT?'tonight':'all';   // the same the other way: a night that is opened again
+  if(view==='tonight')nightSel=n.id;
+  const io=view==='night'?ended.find(i=>i.id===nightSel)||ended[0]:null,has={tonight:hasT,night:ended.length>0,all:true};
+  document.querySelectorAll('#period button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===view));b.hidden=!has[b.dataset.v];});
+  $('#period').hidden=!hasT&&!ended.length;
   const th=a=>'<tr>'+a.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr>';
   let rows,H,head,body;
   renderBelt(LG,AT);renderRecords(AT,LG);
-  if(view==='tonight'){
+  $('#nightBox').hidden=!io;if(io)renderPick(io,ended,AT);
+  if(view!=='all'){
     // the same order the night will be closed in: ties go to the fights between the two, then to the belt holder
-    const io=LG.info[n.id],pos=io?io.rows.map(r=>r.id):[];
-    rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort((a,b)=>{const x=pos.indexOf(a.id),y=pos.indexOf(b.id);return x>=0&&y>=0?x-y:rank(a,b);});H=s.h2h;
-    $('#standTitle').textContent=t('tonight');head=th(t('thT'));
-    body=rows.map((r,i)=>`<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(r.id,'sm')}${esc(nm(r.id))}${tags(r.id,LG)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td><td>${formHtml(r.form)}</td></tr>`).join('');
+    if(io){rows=io.rows;H=io.s.h2h;}
+    else{const i=LG.info[n.id],pos=i?i.rows.map(r=>r.id):[];
+      rows=s.all.map(p=>Object.assign({id:p},s.rec[p])).sort((a,b)=>{const x=pos.indexOf(a.id),y=pos.indexOf(b.id);return x>=0&&y>=0?x-y:rank(a,b);});H=s.h2h;}
+    $('#standTitle').textContent=t(io?'nightStand':'tonight');head=th(io?t('thT').slice(0,6):t('thT'));
+    // an old night has the columns of its sign-off, and no belt, cup or shame gear beside the names: those are where they are today
+    body=rows.map((r,i)=>`<tr${i===0&&r.w?' class="lead"':''}><td>${i+1}</td><td class="pl">${av(r.id,'sm')}${esc(nm(r.id))}${io?'':tags(r.id,LG)}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r)}</td><td>${r.pd||''}</td>${io?'':`<td>${formHtml(r.form)}</td>`}</tr>`).join('');
   }else{
     rows=AT.rows.slice().sort(rank);H=AT.H;
     $('#standTitle').textContent=t('alltime');head=th(t('thA'));
@@ -1824,12 +1891,84 @@ function renderStats(n,s,AT,LG){
   $('#stand').innerHTML=rows.length?head+body:'';
   $('#standEmpty').hidden=!!rows.length;
   $('#ratingHelp').hidden=view!=='all'||!rows.length;
+  $('#trend').hidden=view!=='all'||!rows.length;if(!$('#trend').hidden)renderTrend(LG,rows);
   $('#past').innerHTML=AT.past.length?`<h2 class="mt">${esc(t('pastH'))}</h2><ul class="past">${AT.past.map(x=>`<li><div><b>${esc(day(x.n.created))}${x.n.ended?'':esc(t('tonightTag'))}</b><span>${esc(t('pastLine',t('matches',x.count),x.perfects,x.tops.map(nm).join(' & '),x.top))}</span></div><span class="pa"><button type="button" class="mini" data-recap="${esc(x.n.id)}">${esc(t('recapBtn'))}</button><button type="button" class="mini" data-nlog="${esc(x.n.id)}">${esc(t('logBtn'))}</button></span></li>`).join('')}</ul>`:'';
-  $('#shame').innerHTML=shameHtml(rows,view==='all'?LG.cs:null);
+  // on a past night the head to head comes straight after the table, and the wall of shame after both
+  const shame=shameHtml(rows,view==='all'?LG.cs:null);
+  $('#shame').innerHTML=io?'':shame;$('#shame2').innerHTML=io?shame:'';
   const cols=rows.slice(0,8);
   $('#h2h').innerHTML=cols.length<2?`<tr><td class="self" style="text-align:start">${esc(t('h2hEmpty'))}</td></tr>`:
     `<tr><th></th>${cols.map(c=>`<th title="${esc(nm(c.id))}">${av(c.id,'sm')}</th>`).join('')}</tr>`+
     cols.map(r=>`<tr><td>${esc(nm(r.id))}</td>${cols.map(c=>{if(c.id===r.id)return '<td class="self">·</td>';const w=(H[r.id]||{})[c.id]||0,l=(H[c.id]||{})[r.id]||0;return `<td class="${w>l?'up':''}">${w+l?sc(w,l):'–'}</td>`;}).join('')}</tr>`).join('');
+}
+// Which finished night: the one before, the one after, or any of them from the list. Two nights on one date also show their hour.
+function renderPick(io,ended,AT){
+  const d=ended.map(i=>dayY(i.n.created)),k=ended.indexOf(io),p=AT.past.find(x=>x.n.id===io.id);
+  nightSel=io.id;
+  fill($('#npSel'),ended.map((i,j)=>`<option value="${esc(i.id)}">${esc(d[j]+(d.indexOf(d[j])!==d.lastIndexOf(d[j])?' · '+hhmm(i.n.created):''))}</option>`).join(''));
+  $('#npSel').value=io.id;$('#npOlder').disabled=k===ended.length-1;$('#npNewer').disabled=k===0;
+  $('#npNote').textContent=t('nightLine',t('matches',io.s.matches.length),p?p.perfects:0);
+}
+// ---- the graph under the all-time table: each fighter's wins minus losses, added up night after night ----
+// Not the wins alone: those only go up, so after a few months they are four slopes. Not the rating: it is pulled back towards 1000 all the
+// time, so after a few months it is a tangle. This one spreads out as the nights go by, has a 0 that means something (as many wins as
+// losses), and anybody can check it against the W and L of the table above.
+const TREND_H=224,TREND_DASH=['','7 6','.1 6'],plus=v=>'⁦'+(v>0?'+'+v:v<0?'−'+-v:'0')+'⁩';
+function trendData(LG,rows){
+  const list=Object.values(LG.info).sort((a,b)=>ms(a.n.created)-ms(b.n.created)),f=rows.slice(0,8).map(({id})=>{
+    let sum=0,on=false;const v=[null],r=[null];
+    list.forEach((i,k)=>{const x=i.rows.find(q=>q.id===id);if(x){if(!on){on=true;v[k]=0;}sum+=x.w-x.l;}v.push(on?sum:null);r.push(x?sc(x.w,x.l):'');});   // somebody new starts at 0 on the night before their first
+    return{id,v,r,c:okColor((players[id]||{}).color),k:0};});
+  // Two fighters whose colours are hard to tell apart (the crew's green and teal are) get a different stroke as well.
+  const lin=x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4),lab=h=>{const [r,g,b]=[1,3,5].map(i=>lin(parseInt(h.slice(i,i+2),16)/255)),l=Math.cbrt(.4122*r+.5363*g+.0514*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);return[.2105*l+.7936*m-.0041*s,1.978*l-2.4286*m+.4506*s,.0259*l+.7828*m-.8087*s];};
+  const ord=plist().map(p=>p.id),seen=[];
+  f.slice().sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id)).forEach(x=>{const c=lab(x.c);while(x.k<2&&seen.some(y=>y.k===x.k&&Math.hypot(c[0]-y.c[0],c[1]-y.c[1],c[2]-y.c[2])<.15))x.k++;seen.push({c,k:x.k});});
+  return{list,f};
+}
+function renderTrend(LG,rows){
+  const {list,f}=trendData(LG,rows),N=list.length,H=TREND_H,all=f.flatMap(x=>x.v.filter(v=>v!==null));
+  if(trendAt>N)trendAt=0;if(trendWho&&!f.some(x=>x.id===trendWho))trendWho=null;
+  let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max(1,(hi-lo)*.06,(10-(hi-lo))/2);lo-=pad;hi+=pad;
+  const step=[2,5,10,20,50,100,200,500].find(x=>(hi-lo)/x<=5)||1000,ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(v||0);
+  const y=v=>+((hi-v)/(hi-lo)*H).toFixed(1),x=k=>+(k/N*100).toFixed(2),off=id=>trendWho&&trendWho!==id?' class="off"':'';
+  const dash=q=>q.k?` stroke-dasharray="${TREND_DASH[q.k]}"`:'',front=f.slice().reverse().sort((a,b)=>(a.id===trendWho)-(b.id===trendWho));   // the leader, or whoever is picked out, on top
+  // dates under the graph: the last night, then as many more as fit, then the start
+  const days=ms(list[N-1].n.created)-ms(list[0].n.created)>330*864e5?{month:'short',year:'numeric'}:{month:'short',day:'numeric'},gap=Math.max(1,Math.ceil(N/3)),xs=[];
+  for(let k=N;k>=gap*.7&&k>0;k-=gap)xs.push(k);
+  const dot=(q,k)=>q.v[k]==null?'':`<i${off(q.id)} style="--c:${q.c};left:${x(k)}%;top:${y(q.v[k])}px"></i>`;
+  $('#trendG').style.setProperty('--h',H+'px');
+  fill($('#trendY'),ticks.map(v=>`<span style="top:${y(v)}px">${plus(v)}</span>`).join(''));
+  fill($('#trendP'),ticks.map(v=>`<hr${v===0?' class="b"':''} style="top:${y(v)}px">`).join('')
+    +(trendAt?`<u style="left:${x(trendAt)}%"></u>`:'')
+    +`<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${front.map(q=>`<path${off(q.id)} style="--c:${q.c}"${dash(q)} d="M${q.v.map((v,k)=>v===null?'':x(k)+' '+y(v)).filter(Boolean).join('L')}"/>`).join('')}</svg>`
+    +front.map(q=>q.v.map((v,k)=>(k&&(N<=12||k===N||k===trendAt))?dot(q,k):'').join('')).join('')
+    +`<span style="left:0">${esc(t('trendStart'))}</span>`+xs.map(k=>`<span dir="auto" style="left:${x(k)}%">${esc(list[k-1].ended?new Date(list[k-1].n.created).toLocaleDateString(loc(),days):t('tonight'))}</span>`).join(''));
+  // names at the line ends, pushed apart where the lines end close together, each tied to its own line
+  const h=Math.min(34,H/f.length),e=f.map(q=>({q,y:y(q.v[N]),ly:0})).sort((a,b)=>a.y-b.y);
+  e.forEach((o,k)=>{o.ly=Math.max(o.y,k?e[k-1].ly+h:h/2);});
+  for(let k=e.length-1,m=H-h/2;k>=0;k--){e[k].ly=Math.min(e[k].ly,m);m=e[k].ly-h;}
+  fill($('#trendK'),e.map(o=>`<path${off(o.q.id)} style="--c:${o.q.c}" d="M6 ${o.y}L13 ${o.ly.toFixed(1)}"/>`).join(''));
+  $('#trendN').dataset.w=f.map(q=>nm(q.id)).sort((a,b)=>b.length-a.length)[0];
+  fill($('#trendN'),e.map(o=>`<button type="button" data-p="${esc(o.q.id)}" style="top:${o.ly.toFixed(1)}px">${av(o.q.id)}<span><b dir="auto">${esc(nm(o.q.id))}</b><small>${plus(o.q.v[N])}</small></span></button>`).join(''));
+  $('#trendN').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.p===trendWho));b.classList.toggle('off',!!trendWho&&b.dataset.p!==trendWho);});
+  // what a tap on the graph shows: where everybody stood after that night, what they did in it, and the way to its own page
+  const k=trendAt||N,i=list[k-1],at=f.filter(q=>q.v[k]!==null).sort((a,b)=>b.v[k]-a.v[k]),when=i.ended?dayY(i.n.created):t('tonight'),P=$('#trendP');
+  P.setAttribute('aria-valuemin',1);P.setAttribute('aria-valuemax',N);P.setAttribute('aria-valuenow',k);P.setAttribute('aria-valuetext',when+': '+at.map(q=>nm(q.id)+' '+plus(q.v[k])).join(', '));
+  fill($('#trendR'),!trendAt?'':`<div class="rg-read"><div><p><b>${esc(when)}</b><small>${esc(t('matches',i.s.matches.length))}</small></p><button type="button" class="mini" data-night="${esc(i.id)}">${esc(t('trendOpen'))}</button></div><ul>${at.map(q=>`<li>${av(q.id,'sm')}<section><div><span>${esc(nm(q.id))}</span><b>${q.r[k]||'–'}</b></div><small>${esc(t('trendSum',plus(q.v[k])))}</small></section></li>`).join('')}</ul></div>`);
+}
+function trendWire(){
+  const P=$('#trendP'),N=()=>+P.getAttribute('aria-valuemax'),again=()=>{const D=derive();renderTrend(D.LG,D.AT.rows.slice().sort(rank));};
+  const go=k=>{k=Math.max(1,Math.min(N(),k));if(k!==trendAt){trendAt=k;again();}},at=e=>{const r=P.getBoundingClientRect();return Math.round((e.clientX-r.left)/r.width*N());};
+  let x0=null;   // a finger that goes up or down scrolls the page; sideways, or a tap, it reads the graph
+  P.addEventListener('pointerdown',e=>{x0=e.clientX;});
+  P.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||(x0!==null&&Math.abs(e.clientX-x0)>6))go(at(e));});
+  ['pointerup','pointercancel'].forEach(k=>P.addEventListener(k,()=>{x0=null;}));
+  P.addEventListener('click',e=>go(at(e)));
+  P.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d)go((trendAt||N())+(trendAt?d:Math.min(0,d)));else if(e.key==='Home')go(1);else if(e.key==='End')go(N());else return;e.preventDefault();});
+  $('#trendN').addEventListener('click',e=>{const b=e.target.closest('button');if(b){trendWho=trendWho===b.dataset.p?null:b.dataset.p;again();}});
+  $('#trendR').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(!b)return;
+    const n=current(),id=b.dataset.night;if(n&&n.id===id)view='tonight';else{view='night';nightSel=id;}
+    trendAt=0;trendWho=null;render();$('#period').scrollIntoView({block:'start'});});
 }
 function describe(e,i,ev,s){
   const N=x=>esc(nm(x)),tgt=id=>ev[s.ix[id]];
@@ -2736,7 +2875,10 @@ addEventListener('online',()=>render());addEventListener('offline',()=>{if(mode=
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nLoaded&&pLoaded){autoEnd();heal3d();render();maybeSignoff();}});
 $('#log').addEventListener('click',e=>{const p=e.target.closest('[data-pf]');if(p){openPerf(p.dataset.night,p.dataset.pf,false);return;}const b=e.target.closest('[data-undo]');if(b)undo(b.dataset.undo);});
 $('#crew').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)openCard(b.dataset.card);});
-$('#period').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;view=b.dataset.v;render();});
+$('#period').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;view=b.dataset.v;if(view==='night'&&nightSel===(current()||{}).id)nightSel=null;trendAt=0;trendWho=null;render();});
+$('#npSel').addEventListener('change',e=>{nightSel=e.target.value;render();});
+['#npOlder','#npNewer'].forEach((q,k)=>$(q).addEventListener('click',()=>{const l=pastNights(derive().LG),i=l.findIndex(x=>x.id===nightSel)+(k?-1:1);if(l[i]){nightSel=l[i].id;render();}}));
+trendWire();
 $('#pool').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;setupTouched=true;const p=b.dataset.p,i=setupSel.indexOf(p);if(i>=0)setupSel.splice(i,1);else setupSel.push(p);render();});
 $('#addSetup').addEventListener('submit',e=>{e.preventDefault();const name=clean($('#setupName').value);if(!name)return;const id=ensurePlayer(name);if(!id)return;setupTouched=true;if(!setupSel.includes(id))setupSel.push(id);$('#setupName').value='';render();});
 $('#shuffle').addEventListener('click',()=>{setupTouched=true;const a=setupSel;for(let i=a.length-1;i>0;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[r]]=[a[r],a[i]];}render();});

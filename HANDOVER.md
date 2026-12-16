@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-16, version 5.3 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
+Last updated: 2026-12-16, version 5.3 live, 5.4 built and **not released yet** (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
 brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
 current" at the end.
 
@@ -63,6 +63,15 @@ The app files:
    puts a "Fight Night Arena" shortcut on the desktop (see `SETUP.md`, "The arena screen").
 
 ## Current state
+
+**Not released yet: version 5.4** (`fnr-v18`, `APP_V='5.4'`), on the branch `claude/table-night-h2h-graph-6542b5`. It is not on `main`, so the
+crew's phones do not have it; the owner has to say yes first. It changes the **Table** tab only (see `SETUP.md`, "Past nights and the graph"):
+
+- **Past nights**, beside Tonight and All time: pick any finished night and see its final table, its head to head and its wall of shame;
+- a graph under the all-time table: each fighter's wins minus losses, added up night after night;
+- when a night ends, a phone that was showing **Tonight** stays with that night instead of jumping to All time.
+
+The night rules, the order of the tables and what is stored are unchanged.
 
 Version 5.3 (`fnr-v17`, `APP_V='5.3'`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It was built
 after the second fight night and brings:
@@ -172,6 +181,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.4 | not released | The Table tab: the final table and head to head of any past night, and a graph of wins minus losses over time. |
 | 5.3 | 2026-12-16 | The arena screen is about the numbers: large tables, head to head, and the two who fight compared. Perfects for the one who lost the match. "Yes, I lost" stands where "I lost" stood. Whoever opens a finished night again by mistake can close it alone. |
 | 5.2.1 | 2026-12-15 | The game no longer zooms in on iPhones. |
 | 5.2 | 2026-12-15 | Fights between two phones. |
@@ -190,6 +200,10 @@ never pushed.
 
 ## Not confirmed yet
 
+- The 5.4 Table tab on real phones: the list of nights as an iPhone and an Android open it, and a finger on the graph (sideways reads it, up and
+  down scrolls the page). Checked at 375 × 812 and 320 × 640 with touches imitated, in English and Hebrew, light and dark, with none, one, two,
+  six, 50 and 61 made-up nights and with eight fighters. The two real nights, replayed by their winners outside the repository, gave the
+  same tables and head to head as the owner's notes, and Tonight and All time came out identical to 5.3.
 - The 5.3 arena on the owner's own screen, read from the sofa, and through a real night. Checked in headless Chrome with made-up
   nights at 1024 × 768 to 2560 × 1440 and ultra-wide, in English and Hebrew, with four and six fighters: 60 pictures a second at
   1920 × 1200.
@@ -296,6 +310,9 @@ Do not change these without asking the owner:
 - **Title belt and trophy.** The belt belongs to the winner of the last finished night and passes only when a night
   ends, never per fight. The all-time trophy goes to the leader of the all-time table.
 - **Corner colours.** 1P (left, `#c1`) is blue and 2P (right, `#c2`) is red, everywhere the two corners appear.
+- **Past nights and the graph** (2026-12-16): "there's no way to see head to head results of each fight night after ending the night, only all
+  time. a graph over time maybe as well, both in the table tab, clean and easy to read". Built as 5.4. What the graph shows (wins minus losses)
+  was chosen here, not by the owner.
 - **Old nights.** Nights started before 4.2 (`v` below 4) keep the old rules; new rules only apply to `v:4` nights.
 - **3D fighters.**
   - Moves come from Mixamo, not Meshy's animation library. The Meshy moves bent the back and left open, flat hands

@@ -64,6 +64,7 @@ Four tabs at the bottom:
   player out and brings them back, removes players, swaps corners and ends the night.
 - **Crew**: everyone's fighter card, rating and rivalries.
 - **Table**: the title belt, the all-time trophy, standings with ratings, head to head, records and past nights (with their recap picture).
+  **Past nights** shows the final table and head to head of any finished night; **All time** has a graph.
 - **Ringside**: open all week. Set the next date and say who's in, talk trash, call someone out for a grudge
   match (if accepted, it is the first fight of the next night), and predict the next night.
 
@@ -71,6 +72,11 @@ Everything on Table and Ringside is worked out from the match log, so nothing ca
 
 - **Title belt**: it belongs to the champion of the last finished night and changes hands only when a night
   ends. A tie at the top goes to whoever won between the tied fighters that night, then to the current holder.
+- **Past nights and the graph** (`renderPick()`, `renderTrend()`). A past night is ranked exactly as it was closed (`league()`), with the
+  columns of the sign-off. The graph adds up each fighter's wins minus losses, night after night, from 0. The other two candidates were
+  tried: wins alone only go up, and the rating is pulled back towards 1000 all the time, so after 50 nights it is a tangle. Every line has its
+  fighter's name at its end; two fighters whose colours are hard to tell apart (the default green and teal) also get a different stroke. Tap
+  the graph for one night and the way to its page, or a name to fade the others. Time runs left to right in Hebrew too.
 - **All-time trophy**: whoever leads the all-time table holds it. It stands at their feet in 3D and shows as a
   small cup next to their name and on their crew photo.
 - **Rating**: everyone starts at 1000; beating someone rated above you moves you more.
