@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-21, version 5.7.1 ready and not released, 5.7 live (5.7.1: the third night's trailer in Films;
+Last updated: 2026-12-21, version 5.7.1 live (5.7.1: the third night's trailer in Films; 5.7: no tap between fights;
 4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5 brought the arena screen, and fire and
 bruises on the phones). Keep this file current: see "Keeping this file current" at the end.
 
@@ -65,10 +65,10 @@ The app files:
 
 ## Current state
 
-Version 5.7.1 (`fnr-v23`, `APP_V='5.7.1'`) is ready and not released. It only adds the trailer of the third night (2026-12-22) to Films, after
-the owner said "Add it to Films" on 2026-12-21: version 2 of that trailer, 74 seconds, 16.5 MB locked. Its still is the pink panda beside Tal.
-Checked in the preview at 375 × 812 in a practice night: it stands first on the shelf with its still and **New**, it is news in the feed, it
-opens, plays and closes. The locked files open to the same bytes as the plain ones. Set `out` in `films/films.js` to the time of the push.
+Version 5.7.1 (`fnr-v23`, `APP_V='5.7.1'`) is live: pushed to `main` on 2026-12-21 after the owner said "Push it". It only adds the trailer
+of the third night (2026-12-22) to Films, after the owner said "Add it to Films": version 2 of that trailer, 74 seconds, 16.5 MB locked. Its
+still is the pink panda beside Tal. Checked in the preview at 375 × 812 in a practice night: it stands first on the shelf with its still and
+**New**, it is news in the feed, it opens, plays and closes. The locked files open to the same bytes as the plain ones. Night rules did not change.
 
 Version 5.7 (`fnr-v22`, `APP_V='5.7'`, new nights `v:7`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It is what the owner asked for on
 2026-12-16 after the first look at 5.6 (see `SETUP.md`, "A fight, stage by stage" and "Sweeps, tags and profiles"):
@@ -219,7 +219,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
-| 5.7.1 | 2026-12-21 | The trailer of the third night in Films. Not released yet. |
+| 5.7.1 | 2026-12-21 | The trailer of the third night in Films. |
 | 5.7 | 2026-12-16 | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
 | 5.6.1 | 2026-12-16 | The owner can have a perfect on a finished night corrected; the log and the news say so. |
 | 5.6 | 2026-12-16 | One report for a win and its perfects, agreed to by both fighters. Nothing moves on before a match is settled. The winner can sit out. The fighters are buttons again. Much less text. |
