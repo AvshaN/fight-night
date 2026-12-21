@@ -1,8 +1,8 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-16, version 5.7 live (4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5
-brought the arena screen, and fire and bruises on the phones). Keep this file current: see "Keeping this file
-current" at the end.
+Last updated: 2026-12-21, version 5.7.1 ready and not released, 5.7 live (5.7.1: the third night's trailer in Films;
+4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5 brought the arena screen, and fire and
+bruises on the phones). Keep this file current: see "Keeping this file current" at the end.
 
 Fight Night Referee is a winner-stays scoreboard for a weekly Tekken night with four friends: Avsha (the owner),
 Kiko, Idan and Tal. It is an installable web app in English and Hebrew. The point is a count nobody can dispute
@@ -64,6 +64,11 @@ The app files:
    puts a "Fight Night Arena" shortcut on the desktop (see `SETUP.md`, "The arena screen").
 
 ## Current state
+
+Version 5.7.1 (`fnr-v23`, `APP_V='5.7.1'`) is ready and not released. It only adds the trailer of the third night (2026-12-22) to Films, after
+the owner said "Add it to Films" on 2026-12-21: version 2 of that trailer, 74 seconds, 16.5 MB locked. Its still is the pink panda beside Tal.
+Checked in the preview at 375 × 812 in a practice night: it stands first on the shelf with its still and **New**, it is news in the feed, it
+opens, plays and closes. The locked files open to the same bytes as the plain ones. Set `out` in `films/films.js` to the time of the push.
 
 Version 5.7 (`fnr-v22`, `APP_V='5.7'`, new nights `v:7`) is live: pushed to `main` on 2026-12-16 after the owner said "Yes, release it". It is what the owner asked for on
 2026-12-16 after the first look at 5.6 (see `SETUP.md`, "A fight, stage by stage" and "Sweeps, tags and profiles"):
@@ -214,6 +219,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.7.1 | 2026-12-21 | The trailer of the third night in Films. Not released yet. |
 | 5.7 | 2026-12-16 | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
 | 5.6.1 | 2026-12-16 | The owner can have a perfect on a finished night corrected; the log and the news say so. |
 | 5.6 | 2026-12-16 | One report for a win and its perfects, agreed to by both fighters. Nothing moves on before a match is settled. The winner can sit out. The fighters are buttons again. Much less text. |
@@ -237,6 +243,8 @@ never pushed.
 
 ## Not confirmed yet
 
+- The third night's trailer on real phones: the largest film yet (16.5 MB), so it takes longest to load on a slow connection. Nobody has
+  listened to it yet; its sound was only measured.
 - 5.7 on real phones, and a real night through it. Checked the same way as 5.6 below: a whole night on four separate phones in both languages, a 5.6 night that is still
   on, the practice night, every round icon, five screen sizes, the arena. The two real nights replay exactly as before, and the owner's 11 wins in a row are 3 sweeps.
 - 5.6 on real phones, and a real night through it. Checked with four separate phones in headless Chrome against a stand-in for Firebase on
@@ -358,6 +366,8 @@ Do not change these without asking the owner:
 - **Text** (2026-12-16, "a rule in all my projects"): "don't use text where visual ques can do it just as well or better". Before adding a
   line of text, see whether position, colour, an icon or the control itself already says it.
 - **The films** (2026-12-16): "always use video gen, never the game's 3d models", for every trailer and recap after the second night's.
+  On 2026-12-19, for the third night's trailer: "don't use fast low quality renders", "seamless transitions between scenes for video and audio, no sudden
+  music cuts". How that is done is in the private folder, `recap/README.md`.
 - **Ending a night.** Ending needs two checked-in fighters ("2 at least"). One exception from 5.3: the owner opened a finished night
   again by mistake after the others had left (2026-12-16, "please end the night"), so whoever opens one again can close it
   alone while nothing was played since. Every phone then shows a sign-off with the
