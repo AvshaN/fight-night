@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-21, version 5.7.1 live (5.7.1: the third night's trailer in Films; 5.7: no tap between fights;
+Last updated: 2026-12-23, version 5.7.2 live (5.7.2: the third night's recap in Films; 5.7: no tap between fights;
 4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5 brought the arena screen, and fire and
 bruises on the phones). Keep this file current: see "Keeping this file current" at the end.
 
@@ -64,6 +64,9 @@ The app files:
    puts a "Fight Night Arena" shortcut on the desktop (see `SETUP.md`, "The arena screen").
 
 ## Current state
+
+Version 5.7.2 (`fnr-v24`, `APP_V='5.7.2'`) is live: pushed to `main` on 2026-12-23 after the owner said "Yes, add it to Films and release it". It only adds
+the recap of the third night (2026-12-22) to Films: 76 seconds, 18.6 MB locked. Its still is all of them with the belt in the air. Night rules did not change.
 
 Version 5.7.1 (`fnr-v23`, `APP_V='5.7.1'`) is live: pushed to `main` on 2026-12-21 after the owner said "Push it". It only adds the trailer
 of the third night (2026-12-22) to Films, after the owner said "Add it to Films": version 2 of that trailer, 74 seconds, 16.5 MB locked. Its
@@ -219,6 +222,7 @@ never pushed.
 
 | Version | Date | What changed |
 |---|---|---|
+| 5.7.2 | 2026-12-23 | The recap of the third night in Films. |
 | 5.7.1 | 2026-12-21 | The trailer of the third night in Films. |
 | 5.7 | 2026-12-16 | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
 | 5.6.1 | 2026-12-16 | The owner can have a perfect on a finished night corrected; the log and the news say so. |
@@ -243,8 +247,8 @@ never pushed.
 
 ## Not confirmed yet
 
-- The third night's trailer on real phones: the largest film yet (16.5 MB), so it takes longest to load on a slow connection. Nobody has
-  listened to it yet; its sound was only measured.
+- The third night's films on real phones: the largest yet (recap 18.6 MB, trailer 16.5 MB), so they take longest to load on a slow connection. The sound of
+  both was only measured here, not listened to.
 - 5.7 on real phones, and a real night through it. Checked the same way as 5.6 below: a whole night on four separate phones in both languages, a 5.6 night that is still
   on, the practice night, every round icon, five screen sizes, the arena. The two real nights replay exactly as before, and the owner's 11 wins in a row are 3 sweeps.
 - 5.6 on real phones, and a real night through it. Checked with four separate phones in headless Chrome against a stand-in for Firebase on
@@ -368,6 +372,8 @@ Do not change these without asking the owner:
 - **The films** (2026-12-16): "always use video gen, never the game's 3d models", for every trailer and recap after the second night's.
   On 2026-12-19, for the third night's trailer: "don't use fast low quality renders", "seamless transitions between scenes for video and audio, no sudden
   music cuts". How that is done is in the private folder, `recap/README.md`.
+  On 2026-12-23, after the third night's recap: next time "fast low quality scenes for testing and reiterating before the full quality render". So the owner sees and
+  approves quick test scenes first, the invented characters above all, and only the finished film is rendered in full quality.
 - **Ending a night.** Ending needs two checked-in fighters ("2 at least"). One exception from 5.3: the owner opened a finished night
   again by mistake after the others had left (2026-12-16, "please end the night"), so whoever opens one again can close it
   alone while nothing was played since. Every phone then shows a sign-off with the
