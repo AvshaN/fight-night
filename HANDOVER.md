@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-23, version 5.7.2 live (5.7.2: the third night's recap in Films; 5.7: no tap between fights;
+Last updated: 2026-12-27, version 5.7.3 live (5.7.3: the fourth night's trailer in Films; 5.7: no tap between fights;
 4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5 brought the arena screen, and fire and
 bruises on the phones). Keep this file current: see "Keeping this file current" at the end.
 
@@ -65,10 +65,13 @@ The app files:
 
 ## Current state
 
-Version 5.7.2 (`fnr-v24`, `APP_V='5.7.2'`) is live: pushed to `main` on 2026-12-23 after the owner said "Yes, add it to Films and release it". It only adds
+Version 5.7.3 (`fnr-v25`, `APP_V='5.7.3'`) is live: pushed to `main` on 2026-12-27 after the owner said "Add and release it". It only adds the trailer
+of the fourth night (Tuesday 2026-12-29) to Films: 61 seconds, 11.0 MB locked. Its still is the four of them leaping at the belt. Night rules did not change.
+
+Version 5.7.2 (`fnr-v24`, `APP_V='5.7.2'`) was pushed to `main` on 2026-12-23 after the owner said "Yes, add it to Films and release it". It only adds
 the recap of the third night (2026-12-22) to Films: 76 seconds, 18.6 MB locked. Its still is all of them with the belt in the air. Night rules did not change.
 
-Version 5.7.1 (`fnr-v23`, `APP_V='5.7.1'`) is live: pushed to `main` on 2026-12-21 after the owner said "Push it". It only adds the trailer
+Version 5.7.1 (`fnr-v23`, `APP_V='5.7.1'`) was pushed to `main` on 2026-12-21 after the owner said "Push it". It only adds the trailer
 of the third night (2026-12-22) to Films, after the owner said "Add it to Films": version 2 of that trailer, 74 seconds, 16.5 MB locked. Its
 still is the pink panda beside Tal. Checked in the preview at 375 × 812 in a practice night: it stands first on the shelf with its still and
 **New**, it is news in the feed, it opens, plays and closes. The locked files open to the same bytes as the plain ones. Night rules did not change.
@@ -223,6 +226,7 @@ never pushed.
 | Version | Date | What changed |
 |---|---|---|
 | 5.7.2 | 2026-12-23 | The recap of the third night in Films. |
+| 5.7.3 | 2026-12-27 | The trailer of the fourth night in Films. |
 | 5.7.1 | 2026-12-21 | The trailer of the third night in Films. |
 | 5.7 | 2026-12-16 | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
 | 5.6.1 | 2026-12-16 | The owner can have a perfect on a finished night corrected; the log and the news say so. |
@@ -247,6 +251,7 @@ never pushed.
 
 ## Not confirmed yet
 
+- The fourth night's trailer on real phones (11.0 MB). Its final sound was only measured here; the owner chose its strike sound from a sample.
 - The third night's films on real phones: the largest yet (recap 18.6 MB, trailer 16.5 MB), so they take longest to load on a slow connection. The sound of
   both was only measured here, not listened to.
 - 5.7 on real phones, and a real night through it. Checked the same way as 5.6 below: a whole night on four separate phones in both languages, a 5.6 night that is still
@@ -371,9 +376,12 @@ Do not change these without asking the owner:
   line of text, see whether position, colour, an icon or the control itself already says it.
 - **The films** (2026-12-16): "always use video gen, never the game's 3d models", for every trailer and recap after the second night's.
   On 2026-12-19, for the third night's trailer: "don't use fast low quality renders", "seamless transitions between scenes for video and audio, no sudden
-  music cuts". How that is done is in the private folder, `recap/README.md`.
+  music cuts". How that is done is in the private folder, in the skill `skills/fight-night-video/` (`recap/README.md` says how to link it on a new computer).
   On 2026-12-23, after the third night's recap: next time "fast low quality scenes for testing and reiterating before the full quality render". So the owner sees and
   approves quick test scenes first, the invented characters above all, and only the finished film is rendered in full quality.
+  On 2026-12-26, about the hits in the fourth night's trailer: "use the full strikes and file it for future videos". The same day the owner asked for a
+  "fight night video" skill, so that what was learned is "documented in a clear, easy to access way", and for a checker of picture and sound: "skill then
+  checker". Both are in the private folder; every film goes through the checker before the owner gets it.
 - **Ending a night.** Ending needs two checked-in fighters ("2 at least"). One exception from 5.3: the owner opened a finished night
   again by mistake after the others had left (2026-12-16, "please end the night"), so whoever opens one again can close it
   alone while nothing was played since. Every phone then shows a sign-off with the
