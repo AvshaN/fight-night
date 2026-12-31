@@ -1,6 +1,6 @@
 # Fight Night Referee: hand-over
 
-Last updated: 2026-12-27, version 5.7.3 live (5.7.3: the fourth night's trailer in Films; 5.7: no tap between fights;
+Last updated: 2026-12-31, version 5.7.4 live (5.7.4: the fourth night's recap in Films; 5.7: no tap between fights;
 4.7: a perfect needs two approvals; 4.6 made perfects easier to enter, 4.5 brought the arena screen, and fire and
 bruises on the phones). Keep this file current: see "Keeping this file current" at the end.
 
@@ -65,7 +65,12 @@ The app files:
 
 ## Current state
 
-Version 5.7.3 (`fnr-v25`, `APP_V='5.7.3'`) is live: pushed to `main` on 2026-12-27 after the owner said "Add and release it". It only adds the trailer
+Version 5.7.4 (`fnr-v26`, `APP_V='5.7.4'`) is live: pushed to `main` on 2026-12-31 after the owner said "Add it to Films" and then "Yes" to the push. It only adds the recap of the fourth
+night (Tuesday 2026-12-29) to Films: 110 seconds, 18.8 MB locked. Its still is the handshake of Avsha and Kiko. Checked in the preview at 375 × 812 in a
+practice night, in English and Hebrew: it stands first on the shelf with its still and **New**, it is news in the feed, it opens, plays to the end and
+closes. The locked files open to the same bytes as the plain ones. Night rules did not change.
+
+Version 5.7.3 (`fnr-v25`, `APP_V='5.7.3'`) was pushed to `main` on 2026-12-27 after the owner said "Add and release it". It only adds the trailer
 of the fourth night (Tuesday 2026-12-29) to Films: 61 seconds, 11.0 MB locked. Its still is the four of them leaping at the belt. Night rules did not change.
 
 Version 5.7.2 (`fnr-v24`, `APP_V='5.7.2'`) was pushed to `main` on 2026-12-23 after the owner said "Yes, add it to Films and release it". It only adds
@@ -226,6 +231,7 @@ never pushed.
 | Version | Date | What changed |
 |---|---|---|
 | 5.7.2 | 2026-12-23 | The recap of the third night in Films. |
+| 5.7.4 | 2026-12-31 | The recap of the fourth night in Films. |
 | 5.7.3 | 2026-12-27 | The trailer of the fourth night in Films. |
 | 5.7.1 | 2026-12-21 | The trailer of the third night in Films. |
 | 5.7 | 2026-12-16 | No tap between fights; the winner can sit out until the next one is reported. Sweeps. Tags explain themselves, with new good and bad ones. Round icons lead to profiles. No brown. |
@@ -251,6 +257,7 @@ never pushed.
 
 ## Not confirmed yet
 
+- The fourth night's recap on real phones: the longest and largest film yet (110 seconds, 18.8 MB). Its music was only measured here, not listened to.
 - The fourth night's trailer on real phones (11.0 MB). Its final sound was only measured here; the owner chose its strike sound from a sample.
 - The third night's films on real phones: the largest yet (recap 18.6 MB, trailer 16.5 MB), so they take longest to load on a slow connection. The sound of
   both was only measured here, not listened to.
@@ -382,6 +389,7 @@ Do not change these without asking the owner:
   On 2026-12-26, about the hits in the fourth night's trailer: "use the full strikes and file it for future videos". The same day the owner asked for a
   "fight night video" skill, so that what was learned is "documented in a clear, easy to access way", and for a checker of picture and sound: "skill then
   checker". Both are in the private folder; every film goes through the checker before the owner gets it.
+  On 2026-12-30, about the fights in the fourth night's recap: "let's set it as our new standard and we'll continue improving from here".
 - **Ending a night.** Ending needs two checked-in fighters ("2 at least"). One exception from 5.3: the owner opened a finished night
   again by mistake after the others had left (2026-12-16, "please end the night"), so whoever opens one again can close it
   alone while nothing was played since. Every phone then shows a sign-off with the

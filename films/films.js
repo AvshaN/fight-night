@@ -8,6 +8,7 @@
 //   size   bytes of the locked film (for "8 of 15 MB" while it loads)
 //   out    when the crew got it: that is its place in the Ringside feed
 window.FNR_FILMS = [
+  { id: '2026-12-29-recap', kind: 'recap', night: '2026-12-29', secs: 110, size: 18818671, out: '2026-12-31T10:15:00Z' },
   { id: '2026-12-29-trailer', kind: 'trailer', night: '2026-12-29', secs: 61, size: 10971815, out: '2026-12-26T22:42:00Z' },
   { id: '2026-12-22-recap', kind: 'recap', night: '2026-12-22', secs: 76, size: 18588710, out: '2026-12-23T20:46:00Z' },
   { id: '2026-12-22-trailer', kind: 'trailer', night: '2026-12-22', secs: 74, size: 16527151, out: '2026-12-21T08:00:00Z' },
